@@ -1,0 +1,112 @@
+<div class="customer-list">
+  <div class="page-header">
+    <h1>Customers</h1>
+    <button mat-raised-button color="primary" routerLink="/customers/new">
+      <mat-icon>add</mat-icon>
+      Add Customer
+    </button>
+  </div>
+
+  <mat-card class="search-card">
+    <mat-card-content>
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Search customers</mat-label>
+        <input matInput [(ngModel)]="searchTerm" (input)="onSearchChange()" placeholder="Search by name, email, or phone">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+    </mat-card-content>
+  </mat-card>
+
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="filteredCustomers" class="customer-table">
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Customer Name</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="customer-name">
+                <strong>{{ getCustomerName(customer) }}</strong>
+                <small>{{ customer.dateOfBirth | date:'shortDate' }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Email Column -->
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef>Email</th>
+            <td mat-cell *matCellDef="let customer">
+              <a [href]="'mailto:' + customer.email" class="email-link">
+                {{ customer.email }}
+              </a>
+            </td>
+          </ng-container>
+
+          <!-- Phone Column -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Phone</th>
+            <td mat-cell *matCellDef="let customer">
+              <a [href]="'tel:' + customer.phone" class="phone-link">
+                {{ customer.phone }}
+              </a>
+            </td>
+          </ng-container>
+
+          <!-- Requirements Column -->
+          <ng-container matColumnDef="requirements">
+            <th mat-header-cell *matHeaderCellDef>Requirements</th>
+            <td mat-cell *matCellDef="let customer">
+              <div class="requirements-info">
+                <span class="req-count">{{ getPendingRequirementsCount(customer) }}/{{ getRequirementsCount(customer) }} pending</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let customer">
+              <span class="status-badge" [class.active]="customer.isActive" [class.inactive]="!customer.isActive">
+                {{ customer.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let customer">
+              <button mat-icon-button [matMenuTriggerFor]="actionMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionMenu="matMenu">
+                <button mat-menu-item routerLink="/customers/view/{{ customer.id }}">
+                  <mat-icon>visibility</mat-icon>
+                  <span>View</span>
+                </button>
+                <button mat-menu-item routerLink="/customers/edit/{{ customer.id }}">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div *ngIf="filteredCustomers.length === 0" class="empty-state">
+        <mat-icon>people</mat-icon>
+        <h3>No customers found</h3>
+        <p *ngIf="searchTerm">Try adjusting your search criteria</p>
+        <p *ngIf="!searchTerm">Get started by adding your first customer</p>
+        <button mat-raised-button color="primary" routerLink="/customers/new">
+          <mat-icon>add</mat-icon>
+          Add Customer
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

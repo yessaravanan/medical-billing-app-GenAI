@@ -1,0 +1,212 @@
+<div class="payment-details" *ngIf="payment">
+  <div class="page-header">
+    <div class="header-content">
+      <button mat-button routerLink="/payments">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Payments
+      </button>
+      <div class="header-actions">
+        <button mat-button routerLink="/payments/edit/{{ payment.id }}" color="primary">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="payment-content">
+    <!-- Basic Information -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <div class="card-header-content">
+          <div class="payment-title">
+            <h1>{{ payment.paymentNumber }}</h1>
+            <mat-chip [color]="getStatusColor(payment.status)">
+              {{ getStatusLabel(payment.status) }}
+            </mat-chip>
+          </div>
+          <div class="payment-meta">
+            <p><strong>Amount:</strong> {{ payment.amount | currency }}</p>
+            <p><strong>Method:</strong> {{ getMethodLabel(payment.method) }}</p>
+            <p><strong>Date:</strong> {{ payment.paymentDate | date:'mediumDate' }}</p>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <mat-icon>person</mat-icon>
+            <div class="info-content">
+              <h3>Customer</h3>
+              <p>{{ payment.customerName || 'Unknown Customer' }}</p>
+              <small>ID: {{ payment.customerId }}</small>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>business</mat-icon>
+            <div class="info-content">
+              <h3>Vendor</h3>
+              <p>{{ payment.vendorName || 'Unknown Vendor' }}</p>
+              <small>ID: {{ payment.vendorId }}</small>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>receipt</mat-icon>
+            <div class="info-content">
+              <h3>Bill</h3>
+              <p>Bill ID: {{ payment.billId }}</p>
+              <button mat-button color="primary" routerLink="/bills/view/{{ payment.billId }}">
+                View Bill
+              </button>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon [class]="getMethodIcon(payment.method)"></mat-icon>
+            <div class="info-content">
+              <h3>Payment Method</h3>
+              <p>{{ getMethodLabel(payment.method) }}</p>
+              <small>{{ payment.paymentDate | date:'short' }}</small>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tabbed Content -->
+    <mat-tab-group class="details-tabs">
+      <!-- Payment Details Tab -->
+      <mat-tab label="Payment Details">
+        <div class="tab-content">
+          <mat-card class="payment-details-card">
+            <mat-card-header>
+              <mat-card-title>Transaction Information</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="payment-details-grid">
+                <div class="detail-item">
+                  <span class="label">Payment Number:</span>
+                  <span class="value">{{ payment.paymentNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Amount:</span>
+                  <span class="value">{{ payment.amount | currency }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Payment Date:</span>
+                  <span class="value">{{ payment.paymentDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Status:</span>
+                  <span class="value">
+                    <mat-chip [color]="getStatusColor(payment.status)">
+                      {{ getStatusLabel(payment.status) }}
+                    </mat-chip>
+                  </span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Created:</span>
+                  <span class="value">{{ payment.createdAt | date:'medium' }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Updated:</span>
+                  <span class="value">{{ payment.updatedAt | date:'medium' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="notes-card" *ngIf="payment.notes">
+            <mat-card-header>
+              <mat-card-title>Notes</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p>{{ payment.notes }}</p>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Check Details Tab -->
+      <mat-tab label="Check Details" *ngIf="payment.method === 'CHECK' && payment.checkDetails">
+        <div class="tab-content">
+          <mat-card class="check-details-card">
+            <mat-card-header>
+              <mat-card-title>Check Information</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="check-details-grid">
+                <div class="detail-item">
+                  <span class="label">Check Number:</span>
+                  <span class="value">{{ payment.checkDetails.checkNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Bank Name:</span>
+                  <span class="value">{{ payment.checkDetails.bankName }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Account Number:</span>
+                  <span class="value">{{ payment.checkDetails.accountNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Routing Number:</span>
+                  <span class="value">{{ payment.checkDetails.routingNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Check Date:</span>
+                  <span class="value">{{ payment.checkDetails.checkDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="detail-item" *ngIf="payment.checkDetails.clearedDate">
+                  <span class="label">Cleared Date:</span>
+                  <span class="value">{{ payment.checkDetails.clearedDate | date:'mediumDate' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- EFT Details Tab -->
+      <mat-tab label="EFT Details" *ngIf="payment.method === 'EFT' && payment.eftDetails">
+        <div class="tab-content">
+          <mat-card class="eft-details-card">
+            <mat-card-header>
+              <mat-card-title>EFT Information</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="eft-details-grid">
+                <div class="detail-item">
+                  <span class="label">Transaction ID:</span>
+                  <span class="value">{{ payment.eftDetails.transactionId }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Bank Name:</span>
+                  <span class="value">{{ payment.eftDetails.bankName }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Account Number:</span>
+                  <span class="value">{{ payment.eftDetails.accountNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Routing Number:</span>
+                  <span class="value">{{ payment.eftDetails.routingNumber }}</span>
+                </div>
+                <div class="detail-item">
+                  <span class="label">Processing Date:</span>
+                  <span class="value">{{ payment.eftDetails.processingDate | date:'mediumDate' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
+
+<div *ngIf="!payment" class="loading-state">
+  <mat-icon>payment</mat-icon>
+  <p>Loading payment details...</p>
+</div>

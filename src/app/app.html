@@ -1,0 +1,59 @@
+<div class="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-content">
+      <div class="logo">
+        <mat-icon>local_hospital</mat-icon>
+        <h1>Medical Billing System</h1>
+      </div>
+      <nav class="nav-menu">
+        <a routerLink="/landing" routerLinkActive="active" class="nav-item home-link">
+          <mat-icon>home</mat-icon>
+          <span>Home</span>
+        </a>
+        <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+          <mat-icon>dashboard</mat-icon>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/vendors" routerLinkActive="active" class="nav-item">
+          <mat-icon>business</mat-icon>
+          <span>Vendors</span>
+        </a>
+        <a routerLink="/customers" routerLinkActive="active" class="nav-item">
+          <mat-icon>people</mat-icon>
+          <span>Customers</span>
+        </a>
+        <a routerLink="/bills" routerLinkActive="active" class="nav-item">
+          <mat-icon>receipt</mat-icon>
+          <span>Bills</span>
+        </a>
+        <a routerLink="/payments" routerLinkActive="active" class="nav-item">
+          <mat-icon>payment</mat-icon>
+          <span>Payments</span>
+        </a>
+        <a routerLink="/reports" routerLinkActive="active" class="nav-item reports-link">
+          <mat-icon>assessment</mat-icon>
+          <span>Reports</span>
+        </a>
+        <button class="nav-item search-btn">
+          <mat-icon>search</mat-icon>
+        </button>
+        <button class="nav-item notification-btn">
+          <mat-icon>notifications</mat-icon>
+          <span class="notification-badge">1</span>
+        </button>
+        <div class="nav-item user-profile">
+          <div class="profile-avatar">
+            <span class="profile-initials">U</span>
+          </div>
+          <mat-icon class="dropdown-arrow">keyboard_arrow_down</mat-icon>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

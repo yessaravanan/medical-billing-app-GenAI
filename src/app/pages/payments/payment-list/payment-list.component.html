@@ -1,0 +1,230 @@
+<div class="payment-list">
+  <div class="page-header">
+    <h1>Payments</h1>
+    <button mat-raised-button color="primary" routerLink="/payments/new">
+      <mat-icon>add</mat-icon>
+      Record Payment
+    </button>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <mat-card class="summary-card">
+      <mat-card-content>
+        <div class="card-content">
+          <div class="card-icon total">
+            <mat-icon>payment</mat-icon>
+          </div>
+          <div class="card-info">
+            <h3>{{ getTotalPaymentsCount() }}</h3>
+            <p>Total Payments</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-card-content>
+        <div class="card-content">
+          <div class="card-icon amount">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="card-info">
+            <h3>{{ getTotalAmount() | currency }}</h3>
+            <p>Total Amount</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-card-content>
+        <div class="card-content">
+          <div class="card-icon completed">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="card-info">
+            <h3>{{ getCompletedAmount() | currency }}</h3>
+            <p>Completed</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <mat-card-content>
+        <div class="card-content">
+          <div class="card-icon pending">
+            <mat-icon>schedule</mat-icon>
+          </div>
+          <div class="card-info">
+            <h3>{{ getPendingAmount() | currency }}</h3>
+            <p>Pending</p>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Search and Filter -->
+  <mat-card class="search-card">
+    <mat-card-content>
+      <div class="search-filters">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search payments</mat-label>
+          <input matInput [(ngModel)]="searchTerm" (input)="onSearchChange()" placeholder="Search by payment number, customer, or vendor">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Status Filter</mat-label>
+          <mat-select [(ngModel)]="statusFilter" (selectionChange)="onStatusFilterChange()">
+            <mat-option value="ALL">All Statuses</mat-option>
+            <mat-option *ngFor="let status of paymentStatuses" [value]="status">
+              {{ getStatusLabel(status) }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Method Filter</mat-label>
+          <mat-select [(ngModel)]="methodFilter" (selectionChange)="onMethodFilterChange()">
+            <mat-option value="ALL">All Methods</mat-option>
+            <mat-option *ngFor="let method of paymentMethods" [value]="method">
+              {{ getMethodLabel(method) }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Payments Table -->
+  <mat-card class="table-card">
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="filteredPayments" class="payment-table">
+          <!-- Payment Number Column -->
+          <ng-container matColumnDef="paymentNumber">
+            <th mat-header-cell *matHeaderCellDef>Payment Number</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="payment-number">
+                <strong>{{ payment.paymentNumber }}</strong>
+                <small>{{ payment.createdAt | date:'short' }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Customer Name Column -->
+          <ng-container matColumnDef="customerName">
+            <th mat-header-cell *matHeaderCellDef>Customer</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="customer-info">
+                <strong>{{ payment.customerName || 'Unknown Customer' }}</strong>
+                <small>ID: {{ payment.customerId }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Vendor Name Column -->
+          <ng-container matColumnDef="vendorName">
+            <th mat-header-cell *matHeaderCellDef>Vendor</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="vendor-info">
+                <strong>{{ payment.vendorName || 'Unknown Vendor' }}</strong>
+                <small>ID: {{ payment.vendorId }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Amount Column -->
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef>Amount</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="amount-info">
+                <strong>{{ payment.amount | currency }}</strong>
+                <small>Bill: {{ payment.billId }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Method Column -->
+          <ng-container matColumnDef="method">
+            <th mat-header-cell *matHeaderCellDef>Method</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="method-info">
+                <mat-icon class="method-icon">
+                  {{ payment.method === 'CHECK' ? 'account_balance' : 
+                     payment.method === 'EFT' ? 'account_balance_wallet' : 
+                     payment.method === 'CASH' ? 'money' : 
+                     payment.method === 'CREDIT_CARD' ? 'credit_card' : 
+                     'account_balance' }}
+                </mat-icon>
+                <span>{{ getMethodLabel(payment.method) }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Payment Date Column -->
+          <ng-container matColumnDef="paymentDate">
+            <th mat-header-cell *matHeaderCellDef>Payment Date</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="date-info">
+                <strong>{{ payment.paymentDate | date:'shortDate' }}</strong>
+                <small>{{ payment.paymentDate | date:'shortTime' }}</small>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let payment">
+              <mat-chip [color]="getStatusColor(payment.status)">
+                {{ getStatusLabel(payment.status) }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let payment">
+              <button mat-icon-button [matMenuTriggerFor]="actionMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #actionMenu="matMenu">
+                <button mat-menu-item routerLink="/payments/view/{{ payment.id }}">
+                  <mat-icon>visibility</mat-icon>
+                  <span>View</span>
+                </button>
+                <button mat-menu-item routerLink="/payments/edit/{{ payment.id }}">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+                <button mat-menu-item routerLink="/bills/view/{{ payment.billId }}">
+                  <mat-icon>receipt</mat-icon>
+                  <span>View Bill</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+
+      <div *ngIf="filteredPayments.length === 0" class="empty-state">
+        <mat-icon>payment</mat-icon>
+        <h3>No payments found</h3>
+        <p *ngIf="searchTerm || statusFilter !== 'ALL' || methodFilter !== 'ALL'">Try adjusting your search criteria</p>
+        <p *ngIf="!searchTerm && statusFilter === 'ALL' && methodFilter === 'ALL'">Get started by recording your first payment</p>
+        <button mat-raised-button color="primary" routerLink="/payments/new">
+          <mat-icon>add</mat-icon>
+          Record Payment
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

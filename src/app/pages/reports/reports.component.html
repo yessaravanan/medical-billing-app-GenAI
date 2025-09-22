@@ -1,0 +1,294 @@
+<div class="reports-page">
+  <div class="page-header">
+    <h1>Reports & Analytics</h1>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="exportReport()">
+        <mat-icon>download</mat-icon>
+        Export
+      </button>
+      <button mat-raised-button color="accent" (click)="printReport()">
+        <mat-icon>print</mat-icon>
+        Print
+      </button>
+    </div>
+  </div>
+
+  <!-- Report Controls -->
+  <mat-card class="controls-card">
+    <mat-card-content>
+      <div class="controls-row">
+        <mat-form-field appearance="outline" class="control-field">
+          <mat-label>Report Type</mat-label>
+          <mat-select [(ngModel)]="reportType" (selectionChange)="onReportTypeChange()">
+            <mat-option *ngFor="let type of reportTypes" [value]="type.value">
+              {{ type.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="control-field">
+          <mat-label>Date Range</mat-label>
+          <mat-select [(ngModel)]="dateRange" (selectionChange)="onDateRangeChange()">
+            <mat-option *ngFor="let range of dateRanges" [value]="range.value">
+              {{ range.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="control-field" *ngIf="dateRange === 'custom'">
+          <mat-label>Start Date</mat-label>
+          <input matInput [matDatepicker]="startPicker" [(ngModel)]="startDate" (dateChange)="generateReport()">
+          <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="control-field" *ngIf="dateRange === 'custom'">
+          <mat-label>End Date</mat-label>
+          <input matInput [matDatepicker]="endPicker" [(ngModel)]="endDate" (dateChange)="generateReport()">
+          <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- No Report Selected -->
+  <div *ngIf="!reportType" class="report-content">
+    <mat-card class="no-report-card">
+      <mat-card-content>
+        <div class="no-report-message">
+          <mat-icon>assessment</mat-icon>
+          <h3>No Report Selected</h3>
+          <p>Please select a report type from the dropdown to begin.</p>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Summary Report -->
+  <div *ngIf="reportType === 'summary'" class="report-content">
+    <div class="summary-cards">
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <div class="card-icon vendors">
+              <mat-icon>business</mat-icon>
+            </div>
+            <div class="card-info">
+              <h3>{{ summaryData.totalVendors || 0 }}</h3>
+              <p>Total Vendors</p>
+              <small>{{ summaryData.activeVendors || 0 }} Active</small>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <div class="card-icon customers">
+              <mat-icon>people</mat-icon>
+            </div>
+            <div class="card-info">
+              <h3>{{ summaryData.totalCustomers || 0 }}</h3>
+              <p>Total Customers</p>
+              <small>{{ summaryData.activeCustomers || 0 }} Active</small>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <div class="card-icon bills">
+              <mat-icon>receipt</mat-icon>
+            </div>
+            <div class="card-info">
+              <h3>{{ summaryData.totalBills || 0 }}</h3>
+              <p>Total Bills</p>
+              <small>{{ summaryData.paidBills || 0 }} Paid</small>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card">
+        <mat-card-content>
+          <div class="card-content">
+            <div class="card-icon payout">
+              <mat-icon>attach_money</mat-icon>
+            </div>
+            <div class="card-info">
+              <h3>{{ (summaryData.pendingVariance || 0) | currency }}</h3>
+              <p>Pending Variance</p>
+              <small>{{ summaryData.totalPayments || 0 }} Payments</small>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Vendor Report -->
+  <div *ngIf="reportType === 'vendors'" class="report-content">
+    <mat-card class="data-card">
+      <mat-card-header>
+        <mat-card-title>Vendor Performance Report</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="data-table">
+          <div class="table-header">
+            <div class="header-cell">Vendor Name</div>
+            <div class="header-cell">Status</div>
+            <div class="header-cell">Lab Services</div>
+            <div class="header-cell">Available</div>
+            <div class="header-cell">Location</div>
+          </div>
+          <div class="table-row" *ngFor="let vendor of vendorData">
+            <div class="table-cell">{{ vendor.name }}</div>
+            <div class="table-cell">
+              <span class="status-badge" [class.active]="vendor.isActive">
+                {{ vendor.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+            <div class="table-cell">{{ vendor.labServicesCount }}</div>
+            <div class="table-cell">{{ vendor.availableServices }}</div>
+            <div class="table-cell">{{ vendor.address.city }}, {{ vendor.address.state }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Customer Report -->
+  <div *ngIf="reportType === 'customers'" class="report-content">
+    <mat-card class="data-card">
+      <mat-card-header>
+        <mat-card-title>Customer Analysis Report</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="data-table">
+          <div class="table-header">
+            <div class="header-cell">Customer Name</div>
+            <div class="header-cell">Status</div>
+            <div class="header-cell">Requirements</div>
+            <div class="header-cell">Completed</div>
+            <div class="header-cell">Location</div>
+          </div>
+          <div class="table-row" *ngFor="let customer of customerData">
+            <div class="table-cell">{{ customer.firstName }} {{ customer.lastName }}</div>
+            <div class="table-cell">
+              <span class="status-badge" [class.active]="customer.isActive">
+                {{ customer.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </div>
+            <div class="table-cell">{{ customer.requirementsCount }}</div>
+            <div class="table-cell">{{ customer.completedRequirements }}</div>
+            <div class="table-cell">{{ customer.address.city }}, {{ customer.address.state }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Bill Report -->
+  <div *ngIf="reportType === 'bills'" class="report-content">
+    <mat-card class="data-card">
+      <mat-card-header>
+        <mat-card-title>Billing Report</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="data-table">
+          <div class="table-header">
+            <div class="header-cell">Bill Number</div>
+            <div class="header-cell">Customer</div>
+            <div class="header-cell">Vendor</div>
+            <div class="header-cell">Amount</div>
+            <div class="header-cell">Status</div>
+            <div class="header-cell">Due Date</div>
+          </div>
+          <div class="table-row" *ngFor="let bill of billData">
+            <div class="table-cell">{{ bill.billNumber }}</div>
+            <div class="table-cell">{{ bill.customerName }}</div>
+            <div class="table-cell">{{ bill.vendorName }}</div>
+            <div class="table-cell">{{ bill.totalAmount | currency }}</div>
+            <div class="table-cell">
+              <span class="status-badge" [class.paid]="bill.status === 'PAID'">
+                {{ bill.status }}
+              </span>
+            </div>
+            <div class="table-cell">{{ bill.dueDate | date:'short' }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Payment Report -->
+  <div *ngIf="reportType === 'payments'" class="report-content">
+    <mat-card class="data-card">
+      <mat-card-header>
+        <mat-card-title>Payment Report</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="data-table">
+          <div class="table-header">
+            <div class="header-cell">Payment Number</div>
+            <div class="header-cell">Customer</div>
+            <div class="header-cell">Vendor</div>
+            <div class="header-cell">Amount</div>
+            <div class="header-cell">Method</div>
+            <div class="header-cell">Status</div>
+            <div class="header-cell">Date</div>
+          </div>
+          <div class="table-row" *ngFor="let payment of paymentData">
+            <div class="table-cell">{{ payment.paymentNumber }}</div>
+            <div class="table-cell">{{ payment.customerName }}</div>
+            <div class="table-cell">{{ payment.vendorName }}</div>
+            <div class="table-cell">{{ payment.amount | currency }}</div>
+            <div class="table-cell">{{ payment.method }}</div>
+            <div class="table-cell">
+              <span class="status-badge" [class.completed]="payment.status === 'COMPLETED'">
+                {{ payment.status }}
+              </span>
+            </div>
+            <div class="table-cell">{{ payment.paymentDate | date:'short' }}</div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Financial Report -->
+  <div *ngIf="reportType === 'financial'" class="report-content">
+    <div class="financial-summary">
+      <mat-card class="financial-card">
+        <mat-card-content>
+          <div class="financial-metrics">
+            <div class="metric">
+              <h3>{{ summaryData.totalBills || 0 }}</h3>
+              <p>Total Bills</p>
+            </div>
+            <div class="metric">
+              <h3>{{ (summaryData.totalBillAmount || 0) | currency }}</h3>
+              <p>Total Bill Amount</p>
+            </div>
+            <div class="metric">
+              <h3>{{ summaryData.totalPayments || 0 }}</h3>
+              <p>Total Payments</p>
+            </div>
+            <div class="metric">
+              <h3>{{ (summaryData.totalPaymentAmount || 0) | currency }}</h3>
+              <p>Total Payment Amount</p>
+            </div>
+            <div class="metric">
+              <h3>{{ (summaryData.outstandingAmount || 0) | currency }}</h3>
+              <p>Outstanding Amount</p>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

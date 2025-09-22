@@ -1,0 +1,246 @@
+<div class="bill-details-container">
+  <!-- Header -->
+  <div class="bill-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button mat-icon-button routerLink="/bills" class="back-button">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="header-info">
+          <h1>Bill Details</h1>
+          <p class="bill-number">Bill #{{ bill?.billNumber }}</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button mat-raised-button color="primary" (click)="editBill()" *ngIf="bill">
+          <mat-icon>edit</mat-icon>
+          Edit Bill
+        </button>
+        <button mat-raised-button color="accent" (click)="createPayment()" *ngIf="bill && bill.balanceAmount > 0">
+          <mat-icon>payment</mat-icon>
+          Record Payment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading bill details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <mat-icon>error</mat-icon>
+    <h3>Error Loading Bill</h3>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" routerLink="/bills">Back to Bills</button>
+  </div>
+
+  <!-- Bill Details -->
+  <div *ngIf="bill && !loading" class="bill-content">
+    <div class="bill-grid">
+      <!-- Bill Information -->
+      <mat-card class="bill-info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>receipt</mat-icon>
+            Bill Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Bill Number</label>
+              <span>{{ bill.billNumber }}</span>
+            </div>
+            <div class="info-item">
+              <label>Status</label>
+              <span class="status-badge" [ngClass]="getStatusClass(bill.status)">
+                {{ bill.status }}
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Bill Date</label>
+              <span>{{ bill.billDate | date:'mediumDate' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Due Date</label>
+              <span [ngClass]="{'overdue': isOverdue(bill.dueDate)}">
+                {{ bill.dueDate | date:'mediumDate' }}
+              </span>
+            </div>
+            <div class="info-item">
+              <label>Total Amount</label>
+              <span class="amount">{{ bill.totalAmount | currency }}</span>
+            </div>
+            <div class="info-item">
+              <label>Balance Amount</label>
+              <span class="amount" [ngClass]="{'overdue': bill.balanceAmount > 0}">
+                {{ bill.balanceAmount | currency }}
+              </span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Customer Information -->
+      <mat-card class="customer-info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>person</mat-icon>
+            Customer Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Customer Name</label>
+              <span>{{ bill.customerName }}</span>
+            </div>
+            <div class="info-item">
+              <label>Customer ID</label>
+              <span>{{ bill.customerId }}</span>
+            </div>
+            <div class="info-item">
+              <label>Email</label>
+              <span>{{ customer?.email || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Phone</label>
+              <span>{{ customer?.phone || 'N/A' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Vendor Information -->
+      <mat-card class="vendor-info-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>business</mat-icon>
+            Vendor Information
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>Vendor Name</label>
+              <span>{{ bill.vendorName }}</span>
+            </div>
+            <div class="info-item">
+              <label>Vendor ID</label>
+              <span>{{ bill.vendorId }}</span>
+            </div>
+            <div class="info-item">
+              <label>Contact Person</label>
+              <span>{{ vendor?.contactPerson || 'N/A' }}</span>
+            </div>
+            <div class="info-item">
+              <label>Email</label>
+              <span>{{ vendor?.email || 'N/A' }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Bill Items -->
+      <mat-card class="bill-items-card" *ngIf="bill.lineItems && bill.lineItems.length > 0">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>list</mat-icon>
+            Bill Items
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="items-table">
+            <div class="table-header">
+              <div class="col-test">Test Name</div>
+              <div class="col-description">Description</div>
+              <div class="col-quantity">Quantity</div>
+              <div class="col-rate">Unit Price</div>
+              <div class="col-amount">Total</div>
+            </div>
+            <div class="table-row" *ngFor="let item of bill.lineItems">
+              <div class="col-test">{{ item.testName }}</div>
+              <div class="col-description">{{ item.description }}</div>
+              <div class="col-quantity">{{ item.quantity }}</div>
+              <div class="col-rate">{{ item.unitPrice | currency }}</div>
+              <div class="col-amount">{{ item.totalPrice | currency }}</div>
+            </div>
+            <div class="table-footer">
+              <div class="subtotal-row">
+                <div class="col-test"></div>
+                <div class="col-description"></div>
+                <div class="col-quantity"></div>
+                <div class="col-rate">Subtotal:</div>
+                <div class="col-amount">{{ bill.subtotal | currency }}</div>
+              </div>
+              <div class="tax-row" *ngIf="bill.taxAmount > 0">
+                <div class="col-test"></div>
+                <div class="col-description"></div>
+                <div class="col-quantity"></div>
+                <div class="col-rate">Tax ({{ bill.taxRate * 100 }}%):</div>
+                <div class="col-amount">{{ bill.taxAmount | currency }}</div>
+              </div>
+              <div class="discount-row" *ngIf="bill.discountAmount > 0">
+                <div class="col-test"></div>
+                <div class="col-description"></div>
+                <div class="col-quantity"></div>
+                <div class="col-rate">Discount:</div>
+                <div class="col-amount">-{{ bill.discountAmount | currency }}</div>
+              </div>
+              <div class="total-row">
+                <div class="col-test"></div>
+                <div class="col-description"></div>
+                <div class="col-quantity"></div>
+                <div class="col-rate">Total:</div>
+                <div class="col-amount">{{ bill.totalAmount | currency }}</div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Payment History -->
+      <mat-card class="payment-history-card" *ngIf="payments && payments.length > 0">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>payment</mat-icon>
+            Payment History
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="payment-list">
+            <div class="payment-item" *ngFor="let payment of payments">
+              <div class="payment-info">
+                <div class="payment-date">{{ payment.paymentDate | date:'mediumDate' }}</div>
+                <div class="payment-method">{{ payment.method }}</div>
+              </div>
+              <div class="payment-amount">{{ payment.amount | currency }}</div>
+              <div class="payment-status">
+                <span class="status-badge" [ngClass]="getPaymentStatusClass(payment.status)">
+                  {{ payment.status }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Notes -->
+      <mat-card class="notes-card" *ngIf="bill.notes">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>note</mat-icon>
+            Notes
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <p class="notes-content">{{ bill.notes }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

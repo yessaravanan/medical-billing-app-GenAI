@@ -1,0 +1,237 @@
+<div class="customer-details" *ngIf="customer">
+  <div class="page-header">
+    <div class="header-content">
+      <button mat-button routerLink="/customers">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Customers
+      </button>
+      <div class="header-actions">
+        <button mat-button routerLink="/customers/edit/{{ customer.id }}" color="primary">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="customer-content">
+    <!-- Basic Information -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <div class="card-header-content">
+          <div class="customer-title">
+            <h1>{{ getCustomerName() }}</h1>
+            <span class="status-badge" [class.active]="customer.isActive" [class.inactive]="!customer.isActive">
+              {{ customer.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          <div class="customer-meta">
+            <p><strong>Age:</strong> {{ getAge() }} years old</p>
+            <p><strong>Gender:</strong> {{ getGenderLabel(customer.gender) }}</p>
+            <p><strong>DOB:</strong> {{ customer.dateOfBirth | date:'mediumDate' }}</p>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <mat-icon>email</mat-icon>
+            <div class="info-content">
+              <h3>Email</h3>
+              <p><a [href]="'mailto:' + customer.email">{{ customer.email }}</a></p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>phone</mat-icon>
+            <div class="info-content">
+              <h3>Phone</h3>
+              <p><a [href]="'tel:' + customer.phone">{{ customer.phone }}</a></p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>location_on</mat-icon>
+            <div class="info-content">
+              <h3>Address</h3>
+              <p>
+                {{ customer.address.street }}<br>
+                {{ customer.address.city }}, {{ customer.address.state }} {{ customer.address.zipCode }}<br>
+                {{ customer.address.country }}
+              </p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>emergency</mat-icon>
+            <div class="info-content">
+              <h3>Emergency Contact</h3>
+              <p>
+                <strong>{{ customer.emergencyContact.name }}</strong><br>
+                {{ customer.emergencyContact.relationship }}<br>
+                <a [href]="'tel:' + customer.emergencyContact.phone">{{ customer.emergencyContact.phone }}</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tabbed Content -->
+    <mat-tab-group class="details-tabs">
+      <!-- Medical Information Tab -->
+      <mat-tab label="Medical Information">
+        <div class="tab-content">
+          <mat-card class="medical-card">
+            <mat-card-header>
+              <mat-card-title>Medical History</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <p *ngIf="customer.medicalHistory; else noMedicalHistory">{{ customer.medicalHistory }}</p>
+              <ng-template #noMedicalHistory>
+                <p class="no-data">No medical history recorded</p>
+              </ng-template>
+            </mat-card-content>
+          </mat-card>
+
+          <mat-card class="allergies-card">
+            <mat-card-header>
+              <mat-card-title>Allergies</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div *ngIf="customer.allergies.length > 0; else noAllergies" class="allergies-list">
+                <mat-chip *ngFor="let allergy of customer.allergies" class="allergy-chip">
+                  {{ allergy }}
+                </mat-chip>
+              </div>
+              <ng-template #noAllergies>
+                <p class="no-data">No allergies recorded</p>
+              </ng-template>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Insurance Information Tab -->
+      <mat-tab label="Insurance">
+        <div class="tab-content">
+          <mat-card class="insurance-card">
+            <mat-card-header>
+              <mat-card-title>Insurance Information</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="insurance-details">
+                <div class="insurance-item">
+                  <span class="label">Provider:</span>
+                  <span class="value">{{ customer.insuranceInfo.provider }}</span>
+                </div>
+                <div class="insurance-item">
+                  <span class="label">Policy Number:</span>
+                  <span class="value">{{ customer.insuranceInfo.policyNumber }}</span>
+                </div>
+                <div class="insurance-item" *ngIf="customer.insuranceInfo.groupNumber">
+                  <span class="label">Group Number:</span>
+                  <span class="value">{{ customer.insuranceInfo.groupNumber }}</span>
+                </div>
+                <div class="insurance-item">
+                  <span class="label">Effective Date:</span>
+                  <span class="value">{{ customer.insuranceInfo.effectiveDate | date:'mediumDate' }}</span>
+                </div>
+                <div class="insurance-item">
+                  <span class="label">Expiry Date:</span>
+                  <span class="value">{{ customer.insuranceInfo.expiryDate | date:'mediumDate' }}</span>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Requirements Tab -->
+      <mat-tab label="Test Requirements">
+        <div class="tab-content">
+          <mat-card class="requirements-card">
+            <mat-card-header>
+              <mat-card-title>Test Requirements</mat-card-title>
+              <div class="requirements-summary">
+                <span class="summary-item">
+                  <strong>{{ getRequirementsCount() }}</strong> Total
+                </span>
+                <span class="summary-item">
+                  <strong>{{ getPendingRequirementsCount() }}</strong> Pending
+                </span>
+                <span class="summary-item">
+                  <strong>{{ getCompletedRequirementsCount() }}</strong> Completed
+                </span>
+              </div>
+            </mat-card-header>
+            <mat-card-content>
+              <div *ngIf="customer.requirements.length > 0; else noRequirements" class="requirements-list">
+                <div *ngFor="let requirement of customer.requirements" class="requirement-item">
+                  <div class="requirement-header">
+                    <div class="requirement-title">
+                      <h4>{{ requirement.testName }}</h4>
+                      <span class="test-type">{{ requirement.testType }}</span>
+                    </div>
+                    <div class="requirement-badges">
+                      <mat-chip [color]="getPriorityColor(requirement.priority)">
+                        {{ getPriorityLabel(requirement.priority) }}
+                      </mat-chip>
+                      <mat-chip [color]="getStatusColor(requirement.status)">
+                        {{ getStatusLabel(requirement.status) }}
+                      </mat-chip>
+                    </div>
+                  </div>
+                  
+                  <div class="requirement-details">
+                    <div class="requirement-dates">
+                      <div class="date-item">
+                        <strong>Requested:</strong> {{ requirement.requestedDate | date:'shortDate' }}
+                      </div>
+                      <div class="date-item" *ngIf="requirement.scheduledDate">
+                        <strong>Scheduled:</strong> {{ requirement.scheduledDate | date:'shortDate' }}
+                      </div>
+                      <div class="date-item" *ngIf="requirement.completedDate">
+                        <strong>Completed:</strong> {{ requirement.completedDate | date:'shortDate' }}
+                      </div>
+                    </div>
+                    
+                    <div class="requirement-costs" *ngIf="requirement.estimatedCost || requirement.actualCost">
+                      <div class="cost-item" *ngIf="requirement.estimatedCost">
+                        <strong>Estimated:</strong> {{ requirement.estimatedCost | currency }}
+                      </div>
+                      <div class="cost-item" *ngIf="requirement.actualCost">
+                        <strong>Actual:</strong> {{ requirement.actualCost | currency }}
+                      </div>
+                    </div>
+                    
+                    <div class="requirement-notes" *ngIf="requirement.notes">
+                      <strong>Notes:</strong> {{ requirement.notes }}
+                    </div>
+                  </div>
+                  
+                  <mat-divider></mat-divider>
+                </div>
+              </div>
+              <ng-template #noRequirements>
+                <div class="empty-requirements">
+                  <mat-icon>assignment</mat-icon>
+                  <p>No test requirements recorded</p>
+                  <button mat-button color="primary" routerLink="/customers/edit/{{ customer.id }}">
+                    <mat-icon>add</mat-icon>
+                    Add Requirements
+                  </button>
+                </div>
+              </ng-template>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>
+
+<div *ngIf="!customer" class="loading-state">
+  <mat-icon>person</mat-icon>
+  <p>Loading customer details...</p>
+</div>

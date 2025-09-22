@@ -1,0 +1,388 @@
+.modern-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 24px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin: 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      mat-icon {
+        margin-right: 8px;
+      }
+    }
+  }
+
+  .metrics-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 32px;
+
+    .metric-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      &.patient-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      }
+
+      &.amount-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      }
+
+      &.status-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+
+        .metric-content h3,
+        .metric-content p {
+          color: white;
+        }
+      }
+
+      .metric-avatar {
+        .avatar-circle {
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+
+          mat-icon {
+            font-size: 28px;
+            width: 28px;
+            height: 28px;
+            color: white;
+          }
+        }
+      }
+
+      .metric-content {
+        flex: 1;
+
+        h3 {
+          font-size: 18px;
+          font-weight: 600;
+          color: #2c3e50;
+          margin: 0 0 4px 0;
+        }
+
+        p {
+          font-size: 14px;
+          color: #7f8c8d;
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  .chart-section {
+    margin-bottom: 32px;
+
+    .large-chart {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+
+        h2 {
+          font-size: 24px;
+          font-weight: 600;
+          color: #2c3e50;
+          margin: 0;
+        }
+
+        .chart-controls {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+
+          .filter-field {
+            min-width: 150px;
+            
+            ::ng-deep .mat-form-field-wrapper {
+              padding-bottom: 0;
+            }
+            
+            ::ng-deep .mat-form-field-outline {
+              color: #e0e0e0;
+            }
+            
+            ::ng-deep .mat-form-field-outline-thick {
+              color: #2196F3;
+            }
+          }
+
+          .chart-btn {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1976d2;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+              transform: translateY(-1px);
+            }
+
+            mat-icon {
+              margin-right: 6px;
+              font-size: 18px;
+              width: 18px;
+              height: 18px;
+            }
+          }
+        }
+      }
+
+      .chart-container {
+        width: 100%;
+        height: 300px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        canvas {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+    }
+  }
+
+  .bottom-charts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+
+    .chart-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+
+        h3 {
+          font-size: 18px;
+          font-weight: 600;
+          color: #2c3e50;
+          margin: 0;
+        }
+
+        .chart-controls {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .filter-field {
+            min-width: 120px;
+            
+            ::ng-deep .mat-form-field-wrapper {
+              padding-bottom: 0;
+            }
+            
+            ::ng-deep .mat-form-field-outline {
+              color: #e0e0e0;
+            }
+            
+            ::ng-deep .mat-form-field-outline-thick {
+              color: #2196F3;
+            }
+          }
+
+          .chart-btn {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            color: #1976d2;
+            border: 1px solid #90caf9;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-weight: 500;
+            font-size: 12px;
+            transition: all 0.3s ease;
+
+            &:hover {
+              background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+              transform: translateY(-1px);
+            }
+
+            mat-icon {
+              margin-right: 4px;
+              font-size: 16px;
+              width: 16px;
+              height: 16px;
+            }
+          }
+        }
+
+        .chart-icon-btn {
+          background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+          color: #1976d2;
+          border: 1px solid #90caf9;
+          border-radius: 50%;
+          width: 32px;
+          height: 32px;
+          min-width: 32px;
+          transition: all 0.3s ease;
+
+          &:hover {
+            background: linear-gradient(135deg, #bbdefb 0%, #90caf9 100%);
+            transform: translateY(-1px);
+          }
+
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+      }
+
+      .chart-container {
+        width: 100%;
+        height: 250px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        canvas {
+          max-width: 100%;
+          height: auto;
+        }
+      }
+    }
+  }
+
+  // Responsive design
+  @media (max-width: 1200px) {
+    .metrics-section {
+      grid-template-columns: 1fr;
+    }
+
+    .bottom-charts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px;
+
+    .dashboard-header {
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+
+      h1 {
+        font-size: 24px;
+      }
+    }
+
+    .metrics-section {
+      gap: 16px;
+
+      .metric-card {
+        padding: 16px;
+        flex-direction: column;
+        text-align: center;
+        gap: 12px;
+
+        .metric-avatar .avatar-circle {
+          width: 50px;
+          height: 50px;
+
+          mat-icon {
+            font-size: 24px;
+            width: 24px;
+            height: 24px;
+          }
+        }
+
+        .metric-content h3 {
+          font-size: 16px;
+        }
+      }
+    }
+
+    .chart-section .large-chart {
+      padding: 16px;
+
+      .chart-header h2 {
+        font-size: 20px;
+      }
+    }
+
+    .bottom-charts {
+      gap: 16px;
+
+      .chart-card {
+        padding: 16px;
+
+        .chart-header h3 {
+          font-size: 16px;
+        }
+      }
+    }
+  }
+}

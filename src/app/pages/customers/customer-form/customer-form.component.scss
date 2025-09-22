@@ -1,0 +1,227 @@
+.customer-form {
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #666;
+      
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .form-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+
+  .form-section {
+    .form-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+      
+      .full-width {
+        flex: 1;
+      }
+      
+      .half-width {
+        flex: 1;
+      }
+    }
+  }
+
+  .allergies-section {
+    h4 {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .allergy-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      
+      .allergy-field {
+        flex: 1;
+      }
+      
+      button {
+        margin-top: 8px;
+        color: #d32f2f;
+      }
+    }
+  }
+
+  .requirement-item {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    background: #fafafa;
+    
+    .requirement-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      
+      h4 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+      }
+      
+      button {
+        color: #d32f2f;
+      }
+    }
+  }
+
+  .empty-requirements {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+    border: 2px dashed #e0e0e0;
+    border-radius: 8px;
+    
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      color: #ccc;
+      margin-bottom: 16px;
+    }
+    
+    p {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+    }
+    
+    button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto;
+      
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+        color: #1976d2;
+        margin: 0;
+      }
+    }
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid #e0e0e0;
+    
+    button {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 500;
+      
+      &[type="submit"] {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .customer-form {
+    .page-header {
+      flex-direction: column;
+      gap: 16px;
+      align-items: stretch;
+      
+      h1 {
+        text-align: center;
+      }
+      
+      button {
+        justify-content: center;
+      }
+    }
+    
+    .form-section {
+      .form-row {
+        flex-direction: column;
+        gap: 0;
+        
+        .half-width {
+          width: 100%;
+        }
+      }
+    }
+    
+    .allergies-section {
+      .allergy-item {
+        flex-direction: column;
+        gap: 8px;
+        
+        button {
+          align-self: flex-start;
+          margin-top: 0;
+        }
+      }
+    }
+    
+    .requirement-item {
+      padding: 16px;
+      
+      .requirement-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+        
+        h4 {
+          text-align: center;
+        }
+      }
+    }
+    
+    .form-actions {
+      flex-direction: column;
+      
+      button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  }
+}

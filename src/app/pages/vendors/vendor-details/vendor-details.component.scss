@@ -1,0 +1,361 @@
+.vendor-details {
+  .page-header {
+    margin-bottom: 24px;
+    
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #666;
+        
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+      }
+      
+      .header-actions {
+        display: flex;
+        gap: 8px;
+        
+        button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 16px;
+          border-radius: 8px;
+          font-weight: 500;
+          
+          mat-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+          }
+        }
+      }
+    }
+  }
+
+  .vendor-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .info-card {
+    .card-header-content {
+      width: 100%;
+      
+      .vendor-title {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 12px;
+        
+        h1 {
+          margin: 0;
+          font-size: 28px;
+          font-weight: 600;
+          color: #333;
+        }
+        
+        .status-badge {
+          padding: 6px 12px;
+          border-radius: 16px;
+          font-size: 12px;
+          font-weight: 600;
+          text-transform: uppercase;
+          
+          &.active {
+            background-color: #e8f5e8;
+            color: #2e7d32;
+          }
+          
+          &.inactive {
+            background-color: #ffebee;
+            color: #d32f2f;
+          }
+        }
+      }
+      
+      .vendor-meta {
+        p {
+          margin: 4px 0;
+          font-size: 14px;
+          color: #666;
+          
+          strong {
+            color: #333;
+          }
+        }
+      }
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      
+      .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        
+        mat-icon {
+          font-size: 24px;
+          width: 24px;
+          height: 24px;
+          color: #1976d2;
+          margin-top: 4px;
+        }
+        
+        .info-content {
+          h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+          }
+          
+          p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+            
+            a {
+              color: #1976d2;
+              text-decoration: none;
+              
+              &:hover {
+                text-decoration: underline;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .lab-services-card {
+    .card-header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      
+      .lab-summary {
+        .lab-count {
+          font-size: 14px;
+          color: #666;
+          background: #f5f5f5;
+          padding: 4px 8px;
+          border-radius: 12px;
+        }
+      }
+    }
+    
+    .lab-services {
+      .lab-service {
+        padding: 16px 0;
+        
+        &:last-child {
+          mat-divider {
+            display: none;
+          }
+        }
+        
+        .lab-service-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-start;
+          margin-bottom: 12px;
+          
+          .lab-service-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            
+            h3 {
+              margin: 0;
+              font-size: 16px;
+              font-weight: 600;
+              color: #333;
+            }
+            
+            mat-chip {
+              font-size: 11px;
+              height: 24px;
+              
+              &.available {
+                background-color: #e8f5e8;
+                color: #2e7d32;
+              }
+              
+              &.unavailable {
+                background-color: #ffebee;
+                color: #d32f2f;
+              }
+            }
+          }
+          
+          .lab-service-price {
+            text-align: right;
+            
+            .price {
+              display: block;
+              font-size: 18px;
+              font-weight: 700;
+              color: #2e7d32;
+            }
+            
+            .duration {
+              display: block;
+              font-size: 12px;
+              color: #666;
+            }
+          }
+        }
+        
+        .lab-service-description {
+          p {
+            margin: 0;
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+          }
+        }
+      }
+    }
+    
+    .empty-lab-services {
+      text-align: center;
+      padding: 40px 20px;
+      color: #666;
+      
+      mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+        color: #ccc;
+        margin-bottom: 16px;
+      }
+      
+      p {
+        margin: 0 0 16px 0;
+        font-size: 16px;
+      }
+      
+      button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 auto;
+        
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: #1976d2;
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  .additional-info-card {
+    .additional-info {
+      .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+        
+        &:last-child {
+          border-bottom: none;
+        }
+        
+        .label {
+          font-weight: 500;
+          color: #666;
+        }
+        
+        .value {
+          color: #333;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+.loading-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #666;
+  
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #ccc;
+    margin-bottom: 16px;
+  }
+  
+  p {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .vendor-details {
+    .page-header {
+      .header-content {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+        
+        .header-actions {
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+      }
+    }
+    
+    .info-card {
+      .info-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+    
+    .lab-services-card {
+      .lab-services {
+        .lab-service {
+          .lab-service-header {
+            flex-direction: column;
+            gap: 12px;
+            align-items: stretch;
+            
+            .lab-service-title {
+              justify-content: space-between;
+            }
+            
+            .lab-service-price {
+              text-align: left;
+            }
+          }
+        }
+      }
+    }
+  }
+}

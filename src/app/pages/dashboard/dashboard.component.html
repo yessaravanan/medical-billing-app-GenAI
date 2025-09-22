@@ -1,0 +1,117 @@
+<div class="modern-dashboard">
+  <div class="dashboard-header">
+    <h1>Medical Billing Dashboard</h1>
+    <button mat-raised-button color="primary" (click)="reloadTestData()" class="refresh-btn">
+      <mat-icon>refresh</mat-icon>
+      Reload Data
+    </button>
+  </div>
+
+  <!-- Key Metrics Cards -->
+  <div class="metrics-section">
+    <div class="metric-card patient-card">
+      <div class="metric-avatar">
+        <div class="avatar-circle">
+          <mat-icon>business</mat-icon>
+        </div>
+      </div>
+      <div class="metric-content">
+        <h3>Vendor: {{ getActiveVendorsCount() > 0 ? getFirstVendorName() : 'No Vendors' }}</h3>
+        <p>Active Vendor</p>
+      </div>
+    </div>
+
+    <div class="metric-card amount-card">
+      <div class="metric-avatar">
+        <div class="avatar-circle">
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+      </div>
+      <div class="metric-content">
+        <h3>Amount: {{ getTotalPendingVariance() | currency }}</h3>
+        <p>Pending Amount</p>
+      </div>
+    </div>
+
+    <div class="metric-card status-card">
+      <div class="metric-avatar">
+        <div class="avatar-circle">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+      </div>
+      <div class="metric-content">
+        <h3>Status: {{ getPaidBillsCount() > 0 ? 'Paid' : 'Pending' }}</h3>
+        <p>Payment Status</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Monthly Revenue Line Chart -->
+  <div class="chart-section">
+    <div class="chart-card large-chart">
+      <div class="chart-header">
+        <h2>Amount of Claims</h2>
+        <div class="chart-controls">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Time Range</mat-label>
+            <mat-select [(value)]="selectedTimeRange" (selectionChange)="onTimeRangeChange($event.value)">
+              <mat-option value="week">Last Week</mat-option>
+              <mat-option value="month">Last Month</mat-option>
+              <mat-option value="quarter">Last Quarter</mat-option>
+              <mat-option value="year">Last Year</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-stroked-button class="chart-btn">
+            <mat-icon>trending_up</mat-icon>
+            Status
+          </button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas #revenueChart width="800" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Charts Section -->
+  <div class="bottom-charts">
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>Amount of Claims</h3>
+        <button mat-stroked-button class="chart-btn">
+          <mat-icon>bar_chart</mat-icon>
+          Prior
+        </button>
+      </div>
+      <div class="chart-container">
+        <canvas #monthlyRevenueChart width="400" height="250"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>Number of Claims by Vendor</h3>
+        <div class="chart-controls">
+          <mat-form-field appearance="outline" class="filter-field">
+            <mat-label>Vendor</mat-label>
+            <mat-select [(value)]="selectedVendor" (selectionChange)="onVendorChange($event.value)">
+              <mat-option value="all">All Vendors</mat-option>
+              <mat-option *ngFor="let vendor of vendors" [value]="vendor.id">
+                {{ vendor.name }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <button mat-icon-button class="chart-icon-btn">
+            <mat-icon>keyboard_arrow_down</mat-icon>
+          </button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas #claimsChart width="400" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- GenAI Assistant -->
+  <app-genai-assistant></app-genai-assistant>
+</div>

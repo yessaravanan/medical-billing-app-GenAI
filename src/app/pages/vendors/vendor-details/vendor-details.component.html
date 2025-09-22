@@ -1,0 +1,157 @@
+<div class="vendor-details" *ngIf="vendor">
+  <div class="page-header">
+    <div class="header-content">
+      <button mat-button routerLink="/vendors">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Vendors
+      </button>
+      <div class="header-actions">
+        <button mat-button (click)="toggleVendorStatus()" [color]="vendor.isActive ? 'warn' : 'primary'">
+          <mat-icon>{{ vendor.isActive ? 'pause' : 'play_arrow' }}</mat-icon>
+          {{ vendor.isActive ? 'Deactivate' : 'Activate' }}
+        </button>
+        <button mat-button routerLink="/vendors/edit/{{ vendor.id }}" color="primary">
+          <mat-icon>edit</mat-icon>
+          Edit
+        </button>
+        <button mat-button (click)="deleteVendor()" color="warn">
+          <mat-icon>delete</mat-icon>
+          Delete
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="vendor-content">
+    <!-- Basic Information -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <div class="card-header-content">
+          <div class="vendor-title">
+            <h1>{{ vendor.name }}</h1>
+            <span class="status-badge" [class.active]="vendor.isActive" [class.inactive]="!vendor.isActive">
+              {{ vendor.isActive ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+          <div class="vendor-meta">
+            <p><strong>License:</strong> {{ vendor.licenseNumber }}</p>
+            <p><strong>Tax ID:</strong> {{ vendor.taxId }}</p>
+          </div>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <mat-icon>person</mat-icon>
+            <div class="info-content">
+              <h3>Contact Person</h3>
+              <p>{{ vendor.contactPerson }}</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>email</mat-icon>
+            <div class="info-content">
+              <h3>Email</h3>
+              <p><a [href]="'mailto:' + vendor.email">{{ vendor.email }}</a></p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>phone</mat-icon>
+            <div class="info-content">
+              <h3>Phone</h3>
+              <p><a [href]="'tel:' + vendor.phone">{{ vendor.phone }}</a></p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <mat-icon>location_on</mat-icon>
+            <div class="info-content">
+              <h3>Address</h3>
+              <p>
+                {{ vendor.address.street }}<br>
+                {{ vendor.address.city }}, {{ vendor.address.state }} {{ vendor.address.zipCode }}<br>
+                {{ vendor.address.country }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Lab Services -->
+    <mat-card class="lab-services-card">
+      <mat-card-header>
+        <mat-card-title>Lab Services</mat-card-title>
+        <div class="lab-summary">
+          <span class="lab-count">{{ getAvailableLabDetailsCount() }}/{{ getTotalLabDetailsCount() }} available</span>
+        </div>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="lab-services" *ngIf="vendor.labDetails.length > 0; else noLabServices">
+          <div class="lab-service" *ngFor="let lab of vendor.labDetails">
+            <div class="lab-service-header">
+              <div class="lab-service-title">
+                <h3>{{ lab.testName }}</h3>
+                <mat-chip [class.available]="lab.isAvailable" [class.unavailable]="!lab.isAvailable">
+                  {{ getTestTypeLabel(lab.testType) }}
+                </mat-chip>
+              </div>
+              <div class="lab-service-price">
+                <span class="price">{{ lab.price | currency }}</span>
+                <span class="duration">{{ lab.duration }}</span>
+              </div>
+            </div>
+            <div class="lab-service-description">
+              <p>{{ lab.description }}</p>
+            </div>
+            <mat-divider></mat-divider>
+          </div>
+        </div>
+        <ng-template #noLabServices>
+          <div class="empty-lab-services">
+            <mat-icon>science</mat-icon>
+            <p>No lab services configured</p>
+            <button mat-button color="primary" routerLink="/vendors/edit/{{ vendor.id }}">
+              <mat-icon>add</mat-icon>
+              Add Lab Services
+            </button>
+          </div>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Additional Information -->
+    <mat-card class="additional-info-card">
+      <mat-card-header>
+        <mat-card-title>Additional Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="additional-info">
+          <div class="info-row">
+            <span class="label">Created:</span>
+            <span class="value">{{ vendor.createdAt | date:'medium' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Last Updated:</span>
+            <span class="value">{{ vendor.updatedAt | date:'medium' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Total Lab Services:</span>
+            <span class="value">{{ getTotalLabDetailsCount() }}</span>
+          </div>
+          <div class="info-row">
+            <span class="label">Available Services:</span>
+            <span class="value">{{ getAvailableLabDetailsCount() }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<div *ngIf="!vendor" class="loading-state">
+  <mat-icon>business</mat-icon>
+  <p>Loading vendor details...</p>
+</div>

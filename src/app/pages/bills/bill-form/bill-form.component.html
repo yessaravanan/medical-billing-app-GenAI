@@ -1,0 +1,232 @@
+<div class="bill-form">
+  <div class="page-header">
+    <h1>{{ isEditMode ? 'Edit Bill' : 'Create New Bill' }}</h1>
+    <button mat-button routerLink="/bills">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Bills
+    </button>
+  </div>
+
+  <form [formGroup]="billForm" (ngSubmit)="onSubmit()">
+    <div class="form-sections">
+      <!-- Basic Information -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Bill Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Bill Number *</mat-label>
+              <input matInput formControlName="billNumber" placeholder="Enter bill number">
+              <mat-error *ngIf="billForm.get('billNumber')?.hasError('required') || billForm.get('billNumber')?.hasError('minlength')">
+                {{ getErrorMessage('billNumber') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Status *</mat-label>
+              <mat-select formControlName="status">
+                <mat-option *ngFor="let status of billStatuses" [value]="status">
+                  {{ status.replace('_', ' ') }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="billForm.get('status')?.hasError('required')">
+                Status is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Customer *</mat-label>
+              <mat-select formControlName="customerId">
+                <mat-option *ngFor="let customer of customers" [value]="customer.id">
+                  {{ customer.firstName }} {{ customer.lastName }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="billForm.get('customerId')?.hasError('required')">
+                Customer is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Vendor *</mat-label>
+              <mat-select formControlName="vendorId">
+                <mat-option *ngFor="let vendor of vendors" [value]="vendor.id">
+                  {{ vendor.name }}
+                </mat-option>
+              </mat-select>
+              <mat-error *ngIf="billForm.get('vendorId')?.hasError('required')">
+                Vendor is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Bill Date *</mat-label>
+              <input matInput [matDatepicker]="billPicker" formControlName="billDate">
+              <mat-datepicker-toggle matSuffix [for]="billPicker"></mat-datepicker-toggle>
+              <mat-datepicker #billPicker></mat-datepicker>
+              <mat-error *ngIf="billForm.get('billDate')?.hasError('required')">
+                Bill date is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Due Date *</mat-label>
+              <input matInput [matDatepicker]="duePicker" formControlName="dueDate">
+              <mat-datepicker-toggle matSuffix [for]="duePicker"></mat-datepicker-toggle>
+              <mat-datepicker #duePicker></mat-datepicker>
+              <mat-error *ngIf="billForm.get('dueDate')?.hasError('required')">
+                Due date is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Line Items -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Line Items</mat-card-title>
+          <button mat-button color="primary" type="button" (click)="addLineItem()">
+            <mat-icon>add</mat-icon>
+            Add Item
+          </button>
+        </mat-card-header>
+        <mat-card-content>
+          <div formArrayName="lineItems">
+            <div *ngFor="let lineItem of lineItemsArray.controls; let i = index" 
+                 [formGroupName]="i" 
+                 class="line-item">
+              <div class="line-item-header">
+                <h4>Item {{ i + 1 }}</h4>
+                <button mat-icon-button type="button" (click)="removeLineItem(i)" color="warn">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="description-field">
+                  <mat-label>Description *</mat-label>
+                  <input matInput formControlName="description" placeholder="Enter item description">
+                  <mat-error *ngIf="lineItemsArray.at(i).get('description')?.hasError('required')">
+                    Description is required
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="quantity-field">
+                  <mat-label>Quantity *</mat-label>
+                  <input matInput formControlName="quantity" type="number" min="1">
+                  <mat-error *ngIf="lineItemsArray.at(i).get('quantity')?.hasError('required') || lineItemsArray.at(i).get('quantity')?.hasError('min')">
+                    Quantity must be at least 1
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="unit-price-field">
+                  <mat-label>Unit Price *</mat-label>
+                  <input matInput formControlName="unitPrice" type="number" min="0" step="0.01">
+                  <span matPrefix>$&nbsp;</span>
+                  <mat-error *ngIf="lineItemsArray.at(i).get('unitPrice')?.hasError('required') || lineItemsArray.at(i).get('unitPrice')?.hasError('min')">
+                    Unit price must be at least 0
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="total-price-field">
+                  <mat-label>Total Price</mat-label>
+                  <input matInput formControlName="totalPrice" type="number" readonly>
+                  <span matPrefix>$&nbsp;</span>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="lineItemsArray.length === 0" class="empty-line-items">
+            <mat-icon>receipt</mat-icon>
+            <p>No line items added yet</p>
+            <button mat-button color="primary" type="button" (click)="addLineItem()">
+              <mat-icon>add</mat-icon>
+              Add First Item
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Totals -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Bill Totals</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="totals-section">
+            <div class="totals-row">
+              <span class="label">Subtotal:</span>
+              <span class="value">{{ getSubtotal() | currency }}</span>
+            </div>
+
+            <div class="totals-row">
+              <mat-form-field appearance="outline" class="discount-field">
+                <mat-label>Discount Amount</mat-label>
+                <input matInput formControlName="discountAmount" type="number" min="0" step="0.01">
+                <span matPrefix>$&nbsp;</span>
+                <mat-error *ngIf="billForm.get('discountAmount')?.hasError('min')">
+                  Discount must be at least 0
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="totals-row">
+              <mat-form-field appearance="outline" class="tax-field">
+                <mat-label>Tax Rate (%)</mat-label>
+                <input matInput formControlName="taxRate" type="number" min="0" max="100" step="0.01">
+                <span matSuffix>%</span>
+                <mat-error *ngIf="billForm.get('taxRate')?.hasError('min') || billForm.get('taxRate')?.hasError('max')">
+                  Tax rate must be between 0 and 100
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="totals-row">
+              <span class="label">Tax Amount:</span>
+              <span class="value">{{ getTaxAmount() | currency }}</span>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="totals-row total-row">
+              <span class="label">Total Amount:</span>
+              <span class="value">{{ getTotalAmount() | currency }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Notes -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Additional Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Notes</mat-label>
+              <textarea matInput formControlName="notes" rows="3" placeholder="Enter any additional notes or comments"></textarea>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button mat-button type="button" (click)="onCancel()">
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="billForm.invalid">
+        {{ isEditMode ? 'Update Bill' : 'Create Bill' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,119 @@
+<div class="genai-assistant" [class.expanded]="isExpanded">
+  <!-- Floating Action Button -->
+  <button 
+    class="fab-button" 
+    (click)="toggleExpanded()"
+    [class.expanded]="isExpanded">
+    {{ isExpanded ? '✕' : '🤖' }}
+  </button>
+
+  <!-- Chat Interface -->
+  <div class="chat-container" *ngIf="isExpanded">
+    <div class="chat-card">
+      <!-- Header -->
+      <div class="chat-header">
+        <div class="header-content">
+          <span class="ai-icon">🤖</span>
+          <div class="header-text">
+            <h3>AI Assistant</h3>
+            <p>Medical Billing Helper</p>
+          </div>
+        </div>
+        <button (click)="clearChat()" class="clear-button">
+          ↻
+        </button>
+      </div>
+
+
+      <!-- Chat Messages -->
+      <div class="chat-messages" *ngIf="messages.length > 1">
+        <div class="messages-container">
+          <div 
+            *ngFor="let message of messages" 
+            class="message"
+            [class.user-message]="message.isUser"
+            [class.ai-message]="!message.isUser">
+            
+            <div class="message-content">
+              <div class="message-header" *ngIf="!message.isUser">
+                <span class="message-icon">🤖</span>
+                <span class="message-time">{{ formatTimestamp(message.timestamp) }}</span>
+              </div>
+              
+              <div class="message-text">{{ message.text }}</div>
+              
+              <!-- Suggestions -->
+              <div class="suggestions" *ngIf="message.suggestions && message.suggestions.length > 0">
+                <button 
+                  *ngFor="let suggestion of message.suggestions"
+                  class="suggestion-chip"
+                  (click)="sendSuggestion(suggestion)">
+                  {{ suggestion }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Indicator -->
+          <div class="loading-message" *ngIf="isLoading">
+            <div class="message-content">
+              <div class="message-header">
+                <span class="message-icon">🤖</span>
+                <span class="message-time">{{ formatTimestamp(currentTime) }}</span>
+              </div>
+              <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Input Area -->
+      <div class="chat-input">
+        <div class="input-container">
+          <input 
+            class="message-input"
+            #messageInput
+            (keyup.enter)="sendMessageFromInput(messageInput.value); messageInput.value = ''"
+            placeholder="Ask me anything about your medical billing..."
+            [disabled]="isLoading">
+          <button 
+            (click)="sendMessageFromInput(messageInput.value); messageInput.value = ''"
+            [disabled]="isLoading"
+            class="send-button">
+            ➤
+          </button>
+        </div>
+        
+        <!-- Common Queries -->
+        <div class="common-queries" *ngIf="messages.length <= 1">
+          <p>Try asking:</p>
+          <div class="query-chips">
+            <button 
+              *ngFor="let query of commonQueries"
+              class="query-chip"
+              (click)="sendSuggestion(query)">
+              {{ query }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Common Queries for Ongoing Chat -->
+        <div class="common-queries" *ngIf="messages.length > 1 && !isLoading">
+          <p>Try asking:</p>
+          <div class="query-chips">
+            <button 
+              *ngFor="let query of commonQueries"
+              class="query-chip"
+              (click)="sendSuggestion(query)">
+              {{ query }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

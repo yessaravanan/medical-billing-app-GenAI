@@ -1,0 +1,177 @@
+<div class="landing-page">
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a class="nav-item active" routerLink="/dashboard">
+          <mat-icon>dashboard</mat-icon>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" routerLink="/vendors">
+          <mat-icon>business</mat-icon>
+          <span>Vendors</span>
+        </a>
+        <a class="nav-item" routerLink="/customers">
+          <mat-icon>people</mat-icon>
+          <span>Customers</span>
+        </a>
+        <a class="nav-item" routerLink="/bills">
+          <mat-icon>description</mat-icon>
+          <span>Bills</span>
+        </a>
+        <a class="nav-item" routerLink="/payments">
+          <mat-icon>payment</mat-icon>
+          <span>Payments</span>
+        </a>
+        <a class="nav-item" routerLink="/reports">
+          <mat-icon>assessment</mat-icon>
+          <span>Reports</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="content-area">
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card total-payout">
+          <div class="card-background">
+            <mat-icon class="bg-icon">home</mat-icon>
+          </div>
+          <div class="card-content">
+            <h3>Total Payout</h3>
+            <div class="card-value">$15,200</div>
+          </div>
+        </div>
+
+        <div class="summary-card pending-invoices">
+          <div class="card-background">
+            <mat-icon class="bg-icon">description</mat-icon>
+          </div>
+          <div class="card-content">
+            <h3>Pending Invoices</h3>
+            <div class="card-value">7</div>
+          </div>
+        </div>
+
+        <div class="summary-card overdue-payments">
+          <div class="card-background">
+            <mat-icon class="bg-icon">pie_chart</mat-icon>
+          </div>
+          <div class="card-content">
+            <h3>Overdue Payments</h3>
+            <div class="card-value">$3,500</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="action-btn view-btn" (click)="viewSelectedInvoices()">
+          <mat-icon>visibility</mat-icon>
+          View
+        </button>
+        <button class="action-btn approve-btn" (click)="approveSelectedInvoices()" [disabled]="!hasNonPaidInvoices()">
+          <mat-icon>check_circle</mat-icon>
+          Approve
+        </button>
+        <button class="action-btn deny-btn" (click)="denySelectedInvoices()" [disabled]="!hasNonPaidInvoices()">
+          <mat-icon>cancel</mat-icon>
+          Deny
+        </button>
+      </div>
+
+      <!-- Invoices Table -->
+      <div class="response-tiles">
+        <div class="table-header">
+          <h2>Invoices</h2>
+          <div class="table-controls">
+            <mat-select placeholder="Status" class="status-filter" [value]="selectedStatusFilter" (selectionChange)="onStatusFilterChange($event)">
+              <mat-option value="all">All Status</mat-option>
+              <mat-option value="paid">Paid</mat-option>
+              <mat-option value="pending">Pending</mat-option>
+              <mat-option value="overdue">Overdue</mat-option>
+            </mat-select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th class="checkbox-col">
+                  <input type="checkbox">
+                </th>
+                <th>Invoice #</th>
+                <th>Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Vendor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let invoice of filteredInvoices">
+                <td class="checkbox-col">
+                  <input type="checkbox" [(ngModel)]="invoice.selected">
+                </td>
+                <td>
+                  <a class="invoice-link" (click)="viewBillDetails(invoice.billId)">
+                    {{ invoice.invoiceNumber }}
+                  </a>
+                </td>
+                <td>{{ invoice.date }}</td>
+                <td>{{ invoice.amount | currency }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="'status-' + invoice.status.toLowerCase()">
+                    {{ invoice.status }}
+                  </span>
+                </td>
+                <td class="vendor-cell">
+                  <div class="vendor-info">
+                    <div class="vendor-avatar">
+                      <span class="vendor-initials">{{ invoice.vendorInitials }}</span>
+                    </div>
+                    <div class="vendor-details">
+                      <div class="vendor-name">{{ invoice.vendorName }}</div>
+                      <div class="vendor-type">{{ invoice.vendorType }}</div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-section">
+        <!-- Payment by Vendor Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-title">
+              <h3>Payment by Vendor</h3>
+            </div>
+            <div class="chart-filter-container">
+              <mat-select placeholder="All Vendors" class="chart-filter" [value]="selectedChartFilter" (selectionChange)="onChartFilterChange($event)">
+                <mat-option value="all">All Vendors</mat-option>
+                <mat-option value="paid">Paid Only</mat-option>
+                <mat-option value="pending">Pending Only</mat-option>
+              </mat-select>
+            </div>
+          </div>
+          <div class="chart-container">
+            <canvas #paymentChart></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GenAI Assistant -->
+  <app-genai-assistant></app-genai-assistant>
+</div>

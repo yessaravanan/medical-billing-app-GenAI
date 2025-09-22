@@ -1,0 +1,233 @@
+<div class="vendor-form">
+  <div class="page-header">
+    <h1>{{ isEditMode ? 'Edit Vendor' : 'Add New Vendor' }}</h1>
+    <button mat-button routerLink="/vendors">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Vendors
+    </button>
+  </div>
+
+  <form [formGroup]="vendorForm" (ngSubmit)="onSubmit()">
+    <div class="form-sections">
+      <!-- Basic Information -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Basic Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Vendor Name *</mat-label>
+              <input matInput formControlName="name" placeholder="Enter vendor name">
+              <mat-error *ngIf="vendorForm.get('name')?.hasError('required')">
+                {{ getErrorMessage('name') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Contact Person *</mat-label>
+              <input matInput formControlName="contactPerson" placeholder="Enter contact person name">
+              <mat-error *ngIf="vendorForm.get('contactPerson')?.hasError('required')">
+                {{ getErrorMessage('contactPerson') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Email *</mat-label>
+              <input matInput formControlName="email" type="email" placeholder="Enter email address">
+              <mat-error *ngIf="vendorForm.get('email')?.hasError('required') || vendorForm.get('email')?.hasError('email')">
+                {{ getErrorMessage('email') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Phone *</mat-label>
+              <input matInput formControlName="phone" placeholder="Enter phone number">
+              <mat-error *ngIf="vendorForm.get('phone')?.hasError('required') || vendorForm.get('phone')?.hasError('pattern')">
+                {{ getErrorMessage('phone') }}
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Tax ID *</mat-label>
+              <input matInput formControlName="taxId" placeholder="Enter tax ID">
+              <mat-error *ngIf="vendorForm.get('taxId')?.hasError('required')">
+                {{ getErrorMessage('taxId') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>License Number *</mat-label>
+              <input matInput formControlName="licenseNumber" placeholder="Enter license number">
+              <mat-error *ngIf="vendorForm.get('licenseNumber')?.hasError('required')">
+                {{ getErrorMessage('licenseNumber') }}
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-checkbox formControlName="isActive">Active Vendor</mat-checkbox>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Address Information -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Address Information</mat-card-title>
+        </mat-card-header>
+        <mat-card-content formGroupName="address">
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Street Address *</mat-label>
+              <input matInput formControlName="street" placeholder="Enter street address">
+              <mat-error *ngIf="vendorForm.get('address.street')?.hasError('required')">
+                Street address is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>City *</mat-label>
+              <input matInput formControlName="city" placeholder="Enter city">
+              <mat-error *ngIf="vendorForm.get('address.city')?.hasError('required')">
+                City is required
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>State *</mat-label>
+              <input matInput formControlName="state" placeholder="Enter state">
+              <mat-error *ngIf="vendorForm.get('address.state')?.hasError('required')">
+                State is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+
+          <div class="form-row">
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>ZIP Code *</mat-label>
+              <input matInput formControlName="zipCode" placeholder="Enter ZIP code">
+              <mat-error *ngIf="vendorForm.get('address.zipCode')?.hasError('required') || vendorForm.get('address.zipCode')?.hasError('pattern')">
+                Please enter a valid ZIP code
+              </mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="half-width">
+              <mat-label>Country *</mat-label>
+              <input matInput formControlName="country" placeholder="Enter country">
+              <mat-error *ngIf="vendorForm.get('address.country')?.hasError('required')">
+                Country is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Lab Details -->
+      <mat-card class="form-section">
+        <mat-card-header>
+          <mat-card-title>Lab Services</mat-card-title>
+          <button mat-button color="primary" type="button" (click)="addLabDetail()">
+            <mat-icon>add</mat-icon>
+            Add Lab Service
+          </button>
+        </mat-card-header>
+        <mat-card-content>
+          <div formArrayName="labDetails">
+            <div *ngFor="let labDetail of labDetailsArray.controls; let i = index" 
+                 [formGroupName]="i" 
+                 class="lab-detail-item">
+              <div class="lab-detail-header">
+                <h4>Lab Service {{ i + 1 }}</h4>
+                <button mat-icon-button type="button" (click)="removeLabDetail(i)" color="warn">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Test Type *</mat-label>
+                  <mat-select formControlName="testType">
+                    <mat-option *ngFor="let testType of testTypes" [value]="testType">
+                      {{ testType.replace('_', ' ') }}
+                    </mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="labDetailsArray.at(i).get('testType')?.hasError('required')">
+                    {{ getLabDetailErrorMessage(i, 'testType') }}
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Test Name *</mat-label>
+                  <input matInput formControlName="testName" placeholder="Enter test name">
+                  <mat-error *ngIf="labDetailsArray.at(i).get('testName')?.hasError('required')">
+                    {{ getLabDetailErrorMessage(i, 'testName') }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Description *</mat-label>
+                  <textarea matInput formControlName="description" rows="3" placeholder="Enter test description"></textarea>
+                  <mat-error *ngIf="labDetailsArray.at(i).get('description')?.hasError('required')">
+                    {{ getLabDetailErrorMessage(i, 'description') }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Price *</mat-label>
+                  <input matInput formControlName="price" type="number" placeholder="Enter price">
+                  <mat-error *ngIf="labDetailsArray.at(i).get('price')?.hasError('required') || labDetailsArray.at(i).get('price')?.hasError('min')">
+                    {{ getLabDetailErrorMessage(i, 'price') }}
+                  </mat-error>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" class="half-width">
+                  <mat-label>Duration *</mat-label>
+                  <input matInput formControlName="duration" placeholder="e.g., 2-3 days, 1 week">
+                  <mat-error *ngIf="labDetailsArray.at(i).get('duration')?.hasError('required')">
+                    {{ getLabDetailErrorMessage(i, 'duration') }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-checkbox formControlName="isAvailable">Available for booking</mat-checkbox>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="labDetailsArray.length === 0" class="empty-lab-details">
+            <mat-icon>science</mat-icon>
+            <p>No lab services added yet</p>
+            <button mat-button color="primary" type="button" (click)="addLabDetail()">
+              <mat-icon>add</mat-icon>
+              Add First Lab Service
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Form Actions -->
+    <div class="form-actions">
+      <button mat-button type="button" (click)="onCancel()">
+        Cancel
+      </button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="vendorForm.invalid">
+        {{ isEditMode ? 'Update Vendor' : 'Create Vendor' }}
+      </button>
+    </div>
+  </form>
+</div>
