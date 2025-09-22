@@ -17,6 +17,7 @@ A modern, robust web application built with Angular for managing medical billing
 - **Insurance Information**: Track insurance details and coverage
 - **Emergency Contacts**: Store emergency contact information
 - **Allergy Management**: Track patient allergies and medical conditions
+- **Test Data**: Includes 13 customers (Harry Potter & Breaking Bad characters)
 
 ### 💰 Billing System
 - **Bill Creation**: Generate bills for medical services
@@ -24,6 +25,7 @@ A modern, robust web application built with Angular for managing medical billing
 - **Status Tracking**: Track bill status (Draft, Pending, Sent, Paid, Overdue)
 - **Payment Integration**: Link bills with payment records
 - **Financial Reports**: Comprehensive billing analytics
+- **Test Data**: 15 sample bills with realistic medical scenarios
 
 ### 💳 Payment Management
 - **Multiple Payment Methods**: Check, EFT, Cash, Credit Card, Wire Transfer
@@ -31,15 +33,39 @@ A modern, robust web application built with Angular for managing medical billing
 - **EFT Details**: Electronic fund transfer tracking with transaction IDs
 - **Payment Status**: Track payment processing status
 - **Financial Summary**: Complete payment analytics and reporting
+- **Test Data**: 12 sample payments with various methods and statuses
+
+### 📊 Dashboard & Analytics
+- **Modern Dashboard**: Interactive charts and metrics
+- **Revenue Charts**: Monthly claims and vendor performance
+- **Key Metrics**: Vendor count, pending amounts, payment status
+- **Interactive Filters**: Time range and vendor filtering
+- **Real-time Data**: Live updates from all services
+
+### 🤖 GenAI Assistant
+- **Smart Queries**: Natural language queries about your data
+- **Real-time Responses**: Get instant answers about customers, bills, payments
+- **Data Insights**: Ask questions like "How many active vendors?" or "Show pending payments"
+- **Quick Actions**: Common queries with suggested responses
+
+### 📈 Comprehensive Reports
+- **Billing Reports**: Detailed bill analysis with date filtering
+- **Payment Reports**: Payment tracking and method analysis
+- **Financial Summary**: Complete financial overview with outstanding amounts
+- **Vendor Performance**: Vendor analytics and service tracking
+- **Customer Analysis**: Customer demographics and requirement tracking
 
 ## Technology Stack
 
-- **Frontend**: Angular 17+ with TypeScript
+- **Frontend**: Angular 18 with TypeScript
 - **UI Framework**: Angular Material Design
-- **State Management**: RxJS Observables
-- **Data Persistence**: Local Storage
-- **Styling**: SCSS with responsive design
+- **State Management**: RxJS Observables with BehaviorSubject
+- **Data Persistence**: Local Storage with automatic data reload
+- **Styling**: SCSS with responsive design and modern gradients
 - **Architecture**: Standalone components with lazy loading
+- **Charts**: HTML5 Canvas for interactive data visualization
+- **AI Integration**: GenAI assistant for natural language queries
+- **Testing**: Comprehensive test data with Harry Potter & Breaking Bad characters
 
 ## Getting Started
 
