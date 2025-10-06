@@ -77,7 +77,7 @@ export class BillFormComponent implements OnInit {
       taxRate: [0, [Validators.min(0), Validators.max(100)]],
       discountAmount: [0, [Validators.min(0)]],
       notes: [''],
-      status: [BillStatus.DRAFT, Validators.required]
+      status: [BillStatus.PENDING, Validators.required]
     });
   }
 

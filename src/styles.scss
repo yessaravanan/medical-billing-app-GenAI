@@ -2,6 +2,217 @@
 
 // Angular Material theme will be applied automatically
 
+// AI Response Indicator Styles
+.ai-indicator {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 16px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+// AI Response Table Styles - Global styles for AI-generated tables
+.ai-table-container {
+  margin: 20px 0;
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  max-width: 100%;
+  position: relative;
+}
+
+// Responsive table wrapper
+.ai-table-wrapper {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  max-width: 100%;
+}
+
+.ai-table {
+  width: 100%;
+  min-width: 500px; // Increased for better readability with larger window
+  border-collapse: collapse;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 13px; // Increased for better readability
+  line-height: 1.4;
+  color: #334155;
+  background: #ffffff;
+  table-layout: fixed; // Fixed layout for better control
+}
+
+.ai-table-header {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-weight: 600;
+  padding: 12px 10px; // Increased padding
+  text-align: left;
+  border: none;
+  font-size: 12px; // Increased font size
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-table-cell {
+  padding: 10px 8px; // Increased padding
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px; // Increased font size
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px; // Increased cell width
+  line-height: 1.5;
+}
+
+// Table row styling
+.ai-table-row {
+  transition: background-color 0.2s ease;
+}
+
+.ai-table-row:hover {
+  background-color: #f8fafc;
+}
+
+// Responsive table improvements
+@media (max-width: 1200px) {
+  .ai-table {
+    min-width: 350px;
+    font-size: 11px;
+  }
+  
+  .ai-table-header,
+  .ai-table-cell {
+    padding: 6px 4px;
+    font-size: 10px;
+  }
+  
+  .ai-table-cell {
+    max-width: 100px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ai-table-container {
+    margin: 16px -16px;
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid #e2e8f0;
+  }
+  
+  .ai-table {
+    min-width: 300px;
+    font-size: 10px;
+  }
+  
+  .ai-table-header,
+  .ai-table-cell {
+    padding: 4px 2px;
+    font-size: 9px;
+  }
+  
+  .ai-table-cell {
+    max-width: 80px;
+  }
+}
+
+// Compact table variant for better mobile viewing
+.ai-table-compact {
+  .ai-table {
+    min-width: 250px;
+    font-size: 9px;
+  }
+  
+  .ai-table-header,
+  .ai-table-cell {
+    padding: 3px 1px;
+    font-size: 8px;
+  }
+  
+  .ai-table-cell {
+    max-width: 60px;
+  }
+}
+
+// Table scroll indicator
+.ai-table-container::after {
+  content: '← Scroll to see more →';
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.ai-table-container:hover::after {
+  opacity: 1;
+}
+
+.ai-table-row:last-child .ai-table-cell {
+  border-bottom: none;
+}
+
+// AI Response Paragraph Styles
+.ai-paragraph {
+  margin: 16px 0;
+  line-height: 1.6;
+  color: #334155;
+  font-size: 14px;
+}
+
+.ai-bold {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.ai-emoji {
+  font-size: 16px;
+  margin-right: 8px;
+}
+
+.ai-header-3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 24px 0 16px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ai-line-break {
+  display: block;
+  margin: 8px 0;
+}
+
+.ai-inline-code {
+  background: #f1f5f9;
+  color: #1e293b;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  border: 1px solid #e2e8f0;
+}
+
 // Global styles
 * {
   box-sizing: border-box;
@@ -209,3 +420,5 @@ mat-form-field {
     }
   }
 }
+
+/* GenAI Assistant styles removed per request */

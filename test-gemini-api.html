@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Gemini API</title>
+</head>
+<body>
+    <h1>Test Gemini API Connection</h1>
+    <button onclick="testGeminiAPI()">Test Gemini API</button>
+    <div id="result"></div>
+
+    <script>
+        async function testGeminiAPI() {
+            const apiKey = 'AIzaSyBMGOChfkHHPrYv0SxFG6Br2_bcnqy1YxY';
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+            
+            const requestBody = {
+                contents: [{
+                    parts: [{
+                        text: "Hello, can you help me test this API connection?"
+                    }]
+                }],
+                generationConfig: {
+                    temperature: 0.7,
+                    topK: 40,
+                    topP: 0.95,
+                    maxOutputTokens: 100,
+                }
+            };
+
+            try {
+                console.log('Testing Gemini API with URL:', url);
+                console.log('Request body:', requestBody);
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+                
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    document.getElementById('result').innerHTML = `
+                        <h3>❌ API Test Failed</h3>
+                        <p><strong>Status:</strong> ${response.status}</p>
+                        <p><strong>Error:</strong> ${errorText}</p>
+                        <p><strong>Possible Issues:</strong></p>
+                        <ul>
+                            <li>API key is invalid or expired</li>
+                            <li>Gemini API is not enabled in Google Cloud Console</li>
+                            <li>API key doesn't have the required permissions</li>
+                            <li>Billing is not set up for the project</li>
+                        </ul>
+                    `;
+                    return;
+                }
+
+                const data = await response.json();
+                console.log('Success response:', data);
+                
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                    const text = data.candidates[0].content.parts[0].text;
+                    document.getElementById('result').innerHTML = `
+                        <h3>✅ API Test Successful!</h3>
+                        <p><strong>Response:</strong> ${text}</p>
+                    `;
+                } else {
+                    document.getElementById('result').innerHTML = `
+                        <h3>⚠️ Unexpected Response Format</h3>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                }
+                
+            } catch (error) {
+                console.error('Fetch error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h3>❌ Network Error</h3>
+                    <p><strong>Error:</strong> ${error.message}</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>

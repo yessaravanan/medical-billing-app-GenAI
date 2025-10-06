@@ -39,6 +39,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reports/reports.component').then(m => m.ReportsComponent)
   },
   {
+    path: 'insights',
+    loadComponent: () => import('./pages/insights/insights').then(m => m.InsightsComponent)
+  },
+  // analytics route removed per request
+  {
     path: '**',
     redirectTo: '/landing'
   }

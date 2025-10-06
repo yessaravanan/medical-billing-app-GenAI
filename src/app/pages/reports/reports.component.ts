@@ -206,7 +206,7 @@ export class ReportsComponent implements OnInit {
       
       // If no data in date range, show all 2025 data
       if (filteredPayments.length === 0) {
-        filteredPayments = payments.filter(payment => payment.paymentDate.getFullYear() === 2025);
+        filteredPayments = payments.filter(payment => payment.paymentDate && payment.paymentDate.getFullYear() === 2025);
       }
       
       this.paymentData = filteredPayments;
@@ -234,7 +234,7 @@ export class ReportsComponent implements OnInit {
         }
         
         if (filteredPayments.length === 0) {
-          filteredPayments = payments.filter(payment => payment.paymentDate.getFullYear() === 2025);
+          filteredPayments = payments.filter(payment => payment.paymentDate && payment.paymentDate.getFullYear() === 2025);
         }
 
         this.summaryData = {

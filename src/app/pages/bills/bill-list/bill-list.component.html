@@ -85,6 +85,16 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
+
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Year</mat-label>
+          <mat-select [(ngModel)]="yearFilter" (selectionChange)="onYearFilterChange()" placeholder="All Years">
+            <mat-option *ngFor="let year of availableYears" [value]="year">
+              {{ year }}
+            </mat-option>
+            <mat-option value="ALL">All Years</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </mat-card-content>
   </mat-card>
@@ -96,18 +106,27 @@
         <table mat-table [dataSource]="filteredBills" class="bill-table">
           <!-- Bill Number Column -->
           <ng-container matColumnDef="billNumber">
-            <th mat-header-cell *matHeaderCellDef>Bill Number</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('billNumber')" class="sort-header">
+                <span>Bill Number</span>
+                <mat-icon [class]="getSortClass('billNumber')">{{ getSortIcon('billNumber') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <div class="bill-number">
                 <strong>{{ bill.billNumber }}</strong>
-                <small>{{ bill.createdAt | date:'short' }}</small>
               </div>
             </td>
           </ng-container>
 
           <!-- Customer Name Column -->
           <ng-container matColumnDef="customerName">
-            <th mat-header-cell *matHeaderCellDef>Customer</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('customerName')" class="sort-header">
+                <span>Customer</span>
+                <mat-icon [class]="getSortClass('customerName')">{{ getSortIcon('customerName') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <div class="customer-info">
                 <strong>{{ bill.customerName || 'Unknown Customer' }}</strong>
@@ -118,7 +137,12 @@
 
           <!-- Vendor Name Column -->
           <ng-container matColumnDef="vendorName">
-            <th mat-header-cell *matHeaderCellDef>Vendor</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('vendorName')" class="sort-header">
+                <span>Vendor</span>
+                <mat-icon [class]="getSortClass('vendorName')">{{ getSortIcon('vendorName') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <div class="vendor-info">
                 <strong>{{ bill.vendorName || 'Unknown Vendor' }}</strong>
@@ -129,7 +153,12 @@
 
           <!-- Bill Date Column -->
           <ng-container matColumnDef="billDate">
-            <th mat-header-cell *matHeaderCellDef>Bill Date</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('billDate')" class="sort-header">
+                <span>Bill Date</span>
+                <mat-icon [class]="getSortClass('billDate')">{{ getSortIcon('billDate') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <div class="date-info">
                 <strong>{{ bill.billDate | date:'shortDate' }}</strong>
@@ -140,7 +169,12 @@
 
           <!-- Total Amount Column -->
           <ng-container matColumnDef="totalAmount">
-            <th mat-header-cell *matHeaderCellDef>Amount</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('totalAmount')" class="sort-header">
+                <span>Amount</span>
+                <mat-icon [class]="getSortClass('totalAmount')">{{ getSortIcon('totalAmount') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <div class="amount-info">
                 <strong>{{ bill.totalAmount | currency }}</strong>
@@ -156,7 +190,12 @@
 
           <!-- Status Column -->
           <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <th mat-header-cell *matHeaderCellDef>
+              <button mat-button (click)="onSort('status')" class="sort-header">
+                <span>Status</span>
+                <mat-icon [class]="getSortClass('status')">{{ getSortIcon('status') }}</mat-icon>
+              </button>
+            </th>
             <td mat-cell *matCellDef="let bill">
               <mat-chip [color]="getStatusColor(bill.status)">
                 {{ getStatusLabel(bill.status) }}
@@ -206,3 +245,14 @@
     </mat-card-content>
   </mat-card>
 </div>
+
+<!-- Go to Top Button -->
+<button 
+  mat-fab 
+  color="primary" 
+  class="go-to-top-btn"
+  [class.visible]="showGoToTop"
+  (click)="scrollToTop()"
+  aria-label="Go to top">
+  <mat-icon>keyboard_arrow_up</mat-icon>
+</button>

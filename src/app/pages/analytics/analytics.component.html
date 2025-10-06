@@ -1,0 +1,598 @@
+<div class="analytics-container">
+  <div class="analytics-header">
+    <div class="header-content">
+      <h1>🧠 Intelligent Analytics Dashboard</h1>
+      <p>Advanced business intelligence and predictive insights for your medical billing system</p>
+    </div>
+  <div class="header-actions">
+    <button mat-raised-button color="primary" (click)="refreshData()">
+        <mat-icon>refresh</mat-icon>
+        Refresh Data
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading intelligent insights...</p>
+  </div>
+
+  <div *ngIf="!loading && analyticsData" class="analytics-content">
+    <!-- Key Metrics Overview -->
+    <div class="metrics-overview">
+      <div class="metric-card financial">
+        <div class="metric-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div class="metric-content">
+          <h3>{{ formatCurrency(getTotalRevenue()) }}</h3>
+          <p>Total Revenue</p>
+          <span class="metric-trend positive">
+            <mat-icon>trending_up</mat-icon>
+            {{ formatPercentage(getAverageGrowth() / 100) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="metric-card customers">
+        <div class="metric-icon">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="metric-content">
+          <h3>{{ getTotalCustomers() }}</h3>
+          <p>Total Customers</p>
+          <span class="metric-trend positive">
+            <mat-icon>trending_up</mat-icon>
+            {{ getHighValueCustomers() }} High Value
+          </span>
+        </div>
+      </div>
+
+      <div class="metric-card vendors">
+        <div class="metric-icon">
+          <mat-icon>business</mat-icon>
+        </div>
+        <div class="metric-content">
+          <h3>{{ getTotalVendors() }}</h3>
+          <p>Active Vendors</p>
+          <span class="metric-trend positive">
+            <mat-icon>star</mat-icon>
+            {{ getTopPerformingVendors() }} Top Performers
+          </span>
+        </div>
+      </div>
+
+      <div class="metric-card predictions">
+        <div class="metric-icon">
+          <mat-icon>psychology</mat-icon>
+        </div>
+        <div class="metric-content">
+          <h3>{{ formatCurrency(getNextMonthRevenue()) }}</h3>
+          <p>Predicted Revenue</p>
+          <span class="metric-trend positive">
+            <mat-icon>trending_up</mat-icon>
+            {{ formatPercentage(getGrowthRate() / 100) }} Growth
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Tabs -->
+    <mat-tab-group [(selectedIndex)]="selectedTab" (selectedIndexChange)="onTabChange($event)">
+      
+      <!-- Financial Intelligence -->
+      <mat-tab label="💰 Financial Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Financial Performance & Risk Analysis</h2>
+            <p>Revenue trends, cash flow analysis, and financial risk assessment</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Revenue Trends -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>📈 Revenue Trends</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="trend-list">
+                  <div *ngFor="let trend of financialMetrics?.revenueTrends || []" class="trend-item">
+                    <div class="trend-month">{{ trend.month }}</div>
+                    <div class="trend-amount">{{ formatCurrency(trend.revenue) }}</div>
+                    <div class="trend-growth" [class.positive]="trend.growth > 0" [class.negative]="trend.growth < 0">
+                      {{ trend.growth > 0 ? '+' : '' }}{{ trend.growth.toFixed(1) }}%
+                    </div>
+                    <div class="trend-confidence">
+                      <mat-icon>psychology</mat-icon>
+                      {{ formatPercentage(trend.confidence) }} confidence
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Outstanding Balances -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>⚠️ Outstanding Balances</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="balance-list">
+                  <div *ngFor="let balance of financialMetrics?.outstandingBalances || []" class="balance-item">
+                    <div class="balance-customer">{{ balance.customerName }}</div>
+                    <div class="balance-amount">{{ formatCurrency(balance.amount) }}</div>
+                    <div class="balance-days">{{ balance.daysOverdue }} days overdue</div>
+                    <mat-chip [color]="getRiskColor(balance.riskScore)" selected>
+                      Risk: {{ formatPercentage(balance.riskScore) }}
+                    </mat-chip>
+                  </div>
+                </div>
+                <div class="balance-summary">
+                  <strong>Total Outstanding: {{ formatCurrency(getOutstandingAmount()) }}</strong>
+                  <br>
+                  <span class="high-risk">High Risk Customers: {{ getHighRiskCustomers() }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Payment Efficiency -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>💳 Payment Efficiency</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="efficiency-metrics">
+                  <div class="efficiency-item">
+                    <mat-icon>schedule</mat-icon>
+                    <span>Avg Payment Time: {{ financialMetrics?.paymentEfficiency?.averagePaymentTime || 0 }} days</span>
+                  </div>
+                  <div class="efficiency-item">
+                    <mat-icon>check_circle</mat-icon>
+                    <span>On-Time Rate: {{ formatPercentage(financialMetrics?.paymentEfficiency?.onTimePaymentRate || 0) }}</span>
+                  </div>
+                  <div class="efficiency-item">
+                    <mat-icon>credit_card</mat-icon>
+                    <span>Preferred Method: {{ financialMetrics?.paymentEfficiency?.preferredPaymentMethod || 'N/A' }}</span>
+                  </div>
+                  <div class="efficiency-item">
+                    <mat-icon>trending_up</mat-icon>
+                    <span>Collection Rate: {{ formatPercentage(financialMetrics?.paymentEfficiency?.collectionRate || 0) }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Customer Intelligence -->
+      <mat-tab label="👥 Customer Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Customer Behavior & Value Analysis</h2>
+            <p>Customer segmentation, lifetime value, and churn risk assessment</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Customer Segments -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🎯 Customer Segments</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="segment-list">
+                  <div *ngFor="let segment of customerInsights?.customerSegments || []" class="segment-item">
+                    <div class="segment-name">{{ segment.segment }}</div>
+                    <div class="segment-count">{{ segment.count }} customers</div>
+                    <div class="segment-value">{{ formatCurrency(segment.averageValue) }} avg value</div>
+                    <div class="segment-growth">{{ segment.growthRate.toFixed(1) }}% growth</div>
+                    <div class="segment-characteristics">
+                      <mat-chip *ngFor="let char of segment.characteristics" class="characteristic-chip">
+                        {{ char }}
+                      </mat-chip>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Churn Risk -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🚨 Churn Risk Analysis</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="churn-list">
+                  <div *ngFor="let churn of customerInsights?.churnRisk || []" class="churn-item">
+                    <div class="churn-customer">{{ churn.customerName }}</div>
+                    <div class="churn-risk">
+                      <mat-chip [color]="getRiskColor(churn.riskScore)" selected>
+                        Risk: {{ formatPercentage(churn.riskScore) }}
+                      </mat-chip>
+                    </div>
+                    <div class="churn-factors">
+                      <span *ngFor="let factor of churn.riskFactors" class="risk-factor">{{ factor }}</span>
+                    </div>
+                    <div class="churn-actions">
+                      <mat-chip *ngFor="let action of churn.recommendedActions" class="action-chip">
+                        {{ action }}
+                      </mat-chip>
+                    </div>
+                  </div>
+                </div>
+                <div class="churn-summary">
+                  <strong>High Risk Customers: {{ getChurnRiskCustomers() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Satisfaction Scores -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>😊 Customer Satisfaction</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="satisfaction-metrics">
+                  <div *ngFor="let score of customerInsights?.satisfactionScores" class="satisfaction-item">
+                    <div class="satisfaction-metric">{{ score.metric }}</div>
+                    <div class="satisfaction-score">{{ score.score.toFixed(1) }}/5.0</div>
+                    <div class="satisfaction-trend">
+                      <mat-icon>{{ getTrendIcon(score.trend) }}</mat-icon>
+                      {{ score.trend }}
+                    </div>
+                    <div class="satisfaction-improvement">
+                      +{{ score.improvement.toFixed(1) }} vs benchmark
+                    </div>
+                  </div>
+                </div>
+                <div class="satisfaction-summary">
+                  <strong>Average Satisfaction: {{ getAverageSatisfaction().toFixed(1) }}/5.0</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Vendor Intelligence -->
+      <mat-tab label="🏥 Vendor Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Vendor Performance & Optimization</h2>
+            <p>Vendor efficiency, quality ratings, and performance recommendations</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Vendor Performance -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>⭐ Vendor Performance</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="vendor-list">
+                  <div *ngFor="let vendor of vendorPerformance?.vendorMetrics" class="vendor-item">
+                    <div class="vendor-name">{{ vendor.vendorName }}</div>
+                    <div class="vendor-score">
+                      <mat-icon>star</mat-icon>
+                      {{ (vendor.overallScore * 100).toFixed(0) }}%
+                    </div>
+                    <div class="vendor-metrics">
+                      <span>Response: {{ vendor.responseTime }}h</span>
+                      <span>Accuracy: {{ formatPercentage(vendor.accuracy) }}</span>
+                      <span>Reliability: {{ formatPercentage(vendor.reliability) }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="vendor-summary">
+                  <strong>Average Score: {{ (getAverageVendorScore() * 100).toFixed(0) }}%</strong>
+                  <br>
+                  <span class="top-performers">Top Performers: {{ getTopPerformingVendors() }}</span>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Vendor Recommendations -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>💡 Vendor Recommendations</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="recommendation-list">
+                  <div *ngFor="let rec of vendorPerformance?.recommendations" class="recommendation-item">
+                    <div class="recommendation-vendor">{{ rec.vendorName }}</div>
+                    <div class="recommendation-text">{{ rec.recommendation }}</div>
+                    <div class="recommendation-reason">{{ rec.reason }}</div>
+                    <div class="recommendation-impact">{{ rec.expectedImpact }}</div>
+                    <mat-chip [color]="getPriorityColor(rec.priority)" selected>
+                      {{ rec.priority }} priority
+                    </mat-chip>
+                  </div>
+                </div>
+                <div class="recommendation-summary">
+                  <strong>High Priority Actions: {{ getHighPriorityRecommendations() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Quality Ratings -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🏆 Quality Ratings</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="quality-list">
+                  <div *ngFor="let quality of vendorPerformance?.qualityRatings" class="quality-item">
+                    <div class="quality-vendor">{{ quality.vendorName }}</div>
+                    <div class="quality-rating">{{ quality.overallRating.toFixed(1) }}/5.0</div>
+                    <div class="quality-breakdown">
+                      <span>Service: {{ quality.serviceQuality.toFixed(1) }}</span>
+                      <span>Communication: {{ quality.communicationQuality.toFixed(1) }}</span>
+                      <span>Timeliness: {{ quality.timeliness.toFixed(1) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Predictive Intelligence -->
+      <mat-tab label="🔮 Predictive Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Predictive Analytics & Forecasting</h2>
+            <p>Revenue forecasting, payment predictions, and growth projections</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Revenue Forecast -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>📊 Revenue Forecast</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="forecast-list">
+                  <div *ngFor="let forecast of predictiveAnalytics?.revenueForecast" class="forecast-item">
+                    <div class="forecast-period">{{ forecast.period }}</div>
+                    <div class="forecast-amount">{{ formatCurrency(forecast.predictedRevenue) }}</div>
+                    <div class="forecast-confidence">
+                      <mat-icon>psychology</mat-icon>
+                      {{ formatPercentage(forecast.confidence) }} confidence
+                    </div>
+                    <div class="forecast-factors">
+                      <mat-chip *ngFor="let factor of forecast.factors" class="factor-chip">
+                        {{ factor }}
+                      </mat-chip>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Payment Predictions -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>💳 Payment Predictions</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="payment-predictions">
+                  <div *ngFor="let payment of predictiveAnalytics?.paymentPredictions" class="payment-item">
+                    <div class="payment-customer">{{ payment.customerName }}</div>
+                    <div class="payment-amount">{{ formatCurrency(payment.amount) }}</div>
+                    <div class="payment-probability">
+                      <mat-chip [color]="getRiskColor(1 - payment.paymentProbability)" selected>
+                        {{ formatPercentage(payment.paymentProbability) }} probability
+                      </mat-chip>
+                    </div>
+                    <div class="payment-date">Expected: {{ payment.expectedPaymentDate }}</div>
+                    <div class="payment-factors">
+                      <span *ngFor="let factor of payment.riskFactors" class="risk-factor">{{ factor }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="payment-summary">
+                  <strong>High Risk Payments: {{ getHighRiskPayments() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Growth Projections -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🚀 Growth Projections</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="growth-list">
+                  <div *ngFor="let growth of predictiveAnalytics?.growthProjections" class="growth-item">
+                    <div class="growth-metric">{{ growth.metric }}</div>
+                    <div class="growth-current">{{ formatCurrency(growth.currentValue) }}</div>
+                    <div class="growth-projected">{{ formatCurrency(growth.projectedValue) }}</div>
+                    <div class="growth-rate">{{ formatPercentage(growth.growthRate / 100) }} growth</div>
+                    <div class="growth-timeframe">{{ growth.timeframe }}</div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Operational Intelligence -->
+      <mat-tab label="⚙️ Operational Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Operational Efficiency & Optimization</h2>
+            <p>Process efficiency, automation opportunities, and performance KPIs</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Process Efficiency -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🔄 Process Efficiency</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="process-list">
+                  <div *ngFor="let process of operationalMetrics?.processEfficiency" class="process-item">
+                    <div class="process-name">{{ process.process }}</div>
+                    <div class="process-efficiency">{{ formatPercentage(process.efficiency) }}</div>
+                    <div class="process-bottlenecks">
+                      <span *ngFor="let bottleneck of process.bottlenecks" class="bottleneck">{{ bottleneck }}</span>
+                    </div>
+                    <div class="process-improvements">
+                      <span *ngFor="let improvement of process.improvements" class="improvement">{{ improvement }}</span>
+                    </div>
+                    <div class="process-savings">{{ process.timeSaved }}h saved</div>
+                  </div>
+                </div>
+                <div class="process-summary">
+                  <strong>Average Efficiency: {{ formatPercentage(getProcessEfficiency()) }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Automation Opportunities -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🤖 Automation Opportunities</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="automation-list">
+                  <div *ngFor="let automation of operationalMetrics?.automationOpportunities" class="automation-item">
+                    <div class="automation-process">{{ automation.process }}</div>
+                    <div class="automation-potential">{{ formatPercentage(automation.automationPotential) }}</div>
+                    <div class="automation-savings">{{ automation.timeSaved }}h saved</div>
+                    <div class="automation-cost">{{ formatCurrency(automation.costSaved) }} saved</div>
+                    <div class="automation-implementation">{{ automation.implementation }}</div>
+                    <mat-chip [color]="getPriorityColor(automation.priority)" selected>
+                      {{ automation.priority }} priority
+                    </mat-chip>
+                  </div>
+                </div>
+                <div class="automation-summary">
+                  <strong>Average Automation Potential: {{ formatPercentage(getAutomationPotential()) }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Performance KPIs -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>📈 Performance KPIs</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="kpi-list">
+                  <div *ngFor="let kpi of operationalMetrics?.performanceKPIs" class="kpi-item">
+                    <div class="kpi-name">{{ kpi.kpi }}</div>
+                    <div class="kpi-current">{{ kpi.currentValue.toFixed(1) }}</div>
+                    <div class="kpi-target">{{ kpi.targetValue.toFixed(1) }}</div>
+                    <div class="kpi-performance">{{ formatPercentage(kpi.performance) }}</div>
+                    <div class="kpi-trend">
+                      <mat-icon>{{ getTrendIcon(kpi.trend) }}</mat-icon>
+                      {{ kpi.trend }}
+                    </div>
+                    <div class="kpi-action">{{ kpi.action }}</div>
+                  </div>
+                </div>
+                <div class="kpi-summary">
+                  <strong>KPIs Needing Attention: {{ getHighPriorityKPIs() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Market Intelligence -->
+      <mat-tab label="🌍 Market Intelligence">
+        <div class="tab-content">
+          <div class="section-header">
+            <h2>Market Trends & Competitive Analysis</h2>
+            <p>Market trends, competitive positioning, and business opportunities</p>
+          </div>
+
+          <div class="cards-grid">
+            <!-- Market Trends -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>📈 Market Trends</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="trend-list">
+                  <div *ngFor="let trend of marketIntelligence?.marketTrends" class="trend-item">
+                    <div class="trend-name">{{ trend.trend }}</div>
+                    <div class="trend-impact" [class.positive]="trend.impact === 'positive'" [class.negative]="trend.impact === 'negative'">
+                      {{ trend.impact }}
+                    </div>
+                    <div class="trend-magnitude">{{ (trend.magnitude * 100).toFixed(0) }}% magnitude</div>
+                    <div class="trend-timeframe">{{ trend.timeframe }}</div>
+                    <div class="trend-implications">
+                      <span *ngFor="let implication of trend.implications" class="implication">{{ implication }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="trend-summary">
+                  <strong>Positive Trends: {{ getPositiveTrends() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Business Opportunities -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>💡 Business Opportunities</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="opportunity-list">
+                  <div *ngFor="let opportunity of marketIntelligence?.opportunityAnalysis" class="opportunity-item">
+                    <div class="opportunity-name">{{ opportunity.opportunity }}</div>
+                    <div class="opportunity-potential">{{ formatPercentage(opportunity.potential) }}</div>
+                    <div class="opportunity-effort">{{ formatPercentage(opportunity.effort) }}</div>
+                    <div class="opportunity-timeline">{{ opportunity.timeline }}</div>
+                    <mat-chip [color]="getPriorityColor(opportunity.priority)" selected>
+                      {{ opportunity.priority }} priority
+                    </mat-chip>
+                    <div class="opportunity-requirements">
+                      <span *ngFor="let req of opportunity.requirements" class="requirement">{{ req }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="opportunity-summary">
+                  <strong>High Priority Opportunities: {{ getHighPriorityOpportunities() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Industry Benchmarks -->
+            <mat-card class="insight-card">
+              <mat-card-header>
+                <mat-card-title>🏆 Industry Benchmarks</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="benchmark-list">
+                  <div *ngFor="let benchmark of marketIntelligence?.industryBenchmarks" class="benchmark-item">
+                    <div class="benchmark-metric">{{ benchmark.metric }}</div>
+                    <div class="benchmark-your">{{ benchmark.yourValue.toFixed(2) }}</div>
+                    <div class="benchmark-average">{{ benchmark.industryAverage.toFixed(2) }}</div>
+                    <div class="benchmark-top">{{ benchmark.topQuartile.toFixed(2) }}</div>
+                    <div class="benchmark-performance" [class.above]="benchmark.performance === 'above'" [class.below]="benchmark.performance === 'below'">
+                      {{ benchmark.performance }}
+                    </div>
+                    <div class="benchmark-recommendation">{{ benchmark.recommendation }}</div>
+                  </div>
+                </div>
+                <div class="benchmark-summary">
+                  <strong>Above Average Metrics: {{ getAboveAverageMetrics() }}</strong>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </div>
+
+  
+</div>

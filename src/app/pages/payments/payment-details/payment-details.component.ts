@@ -65,10 +65,9 @@ export class PaymentDetailsComponent implements OnInit {
 
   getStatusColor(status: PaymentStatus): string {
     switch (status) {
-      case PaymentStatus.COMPLETED: return 'primary';
+      case PaymentStatus.PAID: return 'primary';
       case PaymentStatus.PENDING: return 'warn';
-      case PaymentStatus.FAILED: return 'warn';
-      case PaymentStatus.REFUNDED: return '';
+      case PaymentStatus.CANCELLED: return '';
       default: return '';
     }
   }
@@ -81,9 +80,6 @@ export class PaymentDetailsComponent implements OnInit {
     switch (method) {
       case PaymentMethod.CHECK: return 'account_balance';
       case PaymentMethod.EFT: return 'account_balance_wallet';
-      case PaymentMethod.CASH: return 'money';
-      case PaymentMethod.CREDIT_CARD: return 'credit_card';
-      case PaymentMethod.WIRE_TRANSFER: return 'account_balance';
       default: return 'payment';
     }
   }

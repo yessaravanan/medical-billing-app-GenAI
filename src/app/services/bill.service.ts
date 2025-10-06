@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Bill, BillFormData, BillStatus, BillSummary } from '../models';
+import { DataLoaderService } from './data-loader.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +12,32 @@ export class BillService {
 
   private readonly STORAGE_KEY = 'medical_billing_bills';
 
-  constructor() {
+  constructor(private dataLoader: DataLoaderService) {
     // Clear ALL localStorage data to ensure fresh start
     localStorage.clear();
     this.loadBillsFromStorage();
-    this.initializeTestData();
+    this.loadBillsFromJSON();
+  }
+
+  // Load bills from JSON files instead of hardcoded test data
+  private loadBillsFromJSON(): void {
+    this.dataLoader.loadBills().subscribe({
+      next: (bills) => {
+        console.log('BillService: Loading bills from JSON:', bills.length);
+        if (bills && bills.length > 0) {
+          this.billsSubject.next(bills);
+          this.saveBillsToStorage(bills);
+        } else {
+          console.warn('BillService: No bills loaded from JSON, initializing test data');
+          this.initializeTestData();
+        }
+      },
+      error: (error) => {
+        console.error('BillService: Error loading bills from JSON:', error);
+        // Fallback to test data if JSON loading fails
+        this.initializeTestData();
+      }
+    });
   }
 
   // Utility method to clear all data and reload test data
@@ -24,7 +46,7 @@ export class BillService {
     this.billsSubject.next([]);
     // Force clear any cached data
     setTimeout(() => {
-      this.initializeTestData();
+      this.loadBillsFromJSON();
     }, 100);
   }
 
@@ -85,7 +107,7 @@ export class BillService {
         ...item,
         id: this.generateId()
       })),
-      status: BillStatus.DRAFT,
+      status: BillStatus.PENDING,
       subtotal,
       taxAmount,
       discountAmount: 0,
@@ -180,7 +202,7 @@ export class BillService {
     if (balanceAmount <= 0) {
       newStatus = BillStatus.PAID;
     } else if (newPaidAmount > 0) {
-      newStatus = BillStatus.PARTIALLY_PAID;
+      newStatus = BillStatus.PENDING;
     }
 
     const updatedBill = {
@@ -242,15 +264,21 @@ export class BillService {
     const bills = this.billsSubject.value;
     const term = searchTerm.toLowerCase();
     
-    return bills.filter(bill => 
+    console.log('🔍 BillService.searchBills called with:', searchTerm);
+    console.log('🔍 Total bills available:', bills.length);
+    
+    const results = bills.filter(bill => 
       bill.billNumber.toLowerCase().includes(term) ||
       bill.customerName.toLowerCase().includes(term) ||
       bill.vendorName.toLowerCase().includes(term) ||
-      bill.lineItems.some(item => 
-        item.testName.toLowerCase().includes(term) ||
-        item.description.toLowerCase().includes(term)
-      )
+      (bill.lineItems && bill.lineItems.some(item => 
+        (item.testName && item.testName.toLowerCase().includes(term)) ||
+        (item.description && item.description.toLowerCase().includes(term))
+      ))
     );
+    
+    console.log('🔍 Search results found:', results.length);
+    return results;
   }
 
   private generateBillNumber(): string {

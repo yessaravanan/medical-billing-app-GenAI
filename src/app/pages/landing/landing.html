@@ -2,50 +2,19 @@
 
   <!-- Main Content -->
   <div class="main-content">
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <div class="sidebar-header">
-      </div>
-      
-      <nav class="sidebar-nav">
-        <a class="nav-item active" routerLink="/dashboard">
-          <mat-icon>dashboard</mat-icon>
-          <span>Dashboard</span>
-        </a>
-        <a class="nav-item" routerLink="/vendors">
-          <mat-icon>business</mat-icon>
-          <span>Vendors</span>
-        </a>
-        <a class="nav-item" routerLink="/customers">
-          <mat-icon>people</mat-icon>
-          <span>Customers</span>
-        </a>
-        <a class="nav-item" routerLink="/bills">
-          <mat-icon>description</mat-icon>
-          <span>Bills</span>
-        </a>
-        <a class="nav-item" routerLink="/payments">
-          <mat-icon>payment</mat-icon>
-          <span>Payments</span>
-        </a>
-        <a class="nav-item" routerLink="/reports">
-          <mat-icon>assessment</mat-icon>
-          <span>Reports</span>
-        </a>
-      </nav>
-    </aside>
-
     <!-- Content Area -->
     <div class="content-area">
-      <!-- Summary Cards -->
-      <div class="summary-cards">
+      <!-- Summary Section -->
+      <div class="summary-section">
+        <h2 class="section-title">Summary</h2>
+        <div class="summary-cards">
         <div class="summary-card total-payout">
           <div class="card-background">
             <mat-icon class="bg-icon">home</mat-icon>
           </div>
           <div class="card-content">
-            <h3>Total Payout</h3>
-            <div class="card-value">$15,200</div>
+            <h3>Total Payout (MTD)</h3>
+            <div class="card-value">${{ getTotalPayoutMTD() | number:'1.2-2' }}</div>
           </div>
         </div>
 
@@ -54,8 +23,9 @@
             <mat-icon class="bg-icon">description</mat-icon>
           </div>
           <div class="card-content">
-            <h3>Pending Invoices</h3>
-            <div class="card-value">7</div>
+            <h3>Pending Invoices (YTD)</h3>
+            <div class="card-value">{{ getPendingInvoicesCount() }}</div>
+            <div class="card-sub-value">${{ getPendingInvoicesAmount() | number:'1.2-2' }}</div>
           </div>
         </div>
 
@@ -64,10 +34,12 @@
             <mat-icon class="bg-icon">pie_chart</mat-icon>
           </div>
           <div class="card-content">
-            <h3>Overdue Payments</h3>
-            <div class="card-value">$3,500</div>
+            <h3>Overdue Payments (YTD)</h3>
+            <div class="card-value">{{ getOverduePaymentsCount() }}</div>
+            <div class="card-sub-value">${{ getOverduePaymentsAmount() | number:'1.2-2' }}</div>
           </div>
         </div>
+      </div>
       </div>
 
       <!-- Action Buttons -->
@@ -89,13 +61,17 @@
       <!-- Invoices Table -->
       <div class="response-tiles">
         <div class="table-header">
-          <h2>Invoices</h2>
+          <h2>Work Queue</h2>
           <div class="table-controls">
             <mat-select placeholder="Status" class="status-filter" [value]="selectedStatusFilter" (selectionChange)="onStatusFilterChange($event)">
               <mat-option value="all">All Status</mat-option>
-              <mat-option value="paid">Paid</mat-option>
-              <mat-option value="pending">Pending</mat-option>
-              <mat-option value="overdue">Overdue</mat-option>
+              <mat-option value="PENDING">Pending</mat-option>
+              <mat-option value="OVERDUE">Overdue</mat-option>
+            </mat-select>
+            <mat-select placeholder="Items per page" class="page-size-filter" [value]="pageSize" (selectionChange)="onPageSizeChange($event)">
+              <mat-option value="10">10 per page</mat-option>
+              <mat-option value="25">25 per page</mat-option>
+              <mat-option value="50">50 per page</mat-option>
             </mat-select>
           </div>
         </div>
@@ -107,7 +83,7 @@
                 <th class="checkbox-col">
                   <input type="checkbox">
                 </th>
-                <th>Invoice #</th>
+                <th>Bill #</th>
                 <th>Date</th>
                 <th>Amount</th>
                 <th>Status</th>
@@ -115,30 +91,26 @@
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let invoice of filteredInvoices">
+              <tr *ngFor="let bill of getPaginatedBills()">
                 <td class="checkbox-col">
-                  <input type="checkbox" [(ngModel)]="invoice.selected">
+                  <input type="checkbox" [(ngModel)]="bill.selected">
                 </td>
                 <td>
-                  <a class="invoice-link" (click)="viewBillDetails(invoice.billId)">
-                    {{ invoice.invoiceNumber }}
+                  <a class="invoice-link" (click)="viewBillDetails(bill.id)">
+                    {{ bill.billNumber }}
                   </a>
                 </td>
-                <td>{{ invoice.date }}</td>
-                <td>{{ invoice.amount | currency }}</td>
+                <td>{{ bill.billDate | date:'short' }}</td>
+                <td>{{ bill.totalAmount | currency }}</td>
                 <td>
-                  <span class="status-badge" [ngClass]="'status-' + invoice.status.toLowerCase()">
-                    {{ invoice.status }}
+                  <span class="status-badge" [ngClass]="'status-' + bill.status.toLowerCase()">
+                    {{ bill.status }}
                   </span>
                 </td>
                 <td class="vendor-cell">
                   <div class="vendor-info">
-                    <div class="vendor-avatar">
-                      <span class="vendor-initials">{{ invoice.vendorInitials }}</span>
-                    </div>
                     <div class="vendor-details">
-                      <div class="vendor-name">{{ invoice.vendorName }}</div>
-                      <div class="vendor-type">{{ invoice.vendorType }}</div>
+                      <div class="vendor-name">{{ bill.vendorName }}</div>
                     </div>
                   </div>
                 </td>
@@ -148,17 +120,44 @@
         </div>
       </div>
 
+      <!-- Pagination Controls - Moved outside table container -->
+      <div class="pagination-controls">
+        <div class="pagination-info">
+          Showing {{ getStartIndex() + 1 }}-{{ getEndIndex() }} of {{ getTotalItems() }} items
+        </div>
+        <div class="pagination-buttons">
+          <button class="pagination-btn" (click)="goToFirstPage()" [disabled]="currentPage === 1">
+            <mat-icon>first_page</mat-icon>
+          </button>
+          <button class="pagination-btn" (click)="goToPreviousPage()" [disabled]="currentPage === 1">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <span class="page-info">Page {{ currentPage }} of {{ getTotalPages() }}</span>
+          <button class="pagination-btn" (click)="goToNextPage()" [disabled]="currentPage === getTotalPages()">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+          <button class="pagination-btn" (click)="goToLastPage()" [disabled]="currentPage === getTotalPages()">
+            <mat-icon>last_page</mat-icon>
+          </button>
+        </div>
+      </div>
+
       <!-- Charts Section -->
       <div class="charts-section">
         <!-- Payment by Vendor Chart -->
-        <div class="chart-card">
+        <div class="chart-card payment-chart-card">
           <div class="chart-header">
             <div class="chart-title">
-              <h3>Payment by Vendor</h3>
+              <h3>Payment by Vendor (YTD)</h3>
+              <p class="chart-subtitle">Total payments made to each vendor</p>
             </div>
             <div class="chart-filter-container">
-              <mat-select placeholder="All Vendors" class="chart-filter" [value]="selectedChartFilter" (selectionChange)="onChartFilterChange($event)">
+              <mat-select placeholder="All Vendors" class="chart-filter" [value]="selectedChartVendor" (selectionChange)="onChartVendorChange($event)">
                 <mat-option value="all">All Vendors</mat-option>
+                <mat-option *ngFor="let vendor of vendors" [value]="vendor.id">{{ vendor.name }}</mat-option>
+              </mat-select>
+              <mat-select placeholder="Payment Status" class="chart-filter" [value]="selectedChartFilter" (selectionChange)="onChartFilterChange($event)" style="margin-left: 10px;">
+                <mat-option value="all">All Payments</mat-option>
                 <mat-option value="paid">Paid Only</mat-option>
                 <mat-option value="pending">Pending Only</mat-option>
               </mat-select>
@@ -169,9 +168,11 @@
           </div>
         </div>
       </div>
+
+      <!-- Footer -->
+      <div class="footer">
+        <p>*Count per last night batch</p>
+      </div>
     </div>
   </div>
-
-  <!-- GenAI Assistant -->
-  <app-genai-assistant></app-genai-assistant>
 </div>

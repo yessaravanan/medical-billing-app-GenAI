@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OpenAI Integration Test</title>
+</head>
+<body>
+    <h1>OpenAI Integration Test</h1>
+    <p>Open the browser console and check for any errors.</p>
+    <p>Navigate to: <a href="http://localhost:4200" target="_blank">http://localhost:4200</a></p>
+    <p>Then go to Analytics page and click "Ask AI Assistant"</p>
+    
+    <h2>Test Queries to Try:</h2>
+    <ul>
+        <li>"What's the total number of bills in the system?"</li>
+        <li>"How many customers do we have?"</li>
+        <li>"What's the average payment amount?"</li>
+        <li>"Which payment method is most popular?"</li>
+        <li>"Show me the largest payment made"</li>
+    </ul>
+    
+    <h2>What to Look For:</h2>
+    <ul>
+        <li>✅ Console logs showing "OpenAI response received"</li>
+        <li>✅ Debug panel showing "OpenAI GPT-4o-mini" as pattern matched</li>
+        <li>✅ Intelligent responses using actual system data</li>
+        <li>❌ If you see "General Response" or "Default" in debug info, it's using fallback</li>
+    </ul>
+    
+    <script>
+        console.log('OpenAI Integration Test Page Loaded');
+        console.log('Navigate to http://localhost:4200 and test the GenAI assistant');
+    </script>
+</body>
+</html>

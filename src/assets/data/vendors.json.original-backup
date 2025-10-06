@@ -1,0 +1,60 @@
+[
+  {
+    "id": "1",
+    "name": "City Medical Lab",
+    "email": "contact@citymedlab.com",
+    "phone": "+1-555-1001",
+    "address": {
+      "street": "789 Medical Blvd",
+      "city": "New York",
+      "state": "NY",
+      "zipCode": "10002",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Sarah Johnson",
+    "services": [
+      {
+        "testType": "BLOOD",
+        "description": "Complete Blood Count",
+        "price": 150.00,
+        "turnaroundTime": "24-48 hours"
+      },
+      {
+        "testType": "BLOOD",
+        "description": "Lipid Panel",
+        "price": 200.00,
+        "turnaroundTime": "24-48 hours"
+      }
+    ],
+    "status": "ACTIVE",
+    "rating": 4.8,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z"
+  },
+  {
+    "id": "2",
+    "name": "Metro Diagnostic Center",
+    "email": "info@metrodiagnostic.com",
+    "phone": "+1-555-2002",
+    "address": {
+      "street": "456 Health St",
+      "city": "Los Angeles",
+      "state": "CA",
+      "zipCode": "90211",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Michael Chen",
+    "services": [
+      {
+        "testType": "URINE",
+        "description": "Urinalysis",
+        "price": 75.00,
+        "turnaroundTime": "24 hours"
+      }
+    ],
+    "status": "ACTIVE",
+    "rating": 4.6,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-20T16:45:00.000Z"
+  }
+]

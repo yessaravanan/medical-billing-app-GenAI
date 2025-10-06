@@ -215,7 +215,7 @@
           <div class="payment-list">
             <div class="payment-item" *ngFor="let payment of payments">
               <div class="payment-info">
-                <div class="payment-date">{{ payment.paymentDate | date:'mediumDate' }}</div>
+                <div class="payment-date">{{ payment.paymentDate ? (payment.paymentDate | date:'mediumDate') : 'Pending' }}</div>
                 <div class="payment-method">{{ payment.method }}</div>
               </div>
               <div class="payment-amount">{{ payment.amount | currency }}</div>

@@ -28,7 +28,7 @@
           <div class="payment-meta">
             <p><strong>Amount:</strong> {{ payment.amount | currency }}</p>
             <p><strong>Method:</strong> {{ getMethodLabel(payment.method) }}</p>
-            <p><strong>Date:</strong> {{ payment.paymentDate | date:'mediumDate' }}</p>
+            <p><strong>Date:</strong> {{ payment.paymentDate ? (payment.paymentDate | date:'mediumDate') : 'Pending' }}</p>
           </div>
         </div>
       </mat-card-header>
@@ -68,7 +68,7 @@
             <div class="info-content">
               <h3>Payment Method</h3>
               <p>{{ getMethodLabel(payment.method) }}</p>
-              <small>{{ payment.paymentDate | date:'short' }}</small>
+              <small>{{ payment.paymentDate ? (payment.paymentDate | date:'short') : 'Pending' }}</small>
             </div>
           </div>
         </div>
@@ -96,7 +96,7 @@
                 </div>
                 <div class="detail-item">
                   <span class="label">Payment Date:</span>
-                  <span class="value">{{ payment.paymentDate | date:'mediumDate' }}</span>
+                  <span class="value">{{ payment.paymentDate ? (payment.paymentDate | date:'mediumDate') : 'Pending' }}</span>
                 </div>
                 <div class="detail-item">
                   <span class="label">Status:</span>

@@ -25,6 +25,7 @@ export interface LabDetail {
   testName: string;
   description: string;
   price: number;
+  cost?: number; // Optional cost field for billing
   duration: string; // e.g., "2-3 days", "1 week"
   isAvailable: boolean;
 }
@@ -37,6 +38,7 @@ export enum TestType {
   MRI = 'MRI',
   CT_SCAN = 'CT_SCAN',
   ULTRASOUND = 'ULTRASOUND',
+  LABSERVICES = 'LABSERVICES',
   OTHER = 'OTHER'
 }
 

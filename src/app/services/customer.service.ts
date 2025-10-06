@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Customer, CustomerFormData, CustomerRequirement, RequirementStatus, Gender, Priority, TestType } from '../models';
+import { DataLoaderService } from './data-loader.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +12,27 @@ export class CustomerService {
 
   private readonly STORAGE_KEY = 'medical_billing_customers';
 
-  constructor() {
+  constructor(private dataLoader: DataLoaderService) {
     // Clear ALL localStorage data to ensure fresh start
     localStorage.clear();
     this.loadCustomersFromStorage();
-    this.initializeTestData();
+    this.loadCustomersFromJSON();
+  }
+
+  // Load customers from JSON files instead of hardcoded test data
+  private loadCustomersFromJSON(): void {
+    this.dataLoader.loadCustomers().subscribe({
+      next: (customers) => {
+        console.log('CustomerService: Loading customers from JSON:', customers.length);
+        this.customersSubject.next(customers);
+        this.saveCustomersToStorage(customers);
+      },
+      error: (error) => {
+        console.error('CustomerService: Error loading customers from JSON:', error);
+        // Fallback to test data if JSON loading fails
+        this.initializeTestData();
+      }
+    });
   }
 
   // Utility method to clear all data and reload test data
@@ -24,7 +41,7 @@ export class CustomerService {
     this.customersSubject.next([]);
     // Force clear any cached data
     setTimeout(() => {
-      this.initializeTestData();
+      this.loadCustomersFromJSON();
     }, 100);
   }
 
@@ -204,17 +221,24 @@ export class CustomerService {
     const customers = this.customersSubject.value;
     const term = searchTerm.toLowerCase();
     
-    return customers.filter(customer => 
+    console.log('CustomerService: Searching for:', searchTerm);
+    console.log('CustomerService: Total customers available:', customers.length);
+    console.log('CustomerService: First few customers:', customers.slice(0, 3).map(c => ({ name: `${c.firstName} ${c.lastName}`, isActive: c.isActive })));
+    
+    const results = customers.filter(customer => 
       customer.firstName.toLowerCase().includes(term) ||
       customer.lastName.toLowerCase().includes(term) ||
       customer.email.toLowerCase().includes(term) ||
       customer.phone.includes(term) ||
       customer.insuranceInfo.provider.toLowerCase().includes(term) ||
       customer.requirements.some(req => 
-        req.testName.toLowerCase().includes(term) ||
-        req.notes.toLowerCase().includes(term)
+        (req.testName && req.testName.toLowerCase().includes(term)) ||
+        (req.notes && req.notes.toLowerCase().includes(term))
       )
     );
+    
+    console.log('CustomerService: Search results:', results.length);
+    return results;
   }
 
   private generateId(): string {

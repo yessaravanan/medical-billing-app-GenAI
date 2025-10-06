@@ -36,10 +36,7 @@ export interface EFTDetails {
 
 export enum PaymentMethod {
   CHECK = 'CHECK',
-  EFT = 'EFT',
-  CASH = 'CASH',
-  CREDIT_CARD = 'CREDIT_CARD',
-  WIRE_TRANSFER = 'WIRE_TRANSFER'
+  EFT = 'EFT'
 }
 
 export enum PaymentType {
@@ -51,11 +48,8 @@ export enum PaymentType {
 
 export enum PaymentStatus {
   PENDING = 'PENDING',
-  PROCESSING = 'PROCESSING',
-  COMPLETED = 'COMPLETED',
-  FAILED = 'FAILED',
-  CANCELLED = 'CANCELLED',
-  REFUNDED = 'REFUNDED'
+  PAID = 'PAID',
+  CANCELLED = 'CANCELLED'
 }
 
 export interface PaymentFormData {
@@ -78,5 +72,5 @@ export interface PaymentSummary {
   paymentsByMethod: { [key in PaymentMethod]: number };
   paymentsByStatus: { [key in PaymentStatus]: number };
   pendingAmount: number;
-  completedAmount: number;
+  paidAmount: number;
 }

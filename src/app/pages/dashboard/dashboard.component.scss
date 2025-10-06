@@ -10,6 +10,76 @@
     align-items: center;
     margin-bottom: 32px;
 
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      .vendor-filter {
+        min-width: 200px;
+        
+        // Fix scrolling in dropdown
+        ::ng-deep .mat-select-panel {
+          max-height: 300px !important;
+          overflow-y: auto !important;
+          scrollbar-width: none !important; // Hide scrollbar
+          -ms-overflow-style: none !important; // Hide scrollbar in IE/Edge
+          
+          // Hide webkit scrollbar completely
+          &::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+          }
+          
+          // Hide scrollbar track and thumb
+          &::-webkit-scrollbar-track {
+            display: none !important;
+          }
+          
+          &::-webkit-scrollbar-thumb {
+            display: none !important;
+          }
+          
+          // Enable mouse wheel scrolling
+          &:hover {
+            overflow-y: auto !important;
+          }
+        }
+        
+        // Ensure proper mouse wheel scrolling
+        ::ng-deep .mat-option {
+          cursor: pointer;
+          user-select: none;
+        }
+        
+        // Ensure dropdown panel captures mouse events
+        ::ng-deep .mat-select-panel-wrap {
+          pointer-events: auto;
+        }
+        
+        // Make sure the panel itself is scrollable with mouse wheel
+        ::ng-deep .mat-select-panel {
+          pointer-events: auto;
+          touch-action: pan-y; // Enable touch scrolling on mobile
+          outline: none; // Remove focus outline
+        }
+        
+        // Ensure the dropdown container captures wheel events
+        ::ng-deep .mat-select-trigger {
+          pointer-events: auto;
+        }
+        
+        // Add specific wheel event handling
+        ::ng-deep .mat-select-panel {
+          &::-webkit-scrollbar {
+            width: 0 !important;
+            background: transparent !important;
+          }
+        }
+      }
+    }
+
     h1 {
       font-size: 32px;
       font-weight: 700;
@@ -41,9 +111,19 @@
 
   .metrics-section {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
     margin-bottom: 32px;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
 
     .metric-card {
       background: white;
@@ -70,13 +150,11 @@
       }
 
       &.status-card {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      }
 
-        .metric-content h3,
-        .metric-content p {
-          color: white;
-        }
+      &.paid-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
       }
 
       .metric-avatar {
@@ -250,6 +328,66 @@
             
             ::ng-deep .mat-form-field-outline-thick {
               color: #2196F3;
+            }
+            
+            // Fix scrolling in dropdown
+            ::ng-deep .mat-select-panel {
+              max-height: 300px !important;
+              overflow-y: auto !important;
+              scrollbar-width: none !important; // Hide scrollbar
+              -ms-overflow-style: none !important; // Hide scrollbar in IE/Edge
+              
+              // Hide webkit scrollbar completely
+              &::-webkit-scrollbar {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+              }
+              
+              // Hide scrollbar track and thumb
+              &::-webkit-scrollbar-track {
+                display: none !important;
+              }
+              
+              &::-webkit-scrollbar-thumb {
+                display: none !important;
+              }
+              
+              // Enable mouse wheel scrolling
+              &:hover {
+                overflow-y: auto !important;
+              }
+            }
+            
+            // Ensure proper mouse wheel scrolling
+            ::ng-deep .mat-option {
+              cursor: pointer;
+              user-select: none;
+            }
+            
+            // Ensure dropdown panel captures mouse events
+            ::ng-deep .mat-select-panel-wrap {
+              pointer-events: auto;
+            }
+            
+            // Make sure the panel itself is scrollable with mouse wheel
+            ::ng-deep .mat-select-panel {
+              pointer-events: auto;
+              touch-action: pan-y; // Enable touch scrolling on mobile
+              outline: none; // Remove focus outline
+            }
+            
+            // Ensure the dropdown container captures wheel events
+            ::ng-deep .mat-select-trigger {
+              pointer-events: auto;
+            }
+            
+            // Add specific wheel event handling
+            ::ng-deep .mat-select-panel {
+              &::-webkit-scrollbar {
+                width: 0 !important;
+                background: transparent !important;
+              }
             }
           }
 

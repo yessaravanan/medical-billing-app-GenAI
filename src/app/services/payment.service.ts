@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Payment, PaymentFormData, PaymentMethod, PaymentStatus, PaymentSummary } from '../models';
+import { DataLoaderService } from './data-loader.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +12,32 @@ export class PaymentService {
 
   private readonly STORAGE_KEY = 'medical_billing_payments';
 
-  constructor() {
+  constructor(private dataLoader: DataLoaderService) {
     // Clear ALL localStorage data to ensure fresh start
     localStorage.clear();
     this.loadPaymentsFromStorage();
-    this.initializeTestData();
+    this.loadPaymentsFromJSON();
+  }
+
+  // Load payments from JSON files instead of hardcoded test data
+  private loadPaymentsFromJSON(): void {
+    this.dataLoader.loadPayments().subscribe({
+      next: (payments) => {
+        console.log('PaymentService: Loading payments from JSON:', payments.length);
+        if (payments && payments.length > 0) {
+          this.paymentsSubject.next(payments);
+          this.savePaymentsToStorage(payments);
+        } else {
+          console.warn('PaymentService: No payments loaded from JSON, initializing test data');
+          this.initializeTestData();
+        }
+      },
+      error: (error) => {
+        console.error('PaymentService: Error loading payments from JSON:', error);
+        // Fallback to test data if JSON loading fails
+        this.initializeTestData();
+      }
+    });
   }
 
   // Utility method to clear all data and reload test data
@@ -24,7 +46,7 @@ export class PaymentService {
     this.paymentsSubject.next([]);
     // Force clear any cached data
     setTimeout(() => {
-      this.initializeTestData();
+      this.loadPaymentsFromJSON();
     }, 100);
   }
 
@@ -168,7 +190,7 @@ export class PaymentService {
     const payments = this.paymentsSubject.value;
     const totalPayments = payments.length;
     const totalAmount = payments.reduce((sum, payment) => sum + payment.amount, 0);
-      const completedPayments = payments.filter(p => p.status === PaymentStatus.COMPLETED);
+      const paidPayments = payments.filter(p => p.status === PaymentStatus.PAID);
       const pendingPayments = payments.filter(p => p.status === PaymentStatus.PENDING);
 
       const summary: PaymentSummary = {
@@ -176,21 +198,15 @@ export class PaymentService {
       totalAmount,
         paymentsByMethod: {
           [PaymentMethod.CHECK]: payments.filter(p => p.method === PaymentMethod.CHECK).length,
-          [PaymentMethod.EFT]: payments.filter(p => p.method === PaymentMethod.EFT).length,
-          [PaymentMethod.CASH]: payments.filter(p => p.method === PaymentMethod.CASH).length,
-          [PaymentMethod.CREDIT_CARD]: payments.filter(p => p.method === PaymentMethod.CREDIT_CARD).length,
-          [PaymentMethod.WIRE_TRANSFER]: payments.filter(p => p.method === PaymentMethod.WIRE_TRANSFER).length
+          [PaymentMethod.EFT]: payments.filter(p => p.method === PaymentMethod.EFT).length
         },
         paymentsByStatus: {
           [PaymentStatus.PENDING]: payments.filter(p => p.status === PaymentStatus.PENDING).length,
-          [PaymentStatus.PROCESSING]: payments.filter(p => p.status === PaymentStatus.PROCESSING).length,
-          [PaymentStatus.COMPLETED]: payments.filter(p => p.status === PaymentStatus.COMPLETED).length,
-          [PaymentStatus.FAILED]: payments.filter(p => p.status === PaymentStatus.FAILED).length,
-          [PaymentStatus.CANCELLED]: payments.filter(p => p.status === PaymentStatus.CANCELLED).length,
-          [PaymentStatus.REFUNDED]: payments.filter(p => p.status === PaymentStatus.REFUNDED).length
+          [PaymentStatus.PAID]: payments.filter(p => p.status === PaymentStatus.PAID).length,
+          [PaymentStatus.CANCELLED]: payments.filter(p => p.status === PaymentStatus.CANCELLED).length
         },
         pendingAmount: pendingPayments.reduce((sum, payment) => sum + payment.amount, 0),
-        completedAmount: completedPayments.reduce((sum, payment) => sum + payment.amount, 0)
+        paidAmount: paidPayments.reduce((sum, payment) => sum + payment.amount, 0)
       };
 
       observer.next(summary);
@@ -234,7 +250,7 @@ export class PaymentService {
             routingNumber: '123456789',
             checkDate: new Date('2025-01-15')
           },
-          status: 'COMPLETED' as any,
+          status: 'PAID' as any,
           notes: 'Payment for blood test',
           createdAt: new Date('2025-01-15'),
           updatedAt: new Date('2025-01-15')
@@ -272,8 +288,8 @@ export class PaymentService {
           vendorName: 'City Medical Center',
           paymentDate: new Date('2025-01-13'),
           amount: 2268.00,
-          method: 'CASH' as any,
-          status: 'COMPLETED' as any,
+          method: 'CHECK' as any,
+          status: 'PAID' as any,
           notes: 'Cash payment for X-ray',
           createdAt: new Date('2025-01-13'),
           updatedAt: new Date('2025-01-13')
@@ -288,8 +304,8 @@ export class PaymentService {
           vendorName: 'Family Health Clinic',
           paymentDate: new Date('2025-01-12'),
           amount: 810.00,
-          method: 'CREDIT_CARD' as any,
-          status: 'COMPLETED' as any,
+          method: 'EFT' as any,
+          status: 'PAID' as any,
           notes: 'Credit card payment for metabolic panel',
           createdAt: new Date('2025-01-12'),
           updatedAt: new Date('2025-01-12')
@@ -304,7 +320,7 @@ export class PaymentService {
           vendorName: 'Regional Hospital',
           paymentDate: new Date('2025-01-11'),
           amount: 1944.00,
-          method: 'WIRE_TRANSFER' as any,
+          method: 'EFT' as any,
           status: 'PENDING' as any,
           notes: 'Wire transfer for spine MRI',
           createdAt: new Date('2025-01-11'),
@@ -344,8 +360,8 @@ export class PaymentService {
           vendorName: 'Dr. Smith Clinic',
           paymentDate: new Date('2025-02-15'),
           amount: 2700.00,
-          method: 'CREDIT_CARD' as any,
-          status: 'COMPLETED' as any,
+          method: 'EFT' as any,
+          status: 'PAID' as any,
           notes: 'Credit card payment for cancer treatment',
           createdAt: new Date('2025-02-15'),
           updatedAt: new Date('2025-02-15')
@@ -368,7 +384,7 @@ export class PaymentService {
             transactionId: 'TXN-20250301-001',
             processingDate: new Date('2025-03-01')
           },
-          status: 'COMPLETED' as any,
+          status: 'PAID' as any,
           notes: 'EFT payment for prenatal care',
           createdAt: new Date('2025-03-01'),
           updatedAt: new Date('2025-03-01')
@@ -391,7 +407,7 @@ export class PaymentService {
             routingNumber: '987654321',
             checkDate: new Date('2025-03-15')
           },
-          status: 'COMPLETED' as any,
+          status: 'PAID' as any,
           notes: 'Check payment for mental health assessment',
           createdAt: new Date('2025-03-15'),
           updatedAt: new Date('2025-03-15')
@@ -406,8 +422,8 @@ export class PaymentService {
           vendorName: 'Dr. Smith Clinic',
           paymentDate: new Date('2025-04-10'),
           amount: 2376.00,
-          method: 'WIRE_TRANSFER' as any,
-          status: 'COMPLETED' as any,
+          method: 'EFT' as any,
+          status: 'PAID' as any,
           notes: 'Wire transfer for executive health assessment',
           createdAt: new Date('2025-04-10'),
           updatedAt: new Date('2025-04-10')
@@ -422,7 +438,7 @@ export class PaymentService {
           vendorName: 'ABC Hospital',
           paymentDate: new Date('2025-04-20'),
           amount: 648.00,
-          method: 'CASH' as any,
+          method: 'CHECK' as any,
           status: 'PENDING' as any,
           notes: 'Cash payment for knee X-ray',
           createdAt: new Date('2025-04-20'),
@@ -438,7 +454,7 @@ export class PaymentService {
           vendorName: 'City Medical Center',
           paymentDate: new Date('2025-05-01'),
           amount: 1728.00,
-          method: 'CREDIT_CARD' as any,
+          method: 'EFT' as any,
           status: 'PENDING' as any,
           notes: 'Credit card payment for corporate health assessment',
           createdAt: new Date('2025-05-01'),
@@ -453,7 +469,7 @@ export class PaymentService {
   }
 
   private hasOldData(payments: Payment[]): boolean {
-    return payments.some(payment => payment.paymentDate.getFullYear() === 2024);
+    return payments.some(payment => payment.paymentDate && payment.paymentDate.getFullYear() === 2024);
   }
 
   // Legacy method for backward compatibility
@@ -469,10 +485,10 @@ export class PaymentService {
     
     const term = searchTerm.toLowerCase();
     return this.paymentsSubject.value.filter(payment => 
-      payment.paymentNumber.toLowerCase().includes(term) ||
-      payment.customerName.toLowerCase().includes(term) ||
-      payment.vendorName.toLowerCase().includes(term) ||
-      payment.notes.toLowerCase().includes(term)
+      (payment.paymentNumber && payment.paymentNumber.toLowerCase().includes(term)) ||
+      (payment.customerName && payment.customerName.toLowerCase().includes(term)) ||
+      (payment.vendorName && payment.vendorName.toLowerCase().includes(term)) ||
+      (payment.notes && payment.notes.toLowerCase().includes(term))
     );
   }
 }

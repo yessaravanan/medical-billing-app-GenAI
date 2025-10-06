@@ -1,0 +1,145 @@
+<div class="analytics-dashboard">
+  <div class="dashboard-header">
+    <h2>📊 Quick Analytics Overview</h2>
+    <p>Key insights and performance metrics at a glance</p>
+  </div>
+
+  <div class="dashboard-grid">
+    <!-- Financial Overview -->
+    <mat-card class="dashboard-card financial">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>account_balance</mat-icon>
+          Financial Health
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="metric-row">
+          <span>Total Revenue</span>
+          <strong>{{ formatCurrency(getTotalRevenue()) }}</strong>
+        </div>
+        <div class="metric-row">
+          <span>Outstanding Balance</span>
+          <strong>{{ formatCurrency(getTotalOutstanding()) }}</strong>
+        </div>
+        <div class="metric-row">
+          <span>Collection Rate</span>
+          <strong>{{ formatPercentage(getCollectionRate()) }}</strong>
+        </div>
+        <div class="risk-indicators">
+          <mat-chip *ngFor="let balance of financialMetrics?.outstandingBalances" 
+                    [color]="getRiskColor(balance.riskScore)" 
+                    selected>
+            {{ balance.customerName }}: {{ formatCurrency(balance.amount) }}
+          </mat-chip>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Customer Insights -->
+    <mat-card class="dashboard-card customers">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>people</mat-icon>
+          Customer Intelligence
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="segment-overview">
+          <div *ngFor="let segment of customerInsights?.customerSegments" class="segment-item">
+            <div class="segment-name">{{ segment.segment }}</div>
+            <div class="segment-count">{{ segment.count }} customers</div>
+            <div class="segment-value">{{ formatCurrency(segment.averageValue) }}</div>
+            <mat-progress-bar 
+              [value]="getSegmentPercentage(segment.count)"
+              mode="determinate">
+            </mat-progress-bar>
+          </div>
+        </div>
+        <div class="churn-alerts">
+          <h4>🚨 Churn Risk Alerts</h4>
+          <div *ngFor="let churn of customerInsights?.churnRisk" class="churn-alert">
+            <span>{{ churn.customerName }}</span>
+            <mat-chip [color]="getRiskColor(churn.riskScore)" selected>
+              {{ formatPercentage(churn.riskScore) }} risk
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Vendor Performance -->
+    <mat-card class="dashboard-card vendors">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>business</mat-icon>
+          Vendor Performance
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="vendor-overview">
+          <div *ngFor="let vendor of vendorPerformance?.vendorMetrics" class="vendor-item">
+            <div class="vendor-name">{{ vendor.vendorName }}</div>
+            <div class="vendor-score">
+              <mat-icon>star</mat-icon>
+              {{ (vendor.overallScore * 100).toFixed(0) }}%
+            </div>
+            <mat-progress-bar 
+              [value]="vendor.overallScore * 100"
+              mode="determinate"
+              [color]="vendor.overallScore > 0.9 ? 'primary' : vendor.overallScore > 0.8 ? 'accent' : 'warn'">
+            </mat-progress-bar>
+          </div>
+        </div>
+        <div class="recommendations">
+          <h4>💡 Top Recommendations</h4>
+          <div *ngFor="let rec of vendorPerformance?.recommendations" class="recommendation-item">
+            <span>{{ rec.vendorName }}</span>
+            <mat-chip [color]="rec.priority === 'high' ? 'warn' : rec.priority === 'medium' ? 'accent' : 'primary'" selected>
+              {{ rec.priority }}
+            </mat-chip>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Quick Actions -->
+    <mat-card class="dashboard-card actions">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>flash_on</mat-icon>
+          Quick Actions
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="action-buttons">
+          <button mat-raised-button color="primary" class="action-btn">
+            <mat-icon>trending_up</mat-icon>
+            View Revenue Trends
+          </button>
+          <button mat-raised-button color="accent" class="action-btn">
+            <mat-icon>people</mat-icon>
+            Analyze Customers
+          </button>
+          <button mat-raised-button color="warn" class="action-btn">
+            <mat-icon>warning</mat-icon>
+            Review Risks
+          </button>
+          <button mat-raised-button class="action-btn">
+            <mat-icon>assessment</mat-icon>
+            Generate Report
+          </button>
+        </div>
+        <div class="insights-summary">
+          <h4>🔍 Key Insights</h4>
+          <ul>
+            <li>Revenue growth: +12.5% this month</li>
+            <li>3 customers at high churn risk</li>
+            <li>2 vendors need performance improvement</li>
+            <li>Payment collection rate: 85%</li>
+          </ul>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

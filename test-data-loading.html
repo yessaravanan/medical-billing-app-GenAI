@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Data Loading Test</title>
+</head>
+<body>
+    <h1>Data Loading Test</h1>
+    <div id="results"></div>
+    
+    <script>
+        async function testDataLoading() {
+            const results = document.getElementById('results');
+            
+            try {
+                // Test bills
+                const billsResponse = await fetch('/assets/data/bills.json');
+                const bills = await billsResponse.json();
+                results.innerHTML += `<p>✅ Bills loaded: ${bills.length} records</p>`;
+                
+                // Test payments
+                const paymentsResponse = await fetch('/assets/data/payments.json');
+                const payments = await paymentsResponse.json();
+                results.innerHTML += `<p>✅ Payments loaded: ${payments.length} records</p>`;
+                
+                // Test customers
+                const customersResponse = await fetch('/assets/data/customers.json');
+                const customers = await customersResponse.json();
+                results.innerHTML += `<p>✅ Customers loaded: ${customers.length} records</p>`;
+                
+                // Test vendors
+                const vendorsResponse = await fetch('/assets/data/vendors.json');
+                const vendors = await vendorsResponse.json();
+                results.innerHTML += `<p>✅ Vendors loaded: ${vendors.length} records</p>`;
+                
+            } catch (error) {
+                results.innerHTML += `<p>❌ Error: ${error.message}</p>`;
+            }
+        }
+        
+        testDataLoading();
+    </script>
+</body>
+</html>

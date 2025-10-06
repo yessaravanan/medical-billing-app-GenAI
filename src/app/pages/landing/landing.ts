@@ -6,7 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { GenaiAssistantComponent } from '../../components/genai-assistant/genai-assistant.component';
+import { BillService, PaymentService, VendorService } from '../../services';
+import { Bill, Payment, Vendor } from '../../models';
 
 @Component({
   selector: 'app-landing',
@@ -18,8 +19,7 @@ import { GenaiAssistantComponent } from '../../components/genai-assistant/genai-
     MatIconModule,
     MatSelectModule,
     MatButtonModule,
-    MatCheckboxModule,
-    GenaiAssistantComponent
+    MatCheckboxModule
   ],
   templateUrl: './landing.html',
   styleUrls: ['./landing.scss']
@@ -29,9 +29,23 @@ export class LandingComponent implements OnInit, AfterViewInit {
   
   selectedStatusFilter = 'all';
   selectedChartFilter = 'all';
+  selectedChartVendor = 'all';
   filteredInvoices: any[] = [];
+  bills: Bill[] = [];
+  payments: Payment[] = [];
+  vendors: Vendor[] = [];
+  
+  // Pagination properties
+  currentPage = 1;
+  pageSize = 10;
+  totalItems = 0;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private billService: BillService,
+    private paymentService: PaymentService,
+    private vendorService: VendorService
+  ) {}
 
   sampleInvoices = [
     {
@@ -131,7 +145,57 @@ export class LandingComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     // Component initialization
-    this.filteredInvoices = [...this.sampleInvoices];
+    this.filteredInvoices = [];
+    
+    // Load real data
+    this.loadRealData();
+    
+    // Ensure chart is created by default
+    setTimeout(() => {
+      this.createCharts();
+    }, 500);
+  }
+
+  private loadRealData(): void {
+    // Load bills
+    this.billService.getAllBills().subscribe(bills => {
+      this.bills = bills;
+      this.updateWorkQueue();
+    });
+
+    // Load payments
+    this.paymentService.getAllPayments().subscribe(payments => {
+      this.payments = payments;
+    });
+
+    // Load vendors
+    this.vendorService.getAllVendors().subscribe(vendors => {
+      // Sort vendors alphabetically by name
+      this.vendors = vendors.sort((a, b) => a.name.localeCompare(b.name));
+      // Recreate chart after vendors are loaded
+      setTimeout(() => {
+        this.createCharts();
+      }, 100);
+    });
+  }
+
+  private updateWorkQueue(): void {
+    const currentYear = new Date().getFullYear();
+    
+    // Filter bills to only include PENDING and OVERDUE from current year
+    this.filteredInvoices = this.bills
+      .filter(bill => {
+        const billYear = new Date(bill.billDate).getFullYear();
+        return billYear === currentYear && 
+               (bill.status === 'PENDING' || bill.status === 'OVERDUE');
+      })
+      .map(bill => ({
+        ...bill,
+        selected: false
+      }));
+    
+    this.totalItems = this.filteredInvoices.length;
+    this.currentPage = 1; // Reset to first page when data changes
   }
 
   onStatusFilterChange(event: any): void {
@@ -140,13 +204,35 @@ export class LandingComponent implements OnInit, AfterViewInit {
   }
 
   private filterInvoices(): void {
+    const currentYear = new Date().getFullYear();
+    
     if (this.selectedStatusFilter === 'all') {
-      this.filteredInvoices = [...this.sampleInvoices];
+      // Show all PENDING and OVERDUE bills from current year
+      this.filteredInvoices = this.bills
+        .filter(bill => {
+          const billYear = new Date(bill.billDate).getFullYear();
+          return billYear === currentYear && 
+                 (bill.status === 'PENDING' || bill.status === 'OVERDUE');
+        })
+        .map(bill => ({
+          ...bill,
+          selected: false
+        }));
     } else {
-      this.filteredInvoices = this.sampleInvoices.filter(invoice => 
-        invoice.status.toLowerCase() === this.selectedStatusFilter
-      );
+      // Filter by specific status
+      this.filteredInvoices = this.bills
+        .filter(bill => {
+          const billYear = new Date(bill.billDate).getFullYear();
+          return billYear === currentYear && bill.status === this.selectedStatusFilter;
+        })
+        .map(bill => ({
+          ...bill,
+          selected: false
+        }));
     }
+    
+    this.totalItems = this.filteredInvoices.length;
+    this.currentPage = 1; // Reset to first page when filtering
   }
 
   onChartFilterChange(event: any): void {
@@ -154,55 +240,11 @@ export class LandingComponent implements OnInit, AfterViewInit {
     this.createCharts();
   }
 
-  private getFilteredChartData(): any {
-    let filteredInvoices = [...this.sampleInvoices];
-    
-    if (this.selectedChartFilter === 'paid') {
-      filteredInvoices = this.sampleInvoices.filter(invoice => invoice.status.toLowerCase() === 'paid');
-    } else if (this.selectedChartFilter === 'pending') {
-      filteredInvoices = this.sampleInvoices.filter(invoice => invoice.status.toLowerCase() === 'pending');
-    }
-
-    // Group by vendor and sum amounts
-    const vendorData = filteredInvoices.reduce((acc: any, invoice: any) => {
-      const vendorName = invoice.vendorName;
-      if (!acc[vendorName]) {
-        acc[vendorName] = 0;
-      }
-      acc[vendorName] += invoice.amount;
-      return acc;
-    }, {});
-
-    const labels = Object.keys(vendorData);
-    const data = Object.values(vendorData);
-    const colors = ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0', '#607D8B', '#3F51B5', '#E91E63', '#795548'];
-
-    // Create short labels to prevent overlapping
-    const shortLabels = labels.map(label => this.getShortVendorName(label));
-
-    return {
-      labels: shortLabels,
-      datasets: [{
-        label: 'Payment Amount',
-        data: data,
-        backgroundColor: colors.slice(0, labels.length),
-        borderWidth: 0
-      }]
-    };
+  onChartVendorChange(event: any): void {
+    this.selectedChartVendor = event.value;
+    this.createCharts();
   }
 
-  private getShortVendorName(fullName: string): string {
-    const shortNames: { [key: string]: string } = {
-      'Dr. Smith Clinic': 'Dr. Smith',
-      'ABC Hospital': 'ABC Hospital',
-      'City Medical Center': 'City Medical',
-      'Family Health Clinic': 'Family Health',
-      'Regional Hospital': 'Regional Hospital',
-      'Metro Medical': 'Metro Medical'
-    };
-    
-    return shortNames[fullName] || fullName;
-  }
 
   ngAfterViewInit(): void {
     // Add a delay to ensure the canvas is properly rendered
@@ -219,7 +261,7 @@ export class LandingComponent implements OnInit, AfterViewInit {
   }
 
   private createCharts(): void {
-    // Create Payment by Vendor Chart (Bar Chart)
+    // Create Payment by Vendor Chart with real data
     if (this.paymentChart) {
       const canvas = this.paymentChart.nativeElement;
       const ctx = canvas.getContext('2d');
@@ -240,11 +282,11 @@ export class LandingComponent implements OnInit, AfterViewInit {
           canvas.style.height = containerHeight + 'px';
         }
         
-        // Get filtered data for payment by vendor chart
-        const paymentData = this.getFilteredChartData();
+        // Get real payment data by vendor
+        const paymentData = this.getPaymentByVendorData();
 
-        // Simple bar chart implementation
-        this.drawBarChart(ctx, paymentData);
+        // Draw the chart with real data
+        this.drawPaymentByVendorChart(ctx, paymentData);
       } else {
         console.error('Could not get 2D context from canvas');
       }
@@ -253,71 +295,6 @@ export class LandingComponent implements OnInit, AfterViewInit {
     }
   }
 
-  private drawBarChart(ctx: CanvasRenderingContext2D, data: any): void {
-    const canvas = ctx.canvas;
-    const width = canvas.width;
-    const height = canvas.height;
-    const padding = 60;
-    const chartWidth = width - 2 * padding;
-    const chartHeight = height - 2 * padding;
-
-    // Clear canvas with white background
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, width, height);
-
-    // Ensure we have valid dimensions
-    if (width <= 0 || height <= 0) {
-      console.error('Invalid canvas dimensions:', width, height);
-      return;
-    }
-
-    // Draw bars
-    const barWidth = Math.max(20, chartWidth / data.labels.length * 0.6);
-    const barSpacing = chartWidth / data.labels.length;
-    const maxValue = Math.max(...data.datasets[0].data);
-
-    // Draw Y-axis
-    ctx.strokeStyle = '#e0e0e0';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padding, padding);
-    ctx.lineTo(padding, height - padding);
-    ctx.stroke();
-
-    // Draw X-axis
-    ctx.beginPath();
-    ctx.moveTo(padding, height - padding);
-    ctx.lineTo(width - padding, height - padding);
-    ctx.stroke();
-
-    data.datasets[0].data.forEach((value: number, index: number) => {
-      const barHeight = Math.max(5, (value / maxValue) * chartHeight);
-      const x = padding + index * barSpacing + (barSpacing - barWidth) / 2;
-      const y = height - padding - barHeight;
-
-      // Draw bar
-      ctx.fillStyle = data.datasets[0].backgroundColor[index];
-      ctx.fillRect(x, y, barWidth, barHeight);
-
-      // Draw value on top of bar
-      ctx.fillStyle = '#333';
-      ctx.font = '12px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('$' + value.toLocaleString(), x + barWidth / 2, y - 5);
-
-      // Draw label
-      ctx.fillStyle = '#666';
-      ctx.font = '11px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(data.labels[index], x + barWidth / 2, height - padding + 15);
-    });
-
-    // Draw title
-    ctx.fillStyle = '#333';
-    ctx.font = 'bold 14px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('Payment Amount by Vendor', width / 2, 25);
-  }
 
   private drawPieChart(ctx: CanvasRenderingContext2D, data: any): void {
     const canvas = ctx.canvas;
@@ -386,10 +363,382 @@ export class LandingComponent implements OnInit, AfterViewInit {
   }
 
   hasNonPaidInvoices(): boolean {
-    return this.filteredInvoices.some(invoice => invoice.selected && invoice.status !== 'Paid');
+    return this.filteredInvoices.some(bill => bill.selected && bill.status !== 'PAID');
   }
 
   viewBillDetails(billId: string): void {
     this.router.navigate(['/bills', billId]);
+  }
+
+  // Real data calculation methods
+  getTotalPayoutMTD(): number {
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth();
+    const currentYear = currentDate.getFullYear();
+
+    return this.payments
+      .filter(payment => {
+        const paymentDate = new Date(payment.paymentDate);
+        return paymentDate.getMonth() === currentMonth && 
+               paymentDate.getFullYear() === currentYear &&
+               payment.status === 'PAID';
+      })
+      .reduce((total, payment) => total + payment.amount, 0);
+  }
+
+  getPendingInvoicesCount(): number {
+    const currentYear = new Date().getFullYear();
+    
+    return this.bills.filter(bill => {
+      const billYear = new Date(bill.billDate).getFullYear();
+      return billYear === currentYear && bill.status === 'PENDING';
+    }).length;
+  }
+
+  getPendingInvoicesAmount(): number {
+    const currentYear = new Date().getFullYear();
+    
+    return this.bills
+      .filter(bill => {
+        const billYear = new Date(bill.billDate).getFullYear();
+        return billYear === currentYear && bill.status === 'PENDING';
+      })
+      .reduce((total, bill) => total + bill.totalAmount, 0);
+  }
+
+  getOverduePaymentsCount(): number {
+    const currentYear = new Date().getFullYear();
+    
+    return this.bills.filter(bill => {
+      const billYear = new Date(bill.billDate).getFullYear();
+      return billYear === currentYear && bill.status === 'OVERDUE';
+    }).length;
+  }
+
+  getOverduePaymentsAmount(): number {
+    const currentYear = new Date().getFullYear();
+    
+    return this.bills
+      .filter(bill => {
+        const billYear = new Date(bill.billDate).getFullYear();
+        return billYear === currentYear && bill.status === 'OVERDUE';
+      })
+      .reduce((total, bill) => total + bill.totalAmount, 0);
+  }
+
+  // Helper methods for vendor display
+  getVendorInitials(vendorName: string): string {
+    if (!vendorName) return '??';
+    const words = vendorName.split(' ');
+    if (words.length >= 2) {
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+    return vendorName.substring(0, 2).toUpperCase();
+  }
+
+  getVendorType(vendorName: string): string {
+    // Simple logic to determine vendor type based on name
+    if (vendorName.toLowerCase().includes('hospital')) return 'Hospital';
+    if (vendorName.toLowerCase().includes('clinic')) return 'Clinic';
+    if (vendorName.toLowerCase().includes('medical')) return 'Medical Center';
+    if (vendorName.toLowerCase().includes('lab')) return 'Laboratory';
+    return 'Healthcare Provider';
+  }
+
+  getVendorShortForm(vendorName: string): string {
+    // Create short forms for vendor names
+    const shortForms: { [key: string]: string } = {
+      'ALLSCRIPTS HEALTHCARE': 'AH',
+      'AMERICAN PARA PROFESSIONAL': 'APP',
+      'CERNER': 'CER',
+      'CLINICAL REFERENCE LABORATORY': 'CRL',
+      'DILIGENCE INTERNATIONAL GRP LLC': 'DIG',
+      'ENOAH ISOLUTIONS INC': 'EIS',
+      'EPIC SYSTEMS CORPORATION': 'ESC',
+      'EXAMONE WORLD WIDE INC': 'EWW',
+      'EXPRESS IMAGING SERVICES': 'EIS',
+      'LABONE INC': 'LAB',
+      'LEXISNEXIS RISK SOLUTIONS INC': 'LRS',
+      'LONG TERM CARE GROUP INC': 'LTC',
+      'MEDVIRGINIA INC': 'MED',
+      'MILLIMAN SOLUTIONS LLC': 'MSL',
+      'NATIONAL CREDIT REPORTING': 'NCR',
+      'PARAMEDS COM INC': 'PCI',
+      'PORTAMEDIC INC': 'PMI'
+    };
+    
+    return shortForms[vendorName] || vendorName.substring(0, 3).toUpperCase();
+  }
+
+
+  // Pagination methods
+  onPageSizeChange(event: any): void {
+    this.pageSize = parseInt(event.value);
+    this.currentPage = 1; // Reset to first page when page size changes
+  }
+
+  getPaginatedBills(): any[] {
+    const startIndex = (this.currentPage - 1) * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    return this.filteredInvoices.slice(startIndex, endIndex);
+  }
+
+  getTotalPages(): number {
+    return Math.ceil(this.totalItems / this.pageSize);
+  }
+
+  getStartIndex(): number {
+    return (this.currentPage - 1) * this.pageSize;
+  }
+
+  getEndIndex(): number {
+    return Math.min(this.getStartIndex() + this.pageSize, this.totalItems);
+  }
+
+  getTotalItems(): number {
+    return this.totalItems;
+  }
+
+  goToFirstPage(): void {
+    this.currentPage = 1;
+  }
+
+  goToPreviousPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+    }
+  }
+
+  goToNextPage(): void {
+    if (this.currentPage < this.getTotalPages()) {
+      this.currentPage++;
+    }
+  }
+
+  goToLastPage(): void {
+    this.currentPage = this.getTotalPages();
+  }
+
+  // Payment by Vendor Chart Methods
+  private getPaymentByVendorData(): any {
+    // Get all payments and group by vendor
+    const vendorPayments = new Map<string, number>();
+    
+    console.log('Vendors loaded:', this.vendors.length);
+    console.log('Payments loaded:', this.payments.length);
+    
+    this.payments.forEach(payment => {
+      // Apply payment status filter
+      let includePayment = false;
+      if (this.selectedChartFilter === 'all') {
+        includePayment = true;
+      } else if (this.selectedChartFilter === 'paid' && payment.status === 'PAID') {
+        includePayment = true;
+      } else if (this.selectedChartFilter === 'pending' && payment.status === 'PENDING') {
+        includePayment = true;
+      }
+
+      // Apply vendor filter
+      if (includePayment) {
+        // Get vendor name from vendorId
+        const vendor = this.vendors.find(v => v.id.toString() === payment.vendorId);
+        const vendorName = vendor ? vendor.name : 'Unknown Vendor';
+        
+        if (!vendor) {
+          console.log('Vendor not found for payment:', payment.paymentNumber, 'vendorId:', payment.vendorId);
+        }
+        
+        // If specific vendor is selected, only include that vendor
+        if (this.selectedChartVendor !== 'all') {
+          const selectedVendor = this.vendors.find(v => v.id.toString() === this.selectedChartVendor);
+          if (selectedVendor && vendor && vendor.id === selectedVendor.id) {
+            const currentTotal = vendorPayments.get(vendorName) || 0;
+            vendorPayments.set(vendorName, currentTotal + payment.amount);
+          }
+        } else {
+          // Include all vendors
+          const currentTotal = vendorPayments.get(vendorName) || 0;
+          vendorPayments.set(vendorName, currentTotal + payment.amount);
+        }
+      }
+    });
+
+    // Convert to arrays for chart and sort by vendor name
+    const labels: string[] = [];
+    const data: number[] = [];
+    const colors: string[] = [];
+
+    const colorPalette = [
+      '#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6',
+      '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#f1c40f',
+      '#8e44ad', '#16a085', '#27ae60', '#2980b9', '#d35400'
+    ];
+
+    // Sort vendors alphabetically by name
+    const sortedVendors = Array.from(vendorPayments.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+
+    let colorIndex = 0;
+    sortedVendors.forEach(([vendorName, total]) => {
+      // Use short form for chart display
+      const shortForm = this.getVendorShortForm(vendorName);
+      labels.push(shortForm);
+      data.push(total);
+      colors.push(colorPalette[colorIndex % colorPalette.length]);
+      colorIndex++;
+    });
+
+    return {
+      labels,
+      datasets: [{
+        label: 'Payment Amount',
+        data,
+        backgroundColor: colors,
+        borderColor: colors.map(color => this.darkenColor(color, 20)),
+        borderWidth: 2
+      }]
+    };
+  }
+
+  private drawPaymentByVendorChart(ctx: CanvasRenderingContext2D, chartData: any): void {
+    const canvas = ctx.canvas;
+    const width = canvas.width;
+    const height = canvas.height;
+    const padding = 80;
+    const chartWidth = width - 2 * padding;
+    const chartHeight = height - 2 * padding;
+
+    // Clear canvas with gradient background
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#f8f9fa');
+    gradient.addColorStop(1, '#ffffff');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+
+    if (chartData.labels.length === 0) {
+      // No data message
+      ctx.fillStyle = '#666';
+      ctx.font = '16px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('No payment data available', width / 2, height / 2);
+      return;
+    }
+
+    // Draw bars with improved styling - increase spacing to prevent overlapping
+    const barWidth = Math.max(30, chartWidth / chartData.labels.length * 0.5);
+    const barSpacing = chartWidth / chartData.labels.length;
+    const maxValue = Math.max(...chartData.datasets[0].data);
+
+    // Draw Y-axis with grid lines
+    ctx.strokeStyle = '#e0e0e0';
+    ctx.lineWidth = 1;
+    
+    // Grid lines
+    for (let i = 0; i <= 5; i++) {
+      const y = padding + (chartHeight / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(padding, y);
+      ctx.lineTo(width - padding, y);
+      ctx.stroke();
+    }
+
+    // Y-axis line
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(padding, padding);
+    ctx.lineTo(padding, height - padding);
+    ctx.stroke();
+
+    // Draw Y-axis title (rotated)
+    ctx.save();
+    ctx.fillStyle = '#666';
+    ctx.font = 'bold 12px Arial';
+    ctx.textAlign = 'center';
+    ctx.translate(20, height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Payment Amount ($)', 0, 0);
+    ctx.restore();
+
+    // X-axis line
+    ctx.beginPath();
+    ctx.moveTo(padding, height - padding);
+    ctx.lineTo(width - padding, height - padding);
+    ctx.stroke();
+
+    // Draw bars with shadows and gradients
+    chartData.datasets[0].data.forEach((value: number, index: number) => {
+      const barHeight = Math.max(10, (value / maxValue) * chartHeight);
+      const x = padding + index * barSpacing + (barSpacing - barWidth) / 2;
+      const y = height - padding - barHeight;
+
+      // Draw shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+      ctx.fillRect(x + 2, y + 2, barWidth, barHeight);
+
+      // Draw bar with gradient
+      const barGradient = ctx.createLinearGradient(0, y, 0, y + barHeight);
+      barGradient.addColorStop(0, chartData.datasets[0].backgroundColor[index]);
+      barGradient.addColorStop(1, this.darkenColor(chartData.datasets[0].backgroundColor[index], 30));
+      
+      ctx.fillStyle = barGradient;
+      ctx.fillRect(x, y, barWidth, barHeight);
+
+      // Draw border
+      ctx.strokeStyle = chartData.datasets[0].borderColor[index];
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, barWidth, barHeight);
+
+      // Draw value on top of bar
+      ctx.fillStyle = '#333';
+      ctx.font = 'bold 12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('$' + value.toLocaleString(), x + barWidth / 2, y - 8);
+
+      // Draw vendor name (rotated 45 degrees from bottom to top)
+      ctx.save();
+      ctx.fillStyle = '#666';
+      ctx.font = '10px Arial'; // Smaller font to reduce overlapping
+      ctx.textAlign = 'left';
+      ctx.translate(x + barWidth / 2, height - padding + 25); // Move further down
+      ctx.rotate(-Math.PI / 4); // -45 degrees (bottom to top)
+      const vendorName = chartData.labels[index]; // No truncation
+      ctx.fillText(vendorName, 0, 0);
+      ctx.restore();
+    });
+
+    // Draw Y-axis labels
+    ctx.fillStyle = '#666';
+    ctx.font = '11px Arial';
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const value = (maxValue / 5) * (5 - i);
+      const y = padding + (chartHeight / 5) * i;
+      ctx.fillText('$' + Math.round(value).toLocaleString(), padding - 10, y + 4);
+    }
+
+    // Draw X-axis label
+    ctx.fillStyle = '#666';
+    ctx.font = 'bold 12px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Vendor', width / 2, height - 10);
+
+
+    // Draw title
+    ctx.fillStyle = '#2c3e50';
+    ctx.font = 'bold 16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Payment by Vendor (YTD)', width / 2, 30);
+  }
+
+
+  private darkenColor(color: string, percent: number): string {
+    const num = parseInt(color.replace("#", ""), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = (num >> 16) - amt;
+    const G = (num >> 8 & 0x00FF) - amt;
+    const B = (num & 0x0000FF) - amt;
+    return "#" + (0x1000000 + (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+      (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+      (B < 255 ? B < 1 ? 0 : B : 255)).toString(16).slice(1);
   }
 }

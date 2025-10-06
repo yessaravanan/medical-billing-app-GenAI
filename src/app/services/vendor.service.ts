@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Vendor, VendorFormData, TestType } from '../models';
+import { DataLoaderService } from './data-loader.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +12,27 @@ export class VendorService {
 
   private readonly STORAGE_KEY = 'medical_billing_vendors';
 
-  constructor() {
+  constructor(private dataLoader: DataLoaderService) {
     // Clear ALL localStorage data to ensure fresh start
     localStorage.clear();
     this.loadVendorsFromStorage();
-    this.initializeTestData();
+    this.loadVendorsFromJSON();
+  }
+
+  // Load vendors from JSON files instead of hardcoded test data
+  private loadVendorsFromJSON(): void {
+    this.dataLoader.loadVendors().subscribe({
+      next: (vendors) => {
+        console.log('VendorService: Loading vendors from JSON:', vendors.length);
+        this.vendorsSubject.next(vendors);
+        this.saveVendorsToStorage(vendors);
+      },
+      error: (error) => {
+        console.error('VendorService: Error loading vendors from JSON:', error);
+        // Fallback to test data if JSON loading fails
+        this.initializeTestData();
+      }
+    });
   }
 
   // Utility method to clear all data and reload test data
@@ -24,7 +41,7 @@ export class VendorService {
     this.vendorsSubject.next([]);
     // Force clear any cached data
     setTimeout(() => {
-      this.initializeTestData();
+      this.loadVendorsFromJSON();
     }, 100);
   }
 
@@ -157,8 +174,8 @@ export class VendorService {
       vendor.email.toLowerCase().includes(term) ||
       vendor.phone.includes(term) ||
       vendor.labDetails.some(lab => 
-        lab.testName.toLowerCase().includes(term) ||
-        lab.description.toLowerCase().includes(term)
+        (lab.testName && lab.testName.toLowerCase().includes(term)) ||
+        (lab.description && lab.description.toLowerCase().includes(term))
       )
     );
   }

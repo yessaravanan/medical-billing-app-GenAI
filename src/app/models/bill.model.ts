@@ -1,3 +1,5 @@
+import { LabDetail } from './vendor.model';
+
 export interface Bill {
   id: string;
   billNumber: string;
@@ -16,6 +18,7 @@ export interface Bill {
   paidAmount: number;
   balanceAmount: number;
   lineItems: BillLineItem[];
+  labDetails?: LabDetail[];
   notes: string;
   createdAt: Date;
   updatedAt: Date;
@@ -33,11 +36,8 @@ export interface BillLineItem {
 }
 
 export enum BillStatus {
-  DRAFT = 'DRAFT',
-  PENDING = 'PENDING',
-  SENT = 'SENT',
-  PARTIALLY_PAID = 'PARTIALLY_PAID',
   PAID = 'PAID',
+  PENDING = 'PENDING',
   OVERDUE = 'OVERDUE',
   CANCELLED = 'CANCELLED'
 }

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GenAI Assistant Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+    </style>
+</head>
+<body>
+    <h1>🧪 GenAI Assistant Test</h1>
+    
+    <div class="test-section info">
+        <h2>📋 Test Steps:</h2>
+        <ol>
+            <li>Go to <a href="http://localhost:4200" target="_blank">http://localhost:4200</a></li>
+            <li>Click on <strong>"Analytics"</strong> in the navigation</li>
+            <li>Look for the <strong>"Ask AI Assistant"</strong> button (with psychology icon)</li>
+            <li>Click the button to open the GenAI assistant</li>
+            <li>Try asking a question like "What's the total number of bills?"</li>
+        </ol>
+    </div>
+    
+    <div class="test-section">
+        <h2>🔍 What to Look For:</h2>
+        <ul>
+            <li><strong>✅ Success:</strong> GenAI assistant opens with a chat interface</li>
+            <li><strong>✅ Success:</strong> You can type questions and get responses</li>
+            <li><strong>✅ Success:</strong> Debug mode shows "OpenAI GPT-4o-mini" in responses</li>
+            <li><strong>❌ Error:</strong> Button doesn't appear or doesn't work</li>
+            <li><strong>❌ Error:</strong> Console shows import/compilation errors</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>🛠️ Troubleshooting:</h2>
+        <ul>
+            <li><strong>Check Browser Console:</strong> Press F12 → Console tab</li>
+            <li><strong>Look for Errors:</strong> Any red error messages?</li>
+            <li><strong>Check Network:</strong> Are there any failed requests?</li>
+            <li><strong>Check Components:</strong> Is the analytics page loading completely?</li>
+        </ul>
+    </div>
+    
+    <div class="test-section">
+        <h2>📱 Test Queries:</h2>
+        <ul>
+            <li>"What's the total number of bills in the system?"</li>
+            <li>"How many customers do we have?"</li>
+            <li>"What's the average payment amount?"</li>
+            <li>"Which payment method is most popular?"</li>
+            <li>"Show me the largest payment made"</li>
+        </ul>
+    </div>
+    
+    <script>
+        console.log('GenAI Assistant Test Page Loaded');
+        console.log('Navigate to http://localhost:4200 and test the GenAI assistant');
+        
+        // Check if the app is running
+        fetch('http://localhost:4200')
+            .then(response => {
+                if (response.ok) {
+                    console.log('✅ App is running at http://localhost:4200');
+                } else {
+                    console.log('❌ App is not responding properly');
+                }
+            })
+            .catch(error => {
+                console.log('❌ Cannot connect to app:', error);
+            });
+    </script>
+</body>
+</html>

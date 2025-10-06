@@ -46,16 +46,24 @@ export class CustomerListComponent implements OnInit {
 
   private loadCustomers(): void {
     this.customerService.getAllCustomers().subscribe(customers => {
+      console.log('CustomerListComponent: Loaded customers:', customers.length);
+      console.log('CustomerListComponent: First few customers:', customers.slice(0, 3).map(c => ({ name: `${c.firstName} ${c.lastName}`, isActive: c.isActive })));
       this.customers = customers;
       this.filteredCustomers = customers;
     });
   }
 
   onSearchChange(): void {
+    console.log('CustomerListComponent: Search term changed to:', this.searchTerm);
+    console.log('CustomerListComponent: Total customers available:', this.customers.length);
+    
     if (this.searchTerm.trim()) {
       this.filteredCustomers = this.customerService.searchCustomers(this.searchTerm);
+      console.log('CustomerListComponent: Filtered customers after search:', this.filteredCustomers.length);
+      console.log('CustomerListComponent: Search results:', this.filteredCustomers.map(c => `${c.firstName} ${c.lastName}`));
     } else {
-      this.filteredCustomers = this.customers;
+      this.filteredCustomers = [...this.customers];
+      console.log('CustomerListComponent: Showing all customers:', this.filteredCustomers.length);
     }
   }
 
@@ -69,5 +77,11 @@ export class CustomerListComponent implements OnInit {
 
   getPendingRequirementsCount(customer: Customer): number {
     return customer.requirements.filter(req => req.status === 'PENDING').length;
+  }
+
+  testSearch(): void {
+    console.log('CustomerListComponent: Manual search test triggered');
+    this.searchTerm = 'Walter';
+    this.onSearchChange();
   }
 }

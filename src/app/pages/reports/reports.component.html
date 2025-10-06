@@ -249,11 +249,11 @@
             <div class="table-cell">{{ payment.amount | currency }}</div>
             <div class="table-cell">{{ payment.method }}</div>
             <div class="table-cell">
-              <span class="status-badge" [class.completed]="payment.status === 'COMPLETED'">
+              <span class="status-badge" [class.paid]="payment.status === 'PAID'">
                 {{ payment.status }}
               </span>
             </div>
-            <div class="table-cell">{{ payment.paymentDate | date:'short' }}</div>
+            <div class="table-cell">{{ payment.paymentDate ? (payment.paymentDate | date:'short') : 'Pending' }}</div>
           </div>
         </div>
       </mat-card-content>

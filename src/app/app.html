@@ -7,7 +7,7 @@
         <h1>Medical Billing System</h1>
       </div>
       <nav class="nav-menu">
-        <a routerLink="/landing" routerLinkActive="active" class="nav-item home-link">
+        <a routerLink="/landing" routerLinkActive="active" class="nav-item">
           <mat-icon>home</mat-icon>
           <span>Home</span>
         </a>
@@ -31,22 +31,94 @@
           <mat-icon>payment</mat-icon>
           <span>Payments</span>
         </a>
-        <a routerLink="/reports" routerLinkActive="active" class="nav-item reports-link">
+        <a routerLink="/reports" routerLinkActive="active" class="nav-item">
           <mat-icon>assessment</mat-icon>
           <span>Reports</span>
         </a>
-        <button class="nav-item search-btn">
-          <mat-icon>search</mat-icon>
-        </button>
+        <a routerLink="/insights" routerLinkActive="active" class="nav-item">
+          <mat-icon>psychology</mat-icon>
+          <span>Insights</span>
+        </a>
+        <div class="nav-item search-container">
+          <div class="search-input-wrapper">
+            <mat-icon class="search-icon">search</mat-icon>
+            <input 
+              type="text" 
+              class="search-input" 
+              placeholder="Search bills, payments, vendors..."
+              [(ngModel)]="searchQuery"
+              (input)="onSearchInput($event)"
+              (focus)="showSearchSuggestions = true"
+              (blur)="hideSearchSuggestions()"
+            >
+            <button class="clear-search" *ngIf="searchQuery" (click)="clearSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+          
+          <!-- Search Suggestions Dropdown -->
+          <div class="search-suggestions" [class.show]="showSearchSuggestions && searchQuery">
+            <div class="suggestion-category" *ngIf="recentSearches.length > 0">
+              <div class="category-title">Recent Searches</div>
+              <div class="suggestion-item" *ngFor="let search of recentSearches" (click)="selectSearchSuggestion(search)">
+                <mat-icon>history</mat-icon>
+                <span>{{ search }}</span>
+              </div>
+            </div>
+            <div class="suggestion-category">
+              <div class="category-title">Quick Filters</div>
+              <div class="suggestion-item" (click)="searchQuickFilter('Pending Bills')">
+                <mat-icon>receipt</mat-icon>
+                <span>Pending Bills</span>
+              </div>
+              <div class="suggestion-item" (click)="searchQuickFilter('Overdue Payments')">
+                <mat-icon>warning</mat-icon>
+                <span>Overdue Payments</span>
+              </div>
+              <div class="suggestion-item" (click)="searchQuickFilter('Today')">
+                <mat-icon>today</mat-icon>
+                <span>Today's Activity</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <button class="nav-item notification-btn">
           <mat-icon>notifications</mat-icon>
           <span class="notification-badge">1</span>
         </button>
-        <div class="nav-item user-profile">
+        <div class="nav-item user-profile" (click)="toggleUserDropdown()">
           <div class="profile-avatar">
             <span class="profile-initials">U</span>
           </div>
           <mat-icon class="dropdown-arrow">keyboard_arrow_down</mat-icon>
+          
+          <!-- User Dropdown Menu -->
+          <div class="user-dropdown" [class.show]="showUserDropdown">
+            <div class="dropdown-header">
+              <div class="user-info">
+                <div class="user-name">John Smith</div>
+                <div class="user-role">Administrator</div>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item" (click)="viewProfile()">
+              <mat-icon>person</mat-icon>
+              <span>Profile Settings</span>
+            </div>
+            <div class="dropdown-item" (click)="openPreferences()">
+              <mat-icon>settings</mat-icon>
+              <span>Preferences</span>
+            </div>
+            <div class="dropdown-item" (click)="viewNotifications()">
+              <mat-icon>notifications</mat-icon>
+              <span>Notifications</span>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-item logout" (click)="logout()">
+              <mat-icon>logout</mat-icon>
+              <span>Logout</span>
+            </div>
+          </div>
         </div>
       </nav>
     </div>
@@ -56,4 +128,4 @@
   <main class="app-main">
     <router-outlet></router-outlet>
   </main>
-</div>
+  </div>

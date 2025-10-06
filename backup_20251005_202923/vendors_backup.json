@@ -1,0 +1,699 @@
+[
+  {
+    "id": "1",
+    "name": "AMERICAN PARA PROFESSIONAL",
+    "email": "contact@americanparapro.com",
+    "phone": "+1-800-555-0101",
+    "address": {
+      "street": "1234 Healthcare Blvd",
+      "city": "Atlanta",
+      "state": "GA",
+      "zipCode": "30309",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Jennifer Martinez",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Complete Blood Count",
+        "description": "Complete Blood Count",
+        "price": 125.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Urinalysis",
+        "description": "Urinalysis",
+        "price": 85.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ],
+    "status": "ACTIVE",
+    "rating": 4.7,
+    "taxId": "12-3456789",
+    "licenseNumber": "GA-MED-001234",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z"
+  },
+  {
+    "id": "2",
+    "name": "LONG TERM CARE GROUP INC",
+    "email": "info@ltcg.com",
+    "phone": "+1-800-555-0102",
+    "address": {
+      "street": "5678 Long Term Care Way",
+      "city": "Chicago",
+      "state": "IL",
+      "zipCode": "60601",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Michael Thompson",
+    "status": "ACTIVE",
+    "rating": 4.5,
+    "taxId": "98-7654321",
+    "licenseNumber": "IL-MED-002345",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-20T16:45:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Lipid Panel",
+        "description": "Lipid Panel",
+        "price": 150.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "XRAY",
+        "testName": "Chest X-Ray",
+        "description": "Chest X-Ray",
+        "price": 200.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "EPIC SYSTEMS CORPORATION",
+    "email": "contact@epic.com",
+    "phone": "+1-608-271-9000",
+    "address": {
+      "street": "1979 Milky Way",
+      "city": "Verona",
+      "state": "WI",
+      "zipCode": "53593",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Sarah Johnson",
+    "status": "ACTIVE",
+    "rating": 4.9,
+    "taxId": "39-1234567",
+    "licenseNumber": "WI-MED-003456",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Comprehensive Metabolic Panel",
+        "description": "Comprehensive Metabolic Panel",
+        "price": 175.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Microalbumin Test",
+        "description": "Microalbumin Test",
+        "price": 95.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "name": "LABONE INC",
+    "email": "info@labone.com",
+    "phone": "+1-800-555-0104",
+    "address": {
+      "street": "9012 Laboratory Drive",
+      "city": "Lenexa",
+      "state": "KS",
+      "zipCode": "66219",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Robert Chen",
+    "status": "ACTIVE",
+    "rating": 4.6,
+    "taxId": "48-2345678",
+    "licenseNumber": "KS-MED-004567",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-15T14:20:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Hepatitis Panel",
+        "description": "Hepatitis Panel",
+        "price": 225.0,
+        "duration": "3-5 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Drug Screening",
+        "description": "Drug Screening",
+        "price": 75.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "LEXISNEXIS RISK SOLUTIONS INC",
+    "email": "contact@lexisnexis.com",
+    "phone": "+1-800-555-0105",
+    "address": {
+      "street": "3456 Risk Management Plaza",
+      "city": "New York",
+      "state": "NY",
+      "zipCode": "10001",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Lisa Wang",
+    "status": "ACTIVE",
+    "rating": 4.8,
+    "taxId": "13-3456789",
+    "licenseNumber": "NY-MED-005678",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Genetic Testing",
+        "description": "Genetic Testing",
+        "price": 450.0,
+        "duration": "7-10 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Advanced Toxicology",
+        "description": "Advanced Toxicology",
+        "price": 125.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "name": "CLINICAL REFERENCE LABORATORY",
+    "email": "info@crl.com",
+    "phone": "+1-800-555-0106",
+    "address": {
+      "street": "7890 Clinical Way",
+      "city": "Lenexa",
+      "state": "KS",
+      "zipCode": "66219",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. David Rodriguez",
+    "status": "ACTIVE",
+    "rating": 4.7,
+    "taxId": "48-4567890",
+    "licenseNumber": "KS-MED-006789",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-25T11:15:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Thyroid Function Tests",
+        "description": "Thyroid Function Tests",
+        "price": 180.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Protein Analysis",
+        "description": "Protein Analysis",
+        "price": 110.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "name": "ALLSCRIPTS HEALTHCARE",
+    "email": "contact@allscripts.com",
+    "phone": "+1-800-555-0107",
+    "address": {
+      "street": "222 Merchandise Mart Plaza",
+      "city": "Chicago",
+      "state": "IL",
+      "zipCode": "60654",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Maria Garcia",
+    "status": "ACTIVE",
+    "rating": 4.4,
+    "taxId": "36-5678901",
+    "licenseNumber": "IL-MED-007890",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-30T09:45:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Cardiac Biomarkers",
+        "description": "Cardiac Biomarkers",
+        "price": 195.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "XRAY",
+        "testName": "Bone Density Scan",
+        "description": "Bone Density Scan",
+        "price": 250.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "8",
+    "name": "EXAMONE WORLD WIDE INC",
+    "email": "info@examone.com",
+    "phone": "+1-800-555-0108",
+    "address": {
+      "street": "4567 Examination Blvd",
+      "city": "Lenexa",
+      "state": "KS",
+      "zipCode": "66219",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. James Wilson",
+    "status": "ACTIVE",
+    "rating": 4.6,
+    "taxId": "48-6789012",
+    "licenseNumber": "KS-MED-008901",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-28T16:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Life Insurance Panel",
+        "description": "Life Insurance Panel",
+        "price": 300.0,
+        "duration": "3-5 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Comprehensive Drug Test",
+        "description": "Comprehensive Drug Test",
+        "price": 150.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "name": "MEDVIRGINIA INC",
+    "email": "contact@medvirginia.com",
+    "phone": "+1-800-555-0109",
+    "address": {
+      "street": "8901 Medical Center Drive",
+      "city": "Richmond",
+      "state": "VA",
+      "zipCode": "23219",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Patricia Brown",
+    "status": "ACTIVE",
+    "rating": 4.5,
+    "taxId": "54-7890123",
+    "licenseNumber": "VA-MED-009012",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-22T13:20:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Comprehensive Health Panel",
+        "description": "Comprehensive Health Panel",
+        "price": 275.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "XRAY",
+        "testName": "Full Body X-Ray",
+        "description": "Full Body X-Ray",
+        "price": 350.0,
+        "duration": "3-5 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "name": "PARAMEDS COM INC",
+    "email": "info@parameds.com",
+    "phone": "+1-800-555-0110",
+    "address": {
+      "street": "1234 Paramedical Street",
+      "city": "Phoenix",
+      "state": "AZ",
+      "zipCode": "85001",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Christopher Lee",
+    "status": "ACTIVE",
+    "rating": 4.3,
+    "taxId": "86-8901234",
+    "licenseNumber": "AZ-MED-010123",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-18T10:15:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Basic Metabolic Panel",
+        "description": "Basic Metabolic Panel",
+        "price": 140.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Basic Urinalysis",
+        "description": "Basic Urinalysis",
+        "price": 65.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "name": "MILLIMAN SOLUTIONS LLC",
+    "email": "contact@milliman.com",
+    "phone": "+1-800-555-0111",
+    "address": {
+      "street": "5678 Actuarial Avenue",
+      "city": "Seattle",
+      "state": "WA",
+      "zipCode": "98101",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Amanda Taylor",
+    "status": "ACTIVE",
+    "rating": 4.8,
+    "taxId": "91-9012345",
+    "licenseNumber": "WA-MED-011234",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Risk Assessment Panel",
+        "description": "Risk Assessment Panel",
+        "price": 400.0,
+        "duration": "5-7 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Advanced Toxicology Panel",
+        "description": "Advanced Toxicology Panel",
+        "price": 200.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "name": "PORTAMEDIC INC",
+    "email": "info@portamedic.com",
+    "phone": "+1-800-555-0112",
+    "address": {
+      "street": "9012 Portable Medical Way",
+      "city": "Miami",
+      "state": "FL",
+      "zipCode": "33101",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Carlos Mendez",
+    "status": "ACTIVE",
+    "rating": 4.4,
+    "taxId": "59-0123456",
+    "licenseNumber": "FL-MED-012345",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-20T14:45:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Mobile Blood Collection",
+        "description": "Mobile Blood Collection",
+        "price": 120.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Mobile Urine Collection",
+        "description": "Mobile Urine Collection",
+        "price": 80.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "name": "DILIGENCE INTERNATIONAL GRP LLC",
+    "email": "contact@diligenceintl.com",
+    "phone": "+1-800-555-0113",
+    "address": {
+      "street": "3456 International Plaza",
+      "city": "Houston",
+      "state": "TX",
+      "zipCode": "77001",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Rachel Kim",
+    "status": "ACTIVE",
+    "rating": 4.7,
+    "taxId": "74-1234567",
+    "licenseNumber": "TX-MED-013456",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-25T11:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "International Health Panel",
+        "description": "International Health Panel",
+        "price": 325.0,
+        "duration": "3-5 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "XRAY",
+        "testName": "International X-Ray Services",
+        "description": "International X-Ray Services",
+        "price": 280.0,
+        "duration": "2-3 days",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "name": "EXPRESS IMAGING SERVICES",
+    "email": "info@expressimaging.com",
+    "phone": "+1-800-555-0114",
+    "address": {
+      "street": "7890 Imaging Expressway",
+      "city": "Denver",
+      "state": "CO",
+      "zipCode": "80201",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Michael Davis",
+    "status": "ACTIVE",
+    "rating": 4.6,
+    "taxId": "84-2345678",
+    "licenseNumber": "CO-MED-014567",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-28T15:20:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "XRAY",
+        "testName": "Express X-Ray Services",
+        "description": "Express X-Ray Services",
+        "price": 180.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "MRI",
+        "testName": "Express MRI Services",
+        "description": "Express MRI Services",
+        "price": 450.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "name": "CERNER",
+    "email": "contact@cerner.com",
+    "phone": "+1-800-555-0115",
+    "address": {
+      "street": "2800 Rockcreek Parkway",
+      "city": "Kansas City",
+      "state": "MO",
+      "zipCode": "64117",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Jennifer Adams",
+    "status": "ACTIVE",
+    "rating": 4.9,
+    "taxId": "43-3456789",
+    "licenseNumber": "MO-MED-015678",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-10-01T10:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Electronic Health Records Integration",
+        "description": "Electronic Health Records Integration",
+        "price": 200.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Digital Health Monitoring",
+        "description": "Digital Health Monitoring",
+        "price": 125.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "16",
+    "name": "NATIONAL CREDIT REPORTING",
+    "email": "info@nationalcredit.com",
+    "phone": "+1-800-555-0116",
+    "address": {
+      "street": "4567 Credit Reporting Blvd",
+      "city": "Atlanta",
+      "state": "GA",
+      "zipCode": "30309",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Thomas Anderson",
+    "status": "ACTIVE",
+    "rating": 4.5,
+    "taxId": "13-4567890",
+    "licenseNumber": "GA-MED-016789",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-22T12:15:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Credit Health Assessment",
+        "description": "Credit Health Assessment",
+        "price": 160.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Financial Health Screening",
+        "description": "Financial Health Screening",
+        "price": 90.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "name": "ENOAH ISOLUTIONS INC",
+    "email": "contact@enoah.com",
+    "phone": "+1-800-555-0117",
+    "address": {
+      "street": "8901 Technology Drive",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "73301",
+      "country": "USA"
+    },
+    "contactPerson": "Dr. Sarah Patel",
+    "status": "ACTIVE",
+    "rating": 4.6,
+    "taxId": "74-5678901",
+    "licenseNumber": "TX-MED-017890",
+    "isActive": true,
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-09-30T09:30:00.000Z",
+    "labDetails": [
+      {
+        "id": "lab1",
+        "testType": "BLOOD",
+        "testName": "Technology-Enhanced Testing",
+        "description": "Technology-Enhanced Testing",
+        "price": 185.0,
+        "duration": "24-48 hours",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "URINE",
+        "testName": "Digital Analysis Services",
+        "description": "Digital Analysis Services",
+        "price": 105.0,
+        "duration": "24 hours",
+        "isAvailable": true
+      }
+    ]
+  }
+]
