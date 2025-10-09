@@ -797,12 +797,10 @@ export class InsightsComponent implements OnInit {
   runAnomalyDetection(): void {
     const financialAnomalies = this.detectFinancialAnomalies();
     const volumeAnomalies = this.detectVolumeAnomalies();
-    const timingAnomalies = this.detectTimingAnomalies();
     
     this.anomalyDetection = {
       financial: financialAnomalies,
-      volume: volumeAnomalies,
-      timing: timingAnomalies
+      volume: volumeAnomalies
     };
   }
   
@@ -1024,116 +1022,6 @@ export class InsightsComponent implements OnInit {
     return anomalies;
   }
   
-  detectTimingAnomalies(): any[] {
-    if (!this.payments || this.payments.length === 0 || !this.bills || this.bills.length === 0) return [];
-    
-    const anomalies: any[] = [];
-    
-    // Match payments with bills to calculate payment timing
-    const paymentTimings: number[] = [];
-    const latePayments: any[] = [];
-    const earlyPayments: any[] = [];
-    
-    this.payments.forEach(payment => {
-      const bill = this.bills.find(b => b.id === payment.billId);
-      if (bill) {
-        const billDate = new Date(bill.createdAt);
-        const paymentDate = new Date(payment.paymentDate);
-        
-        // Validate dates are reasonable (not 1970 or future dates)
-        const currentYear = new Date().getFullYear();
-        const billYear = billDate.getFullYear();
-        const paymentYear = paymentDate.getFullYear();
-        
-        if (billYear >= 2020 && billYear <= currentYear && 
-            paymentYear >= 2020 && paymentYear <= currentYear) {
-          
-          const daysDifference = Math.floor((paymentDate.getTime() - billDate.getTime()) / (1000 * 60 * 60 * 24));
-          paymentTimings.push(daysDifference);
-          
-          // Detect late payments (> 30 days)
-          if (daysDifference > 30) {
-            latePayments.push({
-              paymentId: payment.id,
-              billId: bill.id,
-              daysLate: daysDifference,
-              amount: payment.amount
-            });
-          }
-          
-          // Detect very early payments (< 0 days - payment before bill)
-          if (daysDifference < 0) {
-            earlyPayments.push({
-              paymentId: payment.id,
-              billId: bill.id,
-              daysEarly: Math.abs(daysDifference),
-              amount: payment.amount
-            });
-          }
-        }
-      }
-    });
-    
-    if (paymentTimings.length === 0) return anomalies;
-    
-    // Calculate timing statistics
-    const avgTiming = paymentTimings.reduce((sum, timing) => sum + timing, 0) / paymentTimings.length;
-    const variance = paymentTimings.reduce((sum, timing) => sum + Math.pow(timing - avgTiming, 2), 0) / paymentTimings.length;
-    const stdDev = Math.sqrt(variance);
-    
-    // Detect late payments
-    if (latePayments.length > 0) {
-      const avgDaysLate = latePayments.reduce((sum, p) => sum + p.daysLate, 0) / latePayments.length;
-      const maxDaysLate = Math.max(...latePayments.map(p => p.daysLate));
-      anomalies.push({
-        type: 'Late Payments',
-        description: `${latePayments.length} payments processed late (avg: ${Math.round(avgDaysLate)} days, max: ${maxDaysLate} days)`,
-        severity: 'High',
-        count: latePayments.length,
-        avgDaysLate: Math.round(avgDaysLate),
-        maxDaysLate: maxDaysLate
-      });
-    }
-    
-    // Detect early payments (potential data quality issues)
-    if (earlyPayments.length > 0) {
-      const avgDaysEarly = earlyPayments.reduce((sum, p) => sum + p.daysEarly, 0) / earlyPayments.length;
-      anomalies.push({
-        type: 'Early Payments',
-        description: `${earlyPayments.length} payments processed before bill creation (avg: ${Math.round(avgDaysEarly)} days early)`,
-        severity: 'Medium',
-        count: earlyPayments.length,
-        avgDaysEarly: Math.round(avgDaysEarly)
-      });
-    }
-    
-    // Detect unusual timing patterns (payments with extreme timing)
-    const extremeThreshold = avgTiming + (3 * stdDev);
-    const extremePayments = paymentTimings.filter(timing => Math.abs(timing - avgTiming) > extremeThreshold);
-    
-    if (extremePayments.length > 0) {
-      anomalies.push({
-        type: 'Extreme Timing Patterns',
-        description: `${extremePayments.length} payments with unusual timing patterns (${Math.round(extremeThreshold)} days from average)`,
-        severity: 'Medium',
-        count: extremePayments.length,
-        threshold: Math.round(extremeThreshold)
-      });
-    }
-    
-    // Detect timing variance (high standard deviation)
-    if (stdDev > 30) { // High variance in payment timing
-      anomalies.push({
-        type: 'High Timing Variance',
-        description: `High variance in payment timing (std dev: ${Math.round(stdDev)} days)`,
-        severity: 'Low',
-        stdDev: Math.round(stdDev),
-        avgTiming: Math.round(avgTiming)
-      });
-    }
-    
-    return anomalies;
-  }
   
   analyzeVendorPricing(): any {
     return { message: 'Vendor pricing analysis completed. Price competitiveness assessed.' };
