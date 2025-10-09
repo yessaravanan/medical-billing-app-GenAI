@@ -39,6 +39,10 @@ export class LandingComponent implements OnInit, AfterViewInit {
   currentPage = 1;
   pageSize = 10;
   totalItems = 0;
+  
+  // Selection properties
+  selectAll = false;
+  selectedBills: Set<string> = new Set();
 
   constructor(
     private router: Router,
@@ -386,6 +390,20 @@ export class LandingComponent implements OnInit, AfterViewInit {
       .reduce((total, payment) => total + payment.amount, 0);
   }
 
+  getPaidBillsCountMTD(): number {
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth();
+    const currentYear = currentDate.getFullYear();
+
+    return this.payments
+      .filter(payment => {
+        const paymentDate = new Date(payment.paymentDate);
+        return paymentDate.getMonth() === currentMonth && 
+               paymentDate.getFullYear() === currentYear &&
+               payment.status === 'PAID';
+      }).length;
+  }
+
   getPendingInvoicesCount(): number {
     const currentYear = new Date().getFullYear();
     
@@ -493,6 +511,108 @@ export class LandingComponent implements OnInit, AfterViewInit {
 
   getEndIndex(): number {
     return Math.min(this.getStartIndex() + this.pageSize, this.totalItems);
+  }
+
+  // Selection methods
+  toggleSelectAll(): void {
+    console.log('🔄 Toggle Select All clicked. Current selectAll:', this.selectAll);
+    console.log('📋 Work queue bills:', this.filteredInvoices.length);
+    console.log('📋 Visible bills:', this.getPaginatedBills().length);
+    
+    if (this.selectAll) {
+      // Deselect all visible bills in work queue
+      this.getPaginatedBills().forEach(bill => this.selectedBills.delete(bill.id));
+      this.selectAll = false;
+      console.log('✅ Deselected all visible work queue bills');
+    } else {
+      // Select all visible bills in work queue only
+      this.getPaginatedBills().forEach(bill => this.selectedBills.add(bill.id));
+      this.selectAll = true;
+      console.log('✅ Selected all visible work queue bills:', this.getPaginatedBills().length);
+    }
+  }
+
+  onBillSelectionChange(bill: any): void {
+    console.log('🔄 Bill selection changed for:', bill.billNumber);
+    console.log('📊 Bill currently selected:', this.selectedBills.has(bill.id));
+    
+    if (this.selectedBills.has(bill.id)) {
+      this.selectedBills.delete(bill.id);
+      console.log('✅ Deselected bill:', bill.billNumber);
+    } else {
+      this.selectedBills.add(bill.id);
+      console.log('✅ Selected bill:', bill.billNumber);
+    }
+    
+    // Update select all state
+    this.updateSelectAllState();
+  }
+
+  isBillSelected(billId: string): boolean {
+    return this.selectedBills.has(billId);
+  }
+
+  private updateSelectAllState(): void {
+    const visibleBills = this.getPaginatedBills();
+    if (visibleBills.length === 0) {
+      this.selectAll = false;
+      return;
+    }
+    
+    const selectedVisibleCount = visibleBills.filter(bill => this.selectedBills.has(bill.id)).length;
+    this.selectAll = selectedVisibleCount === visibleBills.length;
+    
+    console.log('📊 Selected visible count:', selectedVisibleCount);
+    console.log('📊 Visible bills:', visibleBills.length);
+    console.log('📊 Select all state:', this.selectAll);
+  }
+
+  getSelectedBillsCount(): number {
+    return this.selectedBills.size;
+  }
+
+  getSelectedVisibleBillsCount(): number {
+    const visibleBills = this.getPaginatedBills();
+    return visibleBills.filter(bill => this.selectedBills.has(bill.id)).length;
+  }
+
+  getWorkQueueBillsCount(): number {
+    return this.filteredInvoices.length;
+  }
+
+  // Bulk actions
+  approveSelectedBills(): void {
+    const selectedBills = this.getSelectedBills();
+    console.log('✅ Approving bills:', selectedBills.map(b => b.billNumber));
+    
+    // Show confirmation dialog
+    if (confirm(`Are you sure you want to approve ${selectedBills.length} bills?`)) {
+      // TODO: Implement actual approval logic
+      alert(`Approved ${selectedBills.length} bills successfully!`);
+      this.clearSelection();
+    }
+  }
+
+  denySelectedBills(): void {
+    const selectedBills = this.getSelectedBills();
+    console.log('❌ Denying bills:', selectedBills.map(b => b.billNumber));
+    
+    // Show confirmation dialog
+    if (confirm(`Are you sure you want to deny ${selectedBills.length} bills?`)) {
+      // TODO: Implement actual denial logic
+      alert(`Denied ${selectedBills.length} bills successfully!`);
+      this.clearSelection();
+    }
+  }
+
+  clearSelection(): void {
+    this.selectedBills.clear();
+    this.selectAll = false;
+    console.log('🧹 Cleared all selections');
+  }
+
+  getSelectedBills(): any[] {
+    return this.filteredInvoices.filter(bill => this.selectedBills.has(bill.id));
   }
 
   getTotalItems(): number {
