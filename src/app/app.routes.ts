@@ -42,6 +42,14 @@ export const routes: Routes = [
     path: 'insights',
     loadComponent: () => import('./pages/insights/insights').then(m => m.InsightsComponent)
   },
+  {
+    path: 'exceptions',
+    loadComponent: () => import('./pages/exceptions/exception-dashboard/exception-dashboard.component').then(m => m.ExceptionDashboardComponent)
+  },
+  {
+    path: 'exceptions/:id',
+    loadComponent: () => import('./pages/exceptions/exception-details/exception-details.component').then(m => m.ExceptionDetailsComponent)
+  },
   // {
   //   path: 'anomaly-detection',
   //   loadComponent: () => import('./pages/insights/anomaly-detection/anomaly-detection.component').then(m => m.AnomalyDetectionComponent)

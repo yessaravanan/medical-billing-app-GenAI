@@ -14,6 +14,7 @@ export interface SystemData {
   payments: any[];
   customers: any[];
   vendors: any[];
+  exceptions?: any[]; // Add exceptions data
   yearlyStats?: any; // Add yearly breakdown
   summary: {
     totalBills: number;
@@ -23,6 +24,7 @@ export interface SystemData {
     outstandingBalance: number;
     totalRevenue: number;
     totalCollected: number;
+    totalExceptions?: number; // Add exception count
   };
 }
 
@@ -142,7 +144,18 @@ ${systemData.customers.slice(0, 3).map(customer =>
 **Recent Vendors (last 3):**
 ${systemData.vendors.slice(0, 3).map(vendor => 
   `- ${vendor.name} (${vendor.email}) - Status: ${vendor.status}`
-).join('\n')}`;
+).join('\n')}
+
+**Exception Summary:**
+${systemData.exceptions ? `
+- Total Exceptions: ${systemData.exceptions.length}
+- Open Exceptions: ${systemData.exceptions.filter((exc: any) => exc.status === 'OPEN').length}
+- Critical Exceptions: ${systemData.exceptions.filter((exc: any) => exc.severity === 'CRITICAL').length}
+- Recent Exceptions (last 5):
+${systemData.exceptions.slice(0, 5).map((exc: any) => 
+  `- ${exc.exceptionNumber}: ${exc.category} (${exc.severity}) - ${exc.vendorName} - ${exc.errorMessage}`
+).join('\n')}
+` : 'No exception data available'}`;
 
     return `You are an AI assistant for a Medical Billing System. You help users with:
 

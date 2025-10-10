@@ -4,3 +4,4 @@ export * from './customer.model';
 export * from './bill.model';
 export * from './payment.model';
 export * from './analytics.model';
+export * from './exception.model';

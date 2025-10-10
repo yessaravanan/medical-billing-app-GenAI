@@ -1,0 +1,259 @@
+<div class="exception-details">
+  <!-- Header -->
+  <div class="details-header">
+    <div class="header-content">
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div class="header-info">
+        <h1>Exception Details</h1>
+        <p *ngIf="exception">{{ exception.exceptionNumber }}</p>
+      </div>
+    </div>
+    <div class="header-actions" *ngIf="exception">
+      <button mat-raised-button 
+              color="primary" 
+              (click)="resolveException()" 
+              *ngIf="canResolve()"
+              [disabled]="isResolving">
+        <mat-icon>check</mat-icon>
+        Resolve
+      </button>
+      <button mat-raised-button 
+              color="accent" 
+              (click)="closeException()" 
+              *ngIf="canClose()">
+        <mat-icon>close</mat-icon>
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading exception details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container">
+    <mat-icon>error</mat-icon>
+    <h2>Error</h2>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Back to Dashboard
+    </button>
+  </div>
+
+  <!-- Exception Details -->
+  <div *ngIf="!loading && !error && exception" class="exception-content">
+    
+    <!-- Exception Overview -->
+    <mat-card class="overview-card">
+      <mat-card-header>
+        <mat-card-title>Exception Overview</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="overview-grid">
+          <div class="overview-item">
+            <label>Exception Number</label>
+            <span class="value">{{ exception.exceptionNumber }}</span>
+          </div>
+          
+          <div class="overview-item">
+            <label>Category</label>
+            <mat-chip [color]="getSeverityColor(exception.severity)" selected>
+              <mat-icon>{{ getCategoryIcon(exception.category) }}</mat-icon>
+              {{ exception.category.replace('_', ' ') }}
+            </mat-chip>
+          </div>
+          
+          <div class="overview-item">
+            <label>Severity</label>
+            <mat-chip [color]="getSeverityColor(exception.severity)" selected>
+              {{ exception.severity }}
+            </mat-chip>
+          </div>
+          
+          <div class="overview-item">
+            <label>Status</label>
+            <mat-chip [color]="getStatusColor(exception.status)" selected>
+              {{ exception.status.replace('_', ' ') }}
+            </mat-chip>
+          </div>
+          
+          <div class="overview-item">
+            <label>Vendor</label>
+            <span class="value">{{ exception.vendorName }}</span>
+          </div>
+          
+          <div class="overview-item">
+            <label>Customer</label>
+            <span class="value">{{ exception.customerName }}</span>
+          </div>
+          
+          <div class="overview-item">
+            <label>Occurred</label>
+            <span class="value">{{ formatDate(exception.occurredAt) }}</span>
+          </div>
+          
+          <div class="overview-item">
+            <label>Detected</label>
+            <span class="value">{{ formatRelativeDate(exception.detectedAt) }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Financial Details -->
+    <mat-card class="financial-card">
+      <mat-card-header>
+        <mat-card-title>Financial Impact</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="financial-grid">
+          <div class="financial-item">
+            <label>Expected Amount</label>
+            <span class="value">{{ formatCurrency(exception.expectedAmount) }}</span>
+          </div>
+          
+          <div class="financial-item">
+            <label>Actual Amount</label>
+            <span class="value">{{ formatCurrency(exception.actualAmount) }}</span>
+          </div>
+          
+          <div class="financial-item">
+            <label>Variance</label>
+            <span class="value" [class]="getVarianceClass()">
+              {{ formatCurrency(exception.variance) }}
+            </span>
+          </div>
+          
+          <div class="financial-item">
+            <label>Variance %</label>
+            <span class="value" [class]="getVarianceClass()">
+              {{ exception.variancePercent.toFixed(1) }}%
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Error Details -->
+    <mat-card class="error-card">
+      <mat-card-header>
+        <mat-card-title>Error Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="error-details">
+          <div class="error-item">
+            <label>Error Code</label>
+            <span class="value">{{ exception.errorCode }}</span>
+          </div>
+          
+          <div class="error-item">
+            <label>Error Message</label>
+            <span class="value">{{ exception.errorMessage }}</span>
+          </div>
+          
+          <div class="error-item full-width">
+            <label>Description</label>
+            <span class="value">{{ exception.description }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Resolution Form -->
+    <mat-card class="resolution-card" *ngIf="canResolve()">
+      <mat-card-header>
+        <mat-card-title>Resolve Exception</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="resolution-form">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Resolution Notes</mat-label>
+            <textarea matInput 
+                      [(ngModel)]="resolutionText" 
+                      placeholder="Enter details about how this exception was resolved..."
+                      rows="4">
+            </textarea>
+          </mat-form-field>
+          
+          <div class="form-actions">
+            <button mat-raised-button 
+                    color="primary" 
+                    (click)="resolveException()" 
+                    [disabled]="!resolutionText.trim() || isResolving">
+              <mat-icon>check</mat-icon>
+              <span *ngIf="!isResolving">Resolve Exception</span>
+              <span *ngIf="isResolving">Resolving...</span>
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Resolution History -->
+    <mat-card class="history-card" *ngIf="exception.resolution">
+      <mat-card-header>
+        <mat-card-title>Resolution History</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="history-timeline">
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <div class="timeline-content">
+              <h4>Exception Resolved</h4>
+              <p>{{ exception.resolution }}</p>
+              <span class="timeline-date">
+                {{ exception.resolvedAt ? formatDate(exception.resolvedAt) : 'Recently' }}
+              </span>
+            </div>
+          </div>
+          
+          <div class="timeline-item">
+            <div class="timeline-marker">
+              <mat-icon>visibility</mat-icon>
+            </div>
+            <div class="timeline-content">
+              <h4>Exception Detected</h4>
+              <p>{{ exception.errorMessage }}</p>
+              <span class="timeline-date">
+                {{ formatDate(exception.detectedAt) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Related Exceptions -->
+    <mat-card class="related-card" *ngIf="relatedExceptions.length > 0">
+      <mat-card-header>
+        <mat-card-title>Related Exceptions</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="related-list">
+          <div class="related-item" 
+               *ngFor="let related of relatedExceptions"
+               (click)="router.navigate(['/exceptions', related.id])">
+            <div class="related-info">
+              <h4>{{ related.exceptionNumber }}</h4>
+              <p>{{ related.category.replace('_', ' ') }} - {{ related.vendorName }}</p>
+            </div>
+            <div class="related-status">
+              <mat-chip [color]="getSeverityColor(related.severity)" selected>
+                {{ related.severity }}
+              </mat-chip>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+  </div>
+</div>
