@@ -44,20 +44,20 @@ export class InsightsComponent implements OnInit {
   zoomedChartType: string = '';
   
   // Collapsible sections
-  patternAnalysisExpanded = true;
-  patternVisualizationsExpanded = true;
+  patternAnalysisExpanded = false;
+  patternVisualizationsExpanded = false;
   
   // Anomaly Detection
-  anomalyDetectionExpanded = true;
-  anomalyVisualizationsExpanded = true;
+  anomalyDetectionExpanded = false;
+  anomalyVisualizationsExpanded = false;
   
   // Pricing Intelligence
-  pricingIntelligenceExpanded = true;
-  pricingVisualizationsExpanded = true;
+  pricingIntelligenceExpanded = false;
+  pricingVisualizationsExpanded = false;
   
   // Advanced Analytics
-  advancedAnalyticsExpanded = true;
-  advancedVisualizationsExpanded = true;
+  advancedAnalyticsExpanded = false;
+  advancedVisualizationsExpanded = false;
   
   constructor(
     private billService: BillService,
@@ -698,6 +698,14 @@ export class InsightsComponent implements OnInit {
   
   togglePatternVisualizations(): void {
     this.patternVisualizationsExpanded = !this.patternVisualizationsExpanded;
+    
+    // Recreate charts when section is expanded
+    if (this.patternVisualizationsExpanded) {
+      setTimeout(() => {
+        this.createTemporalTrends();
+        this.createVendorComparison();
+      }, 100);
+    }
   }
   
   // Anomaly Detection toggles
@@ -707,6 +715,14 @@ export class InsightsComponent implements OnInit {
   
   toggleAnomalyVisualizations(): void {
     this.anomalyVisualizationsExpanded = !this.anomalyVisualizationsExpanded;
+    
+    // Recreate charts when section is expanded
+    if (this.anomalyVisualizationsExpanded) {
+      setTimeout(() => {
+        this.createPaymentHistogram();
+        this.createBillHistogram();
+      }, 100);
+    }
   }
   
   // Pricing Intelligence toggles
@@ -716,6 +732,14 @@ export class InsightsComponent implements OnInit {
   
   togglePricingVisualizations(): void {
     this.pricingVisualizationsExpanded = !this.pricingVisualizationsExpanded;
+    
+    // Recreate charts when section is expanded
+    if (this.pricingVisualizationsExpanded) {
+      setTimeout(() => {
+        this.createVendorComparison();
+        this.createTemporalTrends();
+      }, 100);
+    }
   }
   
   // Advanced Analytics toggles
@@ -725,6 +749,15 @@ export class InsightsComponent implements OnInit {
   
   toggleAdvancedVisualizations(): void {
     this.advancedVisualizationsExpanded = !this.advancedVisualizationsExpanded;
+    
+    // Recreate charts when section is expanded
+    if (this.advancedVisualizationsExpanded) {
+      setTimeout(() => {
+        this.createPaymentHistogram();
+        this.createBillHistogram();
+        this.createTemporalTrends();
+      }, 100);
+    }
   }
   
   createZoomedChart(): void {
@@ -886,12 +919,19 @@ export class InsightsComponent implements OnInit {
     
     if (highPayments.length > 0) {
       const maxPayment = Math.max(...highPayments.map(p => p.amount));
+      const totalHighAmount = highPayments.reduce((sum, p) => sum + p.amount, 0);
+      const avgHighAmount = totalHighAmount / highPayments.length;
+      
       anomalies.push({
         type: 'High Payment Amount',
-        description: `${highPayments.length} payments exceed $${this.formatNumberInThousands(highThreshold)} (max: $${this.formatNumberInThousands(maxPayment)})`,
+        description: `${highPayments.length} payments exceed $${this.formatNumberInThousands(highThreshold)} threshold, totaling $${this.formatNumberInThousands(totalHighAmount)}`,
         severity: 'High',
         count: highPayments.length,
-        threshold: highThreshold
+        threshold: highThreshold,
+        insights: [
+          `Average high payment: $${this.formatNumberInThousands(avgHighAmount)} (${((avgHighAmount - mean) / mean * 100).toFixed(1)}% above normal)`,
+          `Maximum payment: $${this.formatNumberInThousands(maxPayment)} - requires immediate review for potential billing errors`
+        ]
       });
     }
     
@@ -978,7 +1018,8 @@ export class InsightsComponent implements OnInit {
           month: month,
           count: count,
           expected: Math.round(avgCount),
-          variance: Math.round((count / avgCount - 1) * 100)
+          variance: Math.round((count / avgCount - 1) * 100),
+          explanation: 'Sudden payment surge may indicate billing catch-up, seasonal activity, or system processing anomaly requiring investigation'
         });
       }
     });
@@ -1000,7 +1041,11 @@ export class InsightsComponent implements OnInit {
       }
     });
     
-    // Detect irregular patterns (consecutive months with significant changes)
+    // Detect irregular patterns (consecutive months with significant changes) - GROUPED APPROACH
+    const irregularMonths: any[] = [];
+    let maxChange = 0;
+    let maxChangeMonth = '';
+    
     for (let i = 1; i < monthlyCounts.length; i++) {
       const currentCount = monthlyCounts[i];
       const previousCount = monthlyCounts[i - 1];
@@ -1008,15 +1053,39 @@ export class InsightsComponent implements OnInit {
       
       if (changePercent > 0.5) { // 50% change
         const changeType = currentCount > previousCount ? 'increase' : 'decrease';
-        anomalies.push({
-          type: 'Irregular Pattern',
-          description: `${months[i]}: ${Math.round(changePercent * 100)}% ${changeType} from ${months[i-1]}`,
-          severity: 'Medium',
+        irregularMonths.push({
           month: months[i],
           changePercent: Math.round(changePercent * 100),
-          changeType: changeType
+          changeType: changeType,
+          count: currentCount,
+          previousCount: previousCount
         });
+        
+        // Track the most significant change
+        if (changePercent > maxChange) {
+          maxChange = changePercent;
+          maxChangeMonth = months[i];
+        }
       }
+    }
+    
+    // Create a single grouped irregular pattern entry if any irregularities found
+    if (irregularMonths.length > 0) {
+      const avgChange = irregularMonths.reduce((sum, m) => sum + m.changePercent, 0) / irregularMonths.length;
+      const increaseCount = irregularMonths.filter(m => m.changeType === 'increase').length;
+      const decreaseCount = irregularMonths.filter(m => m.changeType === 'decrease').length;
+      
+      anomalies.push({
+        type: 'Irregular Pattern',
+        description: `${irregularMonths.length} months with significant variations (avg: ${Math.round(avgChange)}% change)`,
+        severity: irregularMonths.length > 3 ? 'High' : 'Medium',
+        irregularMonths: irregularMonths,
+        maxChange: Math.round(maxChange * 100),
+        maxChangeMonth: maxChangeMonth,
+        increaseCount: increaseCount,
+        decreaseCount: decreaseCount,
+        explanation: 'Significant month-to-month variation suggests workflow disruption, operational changes, or process inefficiencies needing review'
+      });
     }
     
     return anomalies;

@@ -279,60 +279,118 @@
             </div>
             
             <div *ngIf="anomalyDetection" class="analysis-results">
-              <!-- Financial Anomalies -->
-              <div *ngIf="anomalyDetection?.financial?.length > 0" class="anomaly-section">
-                <mat-card>
+              <!-- Simple Pattern-Based Anomaly Display -->
+              <div class="anomaly-patterns-grid">
+                
+                <!-- Financial Anomalies Pattern -->
+                <mat-card class="anomaly-pattern-card" *ngIf="anomalyDetection?.financial?.length > 0">
                   <mat-card-header>
-                    <mat-card-title>💸 Financial Anomalies</mat-card-title>
+                    <mat-card-title>
+                      <mat-icon>attach_money</mat-icon>
+                      💸 Financial Anomalies
+                    </mat-card-title>
                   </mat-card-header>
                   <mat-card-content>
-                    <div *ngFor="let anomaly of anomalyDetection.financial" class="anomaly-item" [class]="'severity-' + anomaly.severity.toLowerCase()">
-                      <div class="anomaly-header">
-                        <span class="anomaly-type">{{ anomaly.type }}</span>
-                        <span class="anomaly-severity">{{ anomaly.severity }}</span>
+                    <div class="pattern-summary">
+                      <div class="pattern-count">{{ anomalyDetection.financial.length }} patterns detected</div>
+                      <div class="pattern-types">
+                        <span *ngFor="let anomaly of anomalyDetection.financial" 
+                              class="pattern-type-badge" 
+                              [class]="'severity-' + anomaly.severity.toLowerCase()">
+                          {{ anomaly.type }}
+                        </span>
                       </div>
-                      <p class="anomaly-description">{{ anomaly.description }}</p>
-                      <div *ngIf="anomaly.count" class="anomaly-details">
-                        <small>Count: {{ anomaly.count }} | Threshold: ${{ anomaly.threshold | number:'1.0-0' }}</small>
+                    </div>
+                    <div class="pattern-details">
+                      <div *ngFor="let anomaly of anomalyDetection.financial" class="pattern-item">
+                        <div class="pattern-header">
+                          <span class="pattern-name">{{ anomaly.type }}</span>
+                          <span class="pattern-severity">{{ anomaly.severity }}</span>
+                        </div>
+                        <p class="pattern-description">{{ anomaly.description }}</p>
+                        <div *ngIf="anomaly.insights" class="pattern-insights">
+                          <div *ngFor="let insight of anomaly.insights" class="insight-line">
+                            <mat-icon class="insight-icon">lightbulb</mat-icon>
+                            <span>{{ insight }}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </mat-card-content>
                 </mat-card>
-              </div>
-              
-              <!-- Volume Anomalies -->
-              <div *ngIf="anomalyDetection?.volume?.length > 0" class="anomaly-section">
-                <mat-card>
+
+                <!-- Volume Anomalies Pattern -->
+                <mat-card class="anomaly-pattern-card" *ngIf="anomalyDetection?.volume?.length > 0">
                   <mat-card-header>
-                    <mat-card-title>📈 Volume Anomalies</mat-card-title>
+                    <mat-card-title>
+                      <mat-icon>bar_chart</mat-icon>
+                      📈 Volume Anomalies
+                    </mat-card-title>
                   </mat-card-header>
                   <mat-card-content>
-                    <div *ngFor="let anomaly of anomalyDetection.volume" class="anomaly-item" [class]="'severity-' + anomaly.severity.toLowerCase()">
-                      <div class="anomaly-header">
-                        <span class="anomaly-type">{{ anomaly.type }}</span>
-                        <span class="anomaly-severity">{{ anomaly.severity }}</span>
+                    <div class="pattern-summary">
+                      <div class="pattern-count">{{ anomalyDetection.volume.length }} patterns detected</div>
+                      <div class="pattern-types">
+                        <span *ngFor="let anomaly of anomalyDetection.volume" 
+                              class="pattern-type-badge" 
+                              [class]="'severity-' + anomaly.severity.toLowerCase()">
+                          {{ anomaly.type }}
+                        </span>
                       </div>
-                      <p class="anomaly-description">{{ anomaly.description }}</p>
-                      <div *ngIf="anomaly.variance" class="anomaly-details">
-                        <small>Variance: {{ anomaly.variance }}% | Expected: {{ anomaly.expected }}</small>
+                    </div>
+                    <div class="pattern-details">
+                      <div *ngFor="let anomaly of anomalyDetection.volume" class="pattern-item">
+                        <div class="pattern-header">
+                          <span class="pattern-name">{{ anomaly.type }}</span>
+                          <span class="pattern-severity">{{ anomaly.severity }}</span>
+                        </div>
+                        <p class="pattern-description">{{ anomaly.description }}</p>
+                        
+                        <!-- Enhanced display for Irregular Pattern with grouped details -->
+                        <div *ngIf="anomaly.type === 'Irregular Pattern' && anomaly.irregularMonths" class="irregular-pattern-details">
+                          <div class="pattern-summary-stats">
+                            <div class="stat-item">
+                              <span class="stat-label">Peak Change:</span>
+                              <span class="stat-value">{{ anomaly.maxChange }}% in {{ anomaly.maxChangeMonth }}</span>
+                            </div>
+                            <div class="stat-item">
+                              <span class="stat-label">Trend:</span>
+                              <span class="stat-value">{{ anomaly.increaseCount }} increases, {{ anomaly.decreaseCount }} decreases</span>
+                            </div>
+                          </div>
+                          <div class="monthly-breakdown" *ngIf="anomaly.irregularMonths.length <= 6">
+                            <div class="breakdown-header">Monthly Changes:</div>
+                            <div class="month-changes">
+                              <div *ngFor="let month of anomaly.irregularMonths" class="month-change">
+                                <span class="month-name">{{ month.month }}</span>
+                                <span class="change-amount" [class]="'change-' + month.changeType">
+                                  {{ month.changePercent }}% {{ month.changeType }}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div *ngIf="anomaly.explanation" class="pattern-explanation">
+                          <mat-icon class="explanation-icon">info</mat-icon>
+                          <span>{{ anomaly.explanation }}</span>
+                        </div>
                       </div>
                     </div>
                   </mat-card-content>
                 </mat-card>
-              </div>
-              
-              
-              <!-- No Anomalies Message -->
-              <div *ngIf="!anomalyDetection?.financial?.length && !anomalyDetection?.volume?.length" class="no-anomalies">
-                <mat-card>
+
+                <!-- No Anomalies Message -->
+                <mat-card class="no-anomalies-card" *ngIf="!anomalyDetection?.financial?.length && !anomalyDetection?.volume?.length">
                   <mat-card-content>
                     <div class="no-anomalies-content">
                       <mat-icon>check_circle</mat-icon>
-                      <h3>No Anomalies Detected</h3>
-                      <p>All payment patterns appear to be within normal ranges.</p>
+                      <h3>✅ All Clear</h3>
+                      <p>No anomalies detected in your payment patterns.</p>
                     </div>
                   </mat-card-content>
                 </mat-card>
+
               </div>
             </div>
             </div>

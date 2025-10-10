@@ -6,6 +6,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { BillService, PaymentService, VendorService } from '../../services';
 import { Bill, Payment, Vendor } from '../../models';
 
@@ -19,7 +23,11 @@ import { Bill, Payment, Vendor } from '../../models';
     MatIconModule,
     MatSelectModule,
     MatButtonModule,
-    MatCheckboxModule
+    MatCheckboxModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    MatFormFieldModule,
+    MatInputModule
   ],
   templateUrl: './landing.html',
   styleUrls: ['./landing.scss']
@@ -35,6 +43,14 @@ export class LandingComponent implements OnInit, AfterViewInit {
   payments: Payment[] = [];
   vendors: Vendor[] = [];
   
+  // New filter properties
+  selectedTimeRange = 'all';
+  selectedVendor = 'all';
+  customDateRange = {
+    start: null as Date | null,
+    end: null as Date | null
+  };
+  
   // Pagination properties
   currentPage = 1;
   pageSize = 10;
@@ -43,6 +59,10 @@ export class LandingComponent implements OnInit, AfterViewInit {
   // Selection properties
   selectAll = false;
   selectedBills: Set<string> = new Set();
+  
+  // Sorting properties
+  sortColumn = 'billDate';
+  sortDirection: 'asc' | 'desc' = 'desc';
 
   constructor(
     private router: Router,
@@ -184,19 +204,19 @@ export class LandingComponent implements OnInit, AfterViewInit {
   }
 
   private updateWorkQueue(): void {
-    const currentYear = new Date().getFullYear();
-    
-    // Filter bills to only include PENDING and OVERDUE from current year
+    // Show all bills by default (not just current year)
     this.filteredInvoices = this.bills
       .filter(bill => {
-        const billYear = new Date(bill.billDate).getFullYear();
-        return billYear === currentYear && 
-               (bill.status === 'PENDING' || bill.status === 'OVERDUE');
+        // Show PENDING and OVERDUE bills from any year
+        return bill.status === 'PENDING' || bill.status === 'OVERDUE';
       })
       .map(bill => ({
         ...bill,
         selected: false
       }));
+    
+    // Apply default sorting (Date desc)
+    this.applySorting();
     
     this.totalItems = this.filteredInvoices.length;
     this.currentPage = 1; // Reset to first page when data changes
@@ -207,36 +227,192 @@ export class LandingComponent implements OnInit, AfterViewInit {
     this.filterInvoices();
   }
 
-  private filterInvoices(): void {
-    const currentYear = new Date().getFullYear();
-    
-    if (this.selectedStatusFilter === 'all') {
-      // Show all PENDING and OVERDUE bills from current year
-      this.filteredInvoices = this.bills
-        .filter(bill => {
-          const billYear = new Date(bill.billDate).getFullYear();
-          return billYear === currentYear && 
-                 (bill.status === 'PENDING' || bill.status === 'OVERDUE');
-        })
-        .map(bill => ({
-          ...bill,
-          selected: false
-        }));
+  onTimeRangeFilterChange(event: any): void {
+    this.selectedTimeRange = event.value;
+    this.filterInvoices();
+  }
+
+  onVendorFilterChange(event: any): void {
+    this.selectedVendor = event.value;
+    this.filterInvoices();
+  }
+
+  onCustomDateChange(): void {
+    if (this.selectedTimeRange === 'custom_range') {
+      this.filterInvoices();
+    }
+  }
+
+  onSort(column: string): void {
+    if (this.sortColumn === column) {
+      // Toggle direction if same column
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
     } else {
-      // Filter by specific status
-      this.filteredInvoices = this.bills
-        .filter(bill => {
-          const billYear = new Date(bill.billDate).getFullYear();
-          return billYear === currentYear && bill.status === this.selectedStatusFilter;
-        })
-        .map(bill => ({
-          ...bill,
-          selected: false
-        }));
+      // New column, default to ascending
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+    
+    this.applySorting();
+  }
+
+  private applySorting(): void {
+    if (!this.sortColumn) return;
+    
+    this.filteredInvoices.sort((a, b) => {
+      let aValue: any;
+      let bValue: any;
+      
+      switch (this.sortColumn) {
+        case 'billNumber':
+          aValue = a.billNumber || '';
+          bValue = b.billNumber || '';
+          break;
+        case 'billDate':
+          aValue = new Date(a.billDate);
+          bValue = new Date(b.billDate);
+          break;
+        case 'amount':
+          aValue = parseFloat(a.totalAmount) || 0;
+          bValue = parseFloat(b.totalAmount) || 0;
+          break;
+        case 'status':
+          aValue = a.status || '';
+          bValue = b.status || '';
+          break;
+        case 'vendorName':
+          aValue = a.vendorName || '';
+          bValue = b.vendorName || '';
+          break;
+        default:
+          return 0;
+      }
+      
+      if (aValue < bValue) {
+        return this.sortDirection === 'asc' ? -1 : 1;
+      }
+      if (aValue > bValue) {
+        return this.sortDirection === 'asc' ? 1 : -1;
+      }
+      return 0;
+    });
+  }
+
+  getSortIcon(column: string): string {
+    if (this.sortColumn !== column) {
+      return 'unfold_more';
+    }
+    return this.sortDirection === 'asc' ? 'keyboard_arrow_up' : 'keyboard_arrow_down';
+  }
+
+  private filterInvoices(): void {
+    let filteredBills = this.bills;
+
+    // Apply status filter
+    if (this.selectedStatusFilter === 'all') {
+      filteredBills = filteredBills.filter(bill => 
+        bill.status === 'PENDING' || bill.status === 'OVERDUE'
+      );
+    } else {
+      filteredBills = filteredBills.filter(bill => 
+        bill.status === this.selectedStatusFilter
+      );
+    }
+
+    // Apply time range filter
+    filteredBills = this.applyTimeRangeFilter(filteredBills);
+
+    // Apply vendor filter
+    if (this.selectedVendor !== 'all') {
+      filteredBills = filteredBills.filter(bill => 
+        bill.vendorId === this.selectedVendor
+      );
+    }
+
+    this.filteredInvoices = filteredBills.map(bill => ({
+      ...bill,
+      selected: false
+    }));
+    
+    // Apply sorting if a sort column is selected
+    if (this.sortColumn) {
+      this.applySorting();
     }
     
     this.totalItems = this.filteredInvoices.length;
     this.currentPage = 1; // Reset to first page when filtering
+  }
+
+  private applyTimeRangeFilter(bills: Bill[]): Bill[] {
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth();
+    
+    switch (this.selectedTimeRange) {
+      case 'all':
+        // Show all bills (no time filtering)
+        return bills;
+      
+      case 'current_month':
+        return bills.filter(bill => {
+          const billDate = new Date(bill.billDate);
+          return billDate.getFullYear() === currentYear && 
+                 billDate.getMonth() === currentMonth;
+        });
+      
+      case 'prev_month':
+        const prevMonth = currentMonth === 0 ? 11 : currentMonth - 1;
+        const prevYear = currentMonth === 0 ? currentYear - 1 : currentYear;
+        return bills.filter(bill => {
+          const billDate = new Date(bill.billDate);
+          return billDate.getFullYear() === prevYear && 
+                 billDate.getMonth() === prevMonth;
+        });
+      
+      case 'last_quarter':
+        const quarterStart = new Date(currentYear, Math.floor(currentMonth / 3) * 3 - 3, 1);
+        const quarterEnd = new Date(currentYear, Math.floor(currentMonth / 3) * 3, 0);
+        return bills.filter(bill => {
+          const billDate = new Date(bill.billDate);
+          return billDate >= quarterStart && billDate <= quarterEnd;
+        });
+      
+      case 'custom_range':
+        if (this.customDateRange.start && this.customDateRange.end) {
+          const startDate = new Date(this.customDateRange.start);
+          const endDate = new Date(this.customDateRange.end);
+          
+          // Set time to start of day for start date and end of day for end date
+          startDate.setHours(0, 0, 0, 0);
+          endDate.setHours(23, 59, 59, 999);
+          
+          const filteredBills = bills.filter(bill => {
+            const billDate = new Date(bill.billDate);
+            return billDate >= startDate && billDate <= endDate;
+          });
+          
+          // If no results found, show a broader range (extend by 30 days on each side)
+          if (filteredBills.length < 3) {
+            const extendedStart = new Date(startDate);
+            const extendedEnd = new Date(endDate);
+            extendedStart.setDate(extendedStart.getDate() - 30);
+            extendedEnd.setDate(extendedEnd.getDate() + 30);
+            
+            return bills.filter(bill => {
+              const billDate = new Date(bill.billDate);
+              return billDate >= extendedStart && billDate <= extendedEnd;
+            });
+          }
+          
+          return filteredBills;
+        }
+        // If no custom range is set, show all bills
+        return bills;
+      
+      default:
+        // Default to showing all bills if no specific filter is selected
+        return bills;
+    }
   }
 
   onChartFilterChange(event: any): void {

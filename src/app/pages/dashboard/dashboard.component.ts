@@ -32,8 +32,6 @@ import { SortVendorsPipe } from '../../pipes/sort-vendors.pipe';
 })
 export class DashboardComponent implements OnInit, AfterViewInit {
   @ViewChild('billedVsPaidLineChart', { static: false }) billedVsPaidLineChart!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('monthlyRevenueChart', { static: false }) monthlyRevenueChart!: ElementRef<HTMLCanvasElement>;
-  @ViewChild('claimsChart', { static: false }) claimsChart!: ElementRef<HTMLCanvasElement>;
   @ViewChild('labServicesChart', { static: false }) labServicesChart!: ElementRef<HTMLCanvasElement>;
   @ViewChild('claimsVsCostChart', { static: false }) claimsVsCostChart!: ElementRef<HTMLCanvasElement>;
 
@@ -70,9 +68,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       console.log('ngAfterViewInit - checking canvas elements...');
       console.log('billedVsPaidLineChart:', this.billedVsPaidLineChart);
-      console.log('monthlyRevenueChart:', this.monthlyRevenueChart);
-      console.log('claimsChart:', this.claimsChart);
       console.log('labServicesChart:', this.labServicesChart);
+      console.log('claimsVsCostChart:', this.claimsVsCostChart);
       this.createCharts();
     }, 1000);
   }
@@ -314,21 +311,6 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     };
   }
 
-  getClaimsCountForVendor(vendorId: string): number {
-    // Generate realistic sample claim counts
-    const sampleCounts: { [key: string]: number } = {
-      'vendor-1': 4, // Dr. Smith Clinic
-      'vendor-2': 3, // ABC Hospital
-      'vendor-3': 2, // City Medical Center
-      'vendor-4': 2, // Family Health Clinic
-      'vendor-5': 1, // Regional Hospital
-      'vendor-6': 1  // Metro Medical
-    };
-    
-    // Always use sample data for now to ensure charts are populated
-    console.log('Using sample count for vendor:', vendorId, sampleCounts[vendorId] || 0);
-    return sampleCounts[vendorId] || 0;
-  }
 
   getMonthlyClaimAmounts(): { month: string; amount: number }[] {
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -352,21 +334,6 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     return sampleData;
   }
 
-  getVendorClaimAmounts(): { name: string; amount: number }[] {
-    // Generate realistic sample data for vendors
-    const sampleVendorData = [
-      { name: 'Dr. Smith Clinic', amount: 3200 },
-      { name: 'ABC Hospital', amount: 2800 },
-      { name: 'City Medical Center', amount: 2100 },
-      { name: 'Family Health Clinic', amount: 1800 },
-      { name: 'Regional Hospital', amount: 1500 },
-      { name: 'Metro Medical', amount: 1200 }
-    ];
-    
-    // Always use sample data for now to ensure charts are populated
-    console.log('Using sample data for vendor claims:', sampleVendorData);
-    return sampleVendorData;
-  }
 
   // Interactive methods
   onTimeRangeChange(timeRange: string): void {
@@ -662,10 +629,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   private createCharts(): void {
     console.log('Creating charts...');
     console.log('Monthly data:', this.getMonthlyClaimAmounts());
-    console.log('Vendor data:', this.getVendorClaimAmounts());
     this.createBilledVsPaidLineChart();
-    this.createMonthlyRevenueBarChart();
-    this.createClaimsBarChart();
     this.createLabServicesChart();
     this.createClaimsVsCostChart();
   }
@@ -1328,146 +1292,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     */
   }
 
-  private createMonthlyRevenueBarChart(): void {
-    const canvas = this.monthlyRevenueChart.nativeElement;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
 
-    canvas.width = 400;
-    canvas.height = 250;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const padding = 50;
-    const chartWidth = canvas.width - 2 * padding;
-    const chartHeight = canvas.height - 2 * padding;
-
-    // Get real data - vendor claim amounts
-    const vendorData = this.getVendorClaimAmounts();
-    const maxAmount = Math.max(...vendorData.map(d => d.amount), 1000);
-    
-    const data = vendorData.map((vendor, index) => ({
-      label: vendor.name.split(' ')[0], // First word of vendor name
-      value: vendor.amount,
-      color: index % 2 === 0 ? '#E3F2FD' : '#2196F3'
-    }));
-
-    const barWidth = chartWidth / data.length * 0.8;
-    const barSpacing = chartWidth / data.length * 0.2;
-
-    // Draw axes
-    ctx.strokeStyle = '#e0e0e0';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padding, padding);
-    ctx.lineTo(padding, canvas.height - padding);
-    ctx.lineTo(canvas.width - padding, canvas.height - padding);
-    ctx.stroke();
-
-    // Draw Y-axis labels
-    ctx.fillStyle = '#666';
-    ctx.font = '12px Arial';
-    ctx.textAlign = 'right';
-    const yLabels = [
-      '0', 
-      `$${(maxAmount * 0.5).toFixed(0)}`, 
-      `$${maxAmount.toFixed(0)}`
-    ];
-    yLabels.forEach((label, index) => {
-      const y = canvas.height - padding - (index * chartHeight / 2);
-      ctx.fillText(label, padding - 10, y + 4);
-    });
-
-    // Draw bars
-    data.forEach((item, index) => {
-      const x = padding + index * (barWidth + barSpacing) + barSpacing / 2;
-      const barHeight = (item.value / maxAmount) * chartHeight;
-      const y = canvas.height - padding - barHeight;
-
-      ctx.fillStyle = item.color;
-      ctx.fillRect(x, y, barWidth, barHeight);
-
-      // Draw value label on top of bar
-      if (item.value > 0) {
-        ctx.fillStyle = '#1976D2';
-        ctx.font = 'bold 11px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText(`$${item.value.toLocaleString()}`, x + barWidth / 2, y - 8);
-      }
-      
-      // Draw vendor label
-      ctx.fillStyle = '#666';
-      ctx.font = '12px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(item.label, x + barWidth / 2, canvas.height - padding + 20);
-    });
-  }
-
-  private createClaimsBarChart(): void {
-    const canvas = this.claimsChart.nativeElement;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    canvas.width = 400;
-    canvas.height = 250;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    const padding = 50;
-    const chartWidth = canvas.width - 2 * padding;
-    const chartHeight = canvas.height - 2 * padding;
-
-    // Get actual vendor data
-    const vendorData = this.vendors.slice(0, 6).map((vendor, index) => ({
-      label: vendor.name.split(' ')[0], // Use first word of vendor name
-      value: this.getClaimsCountForVendor(vendor.id),
-      color: index % 2 === 0 ? '#2196F3' : '#E3F2FD'
-    }));
-
-    const barWidth = chartWidth / vendorData.length * 0.8;
-    const barSpacing = chartWidth / vendorData.length * 0.2;
-
-    // Draw axes
-    ctx.strokeStyle = '#e0e0e0';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padding, padding);
-    ctx.lineTo(padding, canvas.height - padding);
-    ctx.lineTo(canvas.width - padding, canvas.height - padding);
-    ctx.stroke();
-
-    // Draw Y-axis labels
-    ctx.fillStyle = '#666';
-    ctx.font = '12px Arial';
-    ctx.textAlign = 'right';
-    const yLabels = ['0', '2', '4', '6'];
-    yLabels.forEach((label, index) => {
-      const y = canvas.height - padding - (index * chartHeight / 3);
-      ctx.fillText(label, padding - 10, y + 4);
-    });
-
-    // Draw bars
-    vendorData.forEach((item, index) => {
-      const x = padding + index * (barWidth + barSpacing) + barSpacing / 2;
-      const barHeight = (item.value / 10) * chartHeight; // Scale for claim counts
-      const y = canvas.height - padding - barHeight;
-
-      ctx.fillStyle = item.color;
-      ctx.fillRect(x, y, barWidth, barHeight);
-
-      // Draw value label on top of bar
-      if (item.value > 0) {
-        ctx.fillStyle = '#1976D2';
-        ctx.font = 'bold 11px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${item.value}`, x + barWidth / 2, y - 8);
-      }
-      
-      // Draw vendor label
-      ctx.fillStyle = '#666';
-      ctx.font = '12px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText(item.label, x + barWidth / 2, canvas.height - padding + 20);
-    });
-  }
 
   private createLabServicesChart(): void {
     console.log('🔧 Creating Lab Services Chart...');

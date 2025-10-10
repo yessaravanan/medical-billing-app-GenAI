@@ -69,11 +69,50 @@
               <mat-option value="PENDING">Pending</mat-option>
               <mat-option value="OVERDUE">Overdue</mat-option>
             </mat-select>
+            
+            <mat-select placeholder="Time Range" class="time-range-filter" [value]="selectedTimeRange" (selectionChange)="onTimeRangeFilterChange($event)">
+              <mat-option value="all">All Time</mat-option>
+              <mat-option value="current_month">Current Month</mat-option>
+              <mat-option value="prev_month">Previous Month</mat-option>
+              <mat-option value="last_quarter">Last Quarter</mat-option>
+              <mat-option value="custom_range">Custom Range</mat-option>
+            </mat-select>
+            
+            <mat-select placeholder="Vendor" class="vendor-filter" [value]="selectedVendor" (selectionChange)="onVendorFilterChange($event)">
+              <mat-option value="all">All Vendors</mat-option>
+              <mat-option *ngFor="let vendor of vendors" [value]="vendor.id">{{ vendor.name }}</mat-option>
+            </mat-select>
+            
             <mat-select placeholder="Items per page" class="page-size-filter" [value]="pageSize" (selectionChange)="onPageSizeChange($event)">
               <mat-option value="10">10 per page</mat-option>
               <mat-option value="25">25 per page</mat-option>
               <mat-option value="50">50 per page</mat-option>
             </mat-select>
+          </div>
+          
+          <!-- Custom Date Range Picker (shown when custom range is selected) -->
+          <div *ngIf="selectedTimeRange === 'custom_range'" class="custom-date-range">
+            <div class="date-range-label">
+              <mat-icon>date_range</mat-icon>
+              <span>Select Date Range</span>
+            </div>
+            <div class="date-picker-group">
+              <mat-form-field appearance="outline" class="date-picker-field">
+                <mat-label>From</mat-label>
+                <input matInput [matDatepicker]="startPicker" [(ngModel)]="customDateRange.start" (dateChange)="onCustomDateChange()">
+                <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                <mat-datepicker #startPicker></mat-datepicker>
+              </mat-form-field>
+              
+              <mat-icon class="date-separator">arrow_forward</mat-icon>
+              
+              <mat-form-field appearance="outline" class="date-picker-field">
+                <mat-label>To</mat-label>
+                <input matInput [matDatepicker]="endPicker" [(ngModel)]="customDateRange.end" (dateChange)="onCustomDateChange()">
+                <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                <mat-datepicker #endPicker></mat-datepicker>
+              </mat-form-field>
+            </div>
           </div>
         </div>
 
@@ -115,11 +154,26 @@
                          (change)="toggleSelectAll()"
                          aria-label="Select all bills">
                 </th>
-                <th>Bill #</th>
-                <th>Date</th>
-                <th>Amount</th>
-                <th>Status</th>
-                <th>Vendor</th>
+                <th class="sortable-header" (click)="onSort('billNumber')">
+                  <span>Bill #</span>
+                  <mat-icon class="sort-icon">{{ getSortIcon('billNumber') }}</mat-icon>
+                </th>
+                <th class="sortable-header" (click)="onSort('billDate')">
+                  <span>Date</span>
+                  <mat-icon class="sort-icon">{{ getSortIcon('billDate') }}</mat-icon>
+                </th>
+                <th class="sortable-header" (click)="onSort('amount')">
+                  <span>Amount</span>
+                  <mat-icon class="sort-icon">{{ getSortIcon('amount') }}</mat-icon>
+                </th>
+                <th class="sortable-header" (click)="onSort('status')">
+                  <span>Status</span>
+                  <mat-icon class="sort-icon">{{ getSortIcon('status') }}</mat-icon>
+                </th>
+                <th class="sortable-header" (click)="onSort('vendorName')">
+                  <span>Vendor</span>
+                  <mat-icon class="sort-icon">{{ getSortIcon('vendorName') }}</mat-icon>
+                </th>
               </tr>
             </thead>
             <tbody>

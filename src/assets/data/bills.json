@@ -1574,15 +1574,15 @@
     "vendorName": "LABONE INC",
     "billDate": "2023-11-18T00:00:00Z",
     "dueDate": "2023-12-05T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1793.03,
     "taxRate": 9.1,
     "taxAmount": 179.5,
     "totalAmount": 1972.53,
-    "paidAmount": 0,
-    "balanceAmount": 1972.53,
+    "paidAmount": 1972.53,
+    "balanceAmount": 0,
     "createdAt": "2023-11-18T00:00:00Z",
-    "updatedAt": "2023-11-21T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.368989Z",
     "labDetails": [
       {
         "id": "bill_28_lab1",
@@ -4313,14 +4313,14 @@
     "vendorName": "LABONE INC",
     "billDate": "2024-08-23T00:00:00Z",
     "dueDate": "2024-09-16T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 225.0,
     "taxRate": 6.2,
     "taxAmount": 14.01,
     "discountAmount": 0,
     "totalAmount": 239.01,
-    "paidAmount": 0,
-    "balanceAmount": 239.01,
+    "paidAmount": 239.01,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item341_0",
@@ -4335,7 +4335,7 @@
     ],
     "notes": "Bill for LABONE INC services",
     "createdAt": "2024-01-05T00:00:00Z",
-    "updatedAt": "2024-01-05T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369035Z",
     "labDetails": [
       {
         "id": "bill_77_lab2",
@@ -4820,14 +4820,14 @@
     "vendorName": "CLINICAL REFERENCE LABORATORY",
     "billDate": "2024-05-01T00:00:00Z",
     "dueDate": "2024-05-17T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 470.0,
     "taxRate": 7.9,
     "taxAmount": 37.11,
     "discountAmount": 0,
     "totalAmount": 507.11,
-    "paidAmount": 0,
-    "balanceAmount": 507.11,
+    "paidAmount": 507.11,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item132_0",
@@ -4852,7 +4852,7 @@
     ],
     "notes": "Bill for CLINICAL REFERENCE LABORATORY services",
     "createdAt": "2024-06-10T00:00:00Z",
-    "updatedAt": "2024-06-10T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369041Z",
     "labDetails": [
       {
         "id": "bill_86_lab2",
@@ -5968,15 +5968,15 @@
     "vendorName": "MILLIMAN SOLUTIONS LLC",
     "billDate": "2023-10-12T00:00:00Z",
     "dueDate": "2023-11-10T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 733.29,
     "taxRate": 7.1,
     "taxAmount": 56.04,
     "totalAmount": 789.33,
-    "paidAmount": 0,
-    "balanceAmount": 789.33,
+    "paidAmount": 789.33,
+    "balanceAmount": 0,
     "createdAt": "2023-10-12T00:00:00Z",
-    "updatedAt": "2023-10-14T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369055Z",
     "labDetails": [
       {
         "id": "bill_105_lab2",
@@ -8511,14 +8511,14 @@
     "vendorName": "EXAMONE WORLD WIDE INC",
     "billDate": "2024-08-21T00:00:00Z",
     "dueDate": "2024-09-17T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1350.0,
     "taxRate": 6.6,
     "taxAmount": 88.54,
     "discountAmount": 9.05,
     "totalAmount": 1429.49,
-    "paidAmount": 0,
-    "balanceAmount": 1429.49,
+    "paidAmount": 1429.49,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item322_0",
@@ -8553,7 +8553,7 @@
     ],
     "notes": "Bill for EXAMONE WORLD WIDE INC services",
     "createdAt": "2024-07-03T00:00:00Z",
-    "updatedAt": "2024-07-03T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369072Z",
     "labDetails": [
       {
         "id": "bill_147_lab1",
@@ -8648,14 +8648,14 @@
     "vendorName": "ALLSCRIPTS HEALTHCARE",
     "billDate": "2024-02-11T00:00:00Z",
     "dueDate": "2024-03-08T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1195.0,
     "taxRate": 6.6,
     "taxAmount": 79.16,
     "discountAmount": 0,
     "totalAmount": 1274.16,
-    "paidAmount": 0,
-    "balanceAmount": 1274.16,
+    "paidAmount": 1274.16,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item28_0",
@@ -8690,7 +8690,7 @@
     ],
     "notes": "Bill for ALLSCRIPTS HEALTHCARE services",
     "createdAt": "2023-12-05T00:00:00Z",
-    "updatedAt": "2023-12-05T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369075Z",
     "labDetails": [
       {
         "id": "bill_149_lab1",
@@ -10110,14 +10110,14 @@
     "vendorName": "DILIGENCE INTERNATIONAL GRP LLC",
     "billDate": "2024-07-30T00:00:00Z",
     "dueDate": "2024-08-26T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1580.0,
     "taxRate": 7.5,
     "taxAmount": 117.74,
     "discountAmount": 0,
     "totalAmount": 1697.74,
-    "paidAmount": 0,
-    "balanceAmount": 1697.74,
+    "paidAmount": 1697.74,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item262_0",
@@ -10152,7 +10152,7 @@
     ],
     "notes": "Bill for DILIGENCE INTERNATIONAL GRP LLC services",
     "createdAt": "2023-01-11T00:00:00Z",
-    "updatedAt": "2023-01-11T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369085Z",
     "labDetails": [
       {
         "id": "bill_174_lab2",
@@ -10719,14 +10719,14 @@
     "vendorName": "EXAMONE WORLD WIDE INC",
     "billDate": "2024-09-02T00:00:00Z",
     "dueDate": "2024-09-17T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1200.0,
     "taxRate": 9.4,
     "taxAmount": 112.21,
     "discountAmount": 0,
     "totalAmount": 1312.21,
-    "paidAmount": 0,
-    "balanceAmount": 1312.21,
+    "paidAmount": 1312.21,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item401_0",
@@ -10761,7 +10761,7 @@
     ],
     "notes": "Bill for EXAMONE WORLD WIDE INC services",
     "createdAt": "2023-02-21T00:00:00Z",
-    "updatedAt": "2023-02-21T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369090Z",
     "labDetails": [
       {
         "id": "bill_184_lab1",
@@ -11373,14 +11373,14 @@
     "vendorName": "PARAMEDS COM INC",
     "billDate": "2024-04-18T00:00:00Z",
     "dueDate": "2024-05-03T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 420.0,
     "taxRate": 5.7,
     "taxAmount": 23.83,
     "discountAmount": 0,
     "totalAmount": 443.83,
-    "paidAmount": 0,
-    "balanceAmount": 443.83,
+    "paidAmount": 443.83,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item65_0",
@@ -11395,7 +11395,7 @@
     ],
     "notes": "Bill for PARAMEDS COM INC services",
     "createdAt": "2023-01-07T00:00:00Z",
-    "updatedAt": "2023-01-07T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369095Z",
     "labDetails": [
       {
         "id": "bill_194_lab1",
@@ -11928,14 +11928,14 @@
     "vendorName": "LABONE INC",
     "billDate": "2024-06-19T00:00:00Z",
     "dueDate": "2024-07-16T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 225.0,
     "taxRate": 9.6,
     "taxAmount": 21.56,
     "discountAmount": 0,
     "totalAmount": 246.56,
-    "paidAmount": 0,
-    "balanceAmount": 246.56,
+    "paidAmount": 246.56,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item168_0",
@@ -11950,7 +11950,7 @@
     ],
     "notes": "Bill for LABONE INC services",
     "createdAt": "2024-04-21T00:00:00Z",
-    "updatedAt": "2024-04-21T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369100Z",
     "labDetails": [
       {
         "id": "bill_204_lab1",
@@ -13025,14 +13025,14 @@
     "vendorName": "MILLIMAN SOLUTIONS LLC",
     "billDate": "2024-05-22T00:00:00Z",
     "dueDate": "2024-06-09T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1000.0,
     "taxRate": 8.4,
     "taxAmount": 83.63,
     "discountAmount": 0,
     "totalAmount": 1083.63,
-    "paidAmount": 0,
-    "balanceAmount": 1083.63,
+    "paidAmount": 1083.63,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item122_0",
@@ -13067,7 +13067,7 @@
     ],
     "notes": "Bill for MILLIMAN SOLUTIONS LLC services",
     "createdAt": "2024-12-09T00:00:00Z",
-    "updatedAt": "2024-12-09T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369112Z",
     "labDetails": [
       {
         "id": "bill_222_lab1",
@@ -13769,14 +13769,14 @@
     "vendorName": "EXAMONE WORLD WIDE INC",
     "billDate": "2024-12-24T00:00:00Z",
     "dueDate": "2025-01-21T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 300.0,
     "taxRate": 9.2,
     "taxAmount": 27.71,
     "discountAmount": 0,
     "totalAmount": 327.71,
-    "paidAmount": 0,
-    "balanceAmount": 327.71,
+    "paidAmount": 327.71,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item752_0",
@@ -13791,7 +13791,7 @@
     ],
     "notes": "Bill for EXAMONE WORLD WIDE INC services",
     "createdAt": "2024-02-03T00:00:00Z",
-    "updatedAt": "2024-02-03T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369118Z",
     "labDetails": [
       {
         "id": "bill_236_lab2",
@@ -14162,15 +14162,15 @@
     "vendorName": "ENOAH ISOLUTIONS INC",
     "billDate": "2023-01-28T00:00:00Z",
     "dueDate": "2023-02-15T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1381.05,
     "taxRate": 7.8,
     "taxAmount": 116.83,
     "totalAmount": 1497.88,
-    "paidAmount": 0,
-    "balanceAmount": 1497.88,
+    "paidAmount": 1497.88,
+    "balanceAmount": 0,
     "createdAt": "2023-01-28T00:00:00Z",
-    "updatedAt": "2023-02-02T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369122Z",
     "labDetails": [
       {
         "id": "bill_243_lab2",
@@ -15073,14 +15073,14 @@
     "vendorName": "ALLSCRIPTS HEALTHCARE",
     "billDate": "2024-10-16T00:00:00Z",
     "dueDate": "2024-11-07T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1335.0,
     "taxRate": 5.9,
     "taxAmount": 78.34,
     "discountAmount": 0,
     "totalAmount": 1413.34,
-    "paidAmount": 0,
-    "balanceAmount": 1413.34,
+    "paidAmount": 1413.34,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item530_0",
@@ -15115,7 +15115,7 @@
     ],
     "notes": "Bill for ALLSCRIPTS HEALTHCARE services",
     "createdAt": "2023-09-11T00:00:00Z",
-    "updatedAt": "2023-09-11T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369128Z",
     "labDetails": [
       {
         "id": "bill_258_lab_services_7",
@@ -15907,15 +15907,15 @@
     "vendorName": "PORTAMEDIC INC",
     "billDate": "2023-10-19T00:00:00Z",
     "dueDate": "2023-11-06T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 823.88,
     "taxRate": 5.4,
     "taxAmount": 47.03,
     "totalAmount": 870.91,
-    "paidAmount": 0,
-    "balanceAmount": 870.91,
+    "paidAmount": 870.91,
+    "balanceAmount": 0,
     "createdAt": "2023-10-19T00:00:00Z",
-    "updatedAt": "2023-10-20T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369134Z",
     "labDetails": [
       {
         "id": "bill_272_lab1",
@@ -16897,15 +16897,15 @@
     "vendorName": "LEXISNEXIS RISK SOLUTIONS INC",
     "billDate": "2023-08-27T00:00:00Z",
     "dueDate": "2023-09-23T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1057.06,
     "taxRate": 9.4,
     "taxAmount": 109.67,
     "totalAmount": 1166.73,
-    "paidAmount": 0,
-    "balanceAmount": 1166.73,
+    "paidAmount": 1166.73,
+    "balanceAmount": 0,
     "createdAt": "2023-08-27T00:00:00Z",
-    "updatedAt": "2023-08-30T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369140Z",
     "labDetails": [
       {
         "id": "bill_288_lab2",
@@ -18730,14 +18730,14 @@
     "vendorName": "EPIC SYSTEMS CORPORATION",
     "billDate": "2024-09-20T00:00:00Z",
     "dueDate": "2024-10-11T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 350.0,
     "taxRate": 8.1,
     "taxAmount": 28.5,
     "discountAmount": 0.29,
     "totalAmount": 378.22,
-    "paidAmount": 0,
-    "balanceAmount": 378.22,
+    "paidAmount": 378.22,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item403_0",
@@ -18762,7 +18762,7 @@
     ],
     "notes": "Bill for EPIC SYSTEMS CORPORATION services",
     "createdAt": "2024-02-14T00:00:00Z",
-    "updatedAt": "2024-02-14T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369163Z",
     "labDetails": [
       {
         "id": "bill_319_lab1",
@@ -19867,15 +19867,15 @@
     "vendorName": "LABONE INC",
     "billDate": "2023-03-03T00:00:00Z",
     "dueDate": "2023-03-19T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 885.26,
     "taxRate": 6.9,
     "taxAmount": 65.61,
     "totalAmount": 950.87,
-    "paidAmount": 0,
-    "balanceAmount": 950.87,
+    "paidAmount": 950.87,
+    "balanceAmount": 0,
     "createdAt": "2023-03-03T00:00:00Z",
-    "updatedAt": "2023-03-08T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369168Z",
     "labDetails": [
       {
         "id": "bill_340_lab_services_4",
@@ -20870,14 +20870,14 @@
     "vendorName": "ENOAH ISOLUTIONS INC",
     "billDate": "2024-11-02T00:00:00Z",
     "dueDate": "2024-12-02T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 845.0,
     "taxRate": 5.2,
     "taxAmount": 43.98,
     "discountAmount": 0,
     "totalAmount": 888.98,
-    "paidAmount": 0,
-    "balanceAmount": 888.98,
+    "paidAmount": 888.98,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item596_0",
@@ -20912,7 +20912,7 @@
     ],
     "notes": "Bill for ENOAH ISOLUTIONS INC services",
     "createdAt": "2023-05-19T00:00:00Z",
-    "updatedAt": "2023-05-19T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369173Z",
     "labDetails": [
       {
         "id": "bill_357_lab_services_17",
@@ -25469,14 +25469,14 @@
     "vendorName": "LONG TERM CARE GROUP INC",
     "billDate": "2024-09-06T00:00:00Z",
     "dueDate": "2024-09-28T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 1050.0,
     "taxRate": 8.5,
     "taxAmount": 89.44,
     "discountAmount": 11.1,
     "totalAmount": 1128.34,
-    "paidAmount": 0,
-    "balanceAmount": 1128.34,
+    "paidAmount": 1128.34,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item415_0",
@@ -25501,7 +25501,7 @@
     ],
     "notes": "Bill for LONG TERM CARE GROUP INC services",
     "createdAt": "2023-07-04T00:00:00Z",
-    "updatedAt": "2023-07-04T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369188Z",
     "labDetails": [
       {
         "id": "bill_437_lab1",
@@ -26295,14 +26295,14 @@
     "vendorName": "ENOAH ISOLUTIONS INC",
     "billDate": "2024-01-31T00:00:00Z",
     "dueDate": "2024-02-18T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 580.0,
     "taxRate": 9.2,
     "taxAmount": 53.38,
     "discountAmount": 0,
     "totalAmount": 633.38,
-    "paidAmount": 0,
-    "balanceAmount": 633.38,
+    "paidAmount": 633.38,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item3_0",
@@ -26327,7 +26327,7 @@
     ],
     "notes": "Bill for ENOAH ISOLUTIONS INC services",
     "createdAt": "2024-03-02T00:00:00Z",
-    "updatedAt": "2024-03-02T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369192Z",
     "labDetails": [
       {
         "id": "bill_450_lab2",
@@ -27033,14 +27033,14 @@
     "vendorName": "LONG TERM CARE GROUP INC",
     "billDate": "2024-10-20T00:00:00Z",
     "dueDate": "2024-11-11T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 900.0,
     "taxRate": 7.0,
     "taxAmount": 62.77,
     "discountAmount": 0,
     "totalAmount": 962.77,
-    "paidAmount": 0,
-    "balanceAmount": 962.77,
+    "paidAmount": 962.77,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item485_0",
@@ -27065,7 +27065,7 @@
     ],
     "notes": "Bill for LONG TERM CARE GROUP INC services",
     "createdAt": "2024-08-13T00:00:00Z",
-    "updatedAt": "2024-08-13T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369196Z",
     "labDetails": [
       {
         "id": "bill_462_lab_services_2",
@@ -27507,14 +27507,14 @@
     "vendorName": "EPIC SYSTEMS CORPORATION",
     "billDate": "2024-10-11T00:00:00Z",
     "dueDate": "2024-10-26T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 365.0,
     "taxRate": 8.8,
     "taxAmount": 32.07,
     "discountAmount": 0,
     "totalAmount": 397.07,
-    "paidAmount": 0,
-    "balanceAmount": 397.07,
+    "paidAmount": 397.07,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item515_0",
@@ -27539,7 +27539,7 @@
     ],
     "notes": "Bill for EPIC SYSTEMS CORPORATION services",
     "createdAt": "2024-09-27T00:00:00Z",
-    "updatedAt": "2024-09-27T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369198Z",
     "labDetails": [
       {
         "id": "bill_470_lab1",
@@ -27979,14 +27979,14 @@
     "vendorName": "AMERICAN PARA PROFESSIONAL",
     "billDate": "2024-08-15T00:00:00Z",
     "dueDate": "2024-09-01T00:00:00Z",
-    "status": "PENDING",
+    "status": "PAID",
     "subtotal": 295.0,
     "taxRate": 6.8,
     "taxAmount": 19.97,
     "discountAmount": 0.2,
     "totalAmount": 314.77,
-    "paidAmount": 0,
-    "balanceAmount": 314.77,
+    "paidAmount": 314.77,
+    "balanceAmount": 0,
     "lineItems": [
       {
         "id": "item360_0",
@@ -28021,7 +28021,7 @@
     ],
     "notes": "Bill for AMERICAN PARA PROFESSIONAL services",
     "createdAt": "2023-01-13T00:00:00Z",
-    "updatedAt": "2023-01-13T00:00:00Z",
+    "updatedAt": "2025-10-09T21:27:07.369201Z",
     "labDetails": [
       {
         "id": "bill_478_lab2",
