@@ -43,22 +43,6 @@
       </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="action-buttons">
-        <button class="action-btn view-btn" (click)="viewSelectedInvoices()">
-          <mat-icon>visibility</mat-icon>
-          View
-        </button>
-        <button class="action-btn approve-btn" (click)="approveSelectedInvoices()" [disabled]="!hasNonPaidInvoices()">
-          <mat-icon>check_circle</mat-icon>
-          Approve
-        </button>
-        <button class="action-btn deny-btn" (click)="denySelectedInvoices()" [disabled]="!hasNonPaidInvoices()">
-          <mat-icon>cancel</mat-icon>
-          Deny
-        </button>
-      </div>
-
       <!-- Invoices Table -->
       <div class="response-tiles">
         <div class="table-header">

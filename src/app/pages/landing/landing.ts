@@ -547,7 +547,7 @@ export class LandingComponent implements OnInit, AfterViewInit {
   }
 
   viewBillDetails(billId: string): void {
-    this.router.navigate(['/bills', billId]);
+    this.router.navigate(['/bills/view', billId]);
   }
 
   // Real data calculation methods

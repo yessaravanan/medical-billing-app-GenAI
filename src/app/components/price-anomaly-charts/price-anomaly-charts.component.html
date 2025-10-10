@@ -1,0 +1,220 @@
+<div class="price-anomaly-charts">
+  <!-- Quick Stats -->
+  <div class="quick-stats" *ngIf="stats">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.totalAnomalies }}</div>
+      <div class="stat-label">Total Anomalies</div>
+      <small>{{ stats.anomalyRate.toFixed(1) }}% anomaly rate</small>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.criticalAnomalies }}</div>
+      <div class="stat-label">Critical</div>
+      <small>Immediate attention needed</small>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">${{ stats.totalFinancialImpact.toFixed(0) }}</div>
+      <div class="stat-label">Financial Impact</div>
+      <small>Total overcharge amount</small>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.averageIncrease.toFixed(1) }}%</div>
+      <div class="stat-label">Avg Increase</div>
+      <small>Average price spike</small>
+    </div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="charts-grid">
+    <!-- Price Spike Scatter Plot -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>scatter_plot</mat-icon>
+          <h3>🚨 Price Spike Anomaly Detection</h3>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <h4>Price Anomaly Analysis</h4>
+            <p>Scatter plot showing base price vs actual price with severity color coding</p>
+            <div class="severity-legend">
+              <div class="legend-item critical">● Critical (100%+)</div>
+              <div class="legend-item high">● High (50-99%)</div>
+              <div class="legend-item medium">● Medium (30-49%)</div>
+              <div class="legend-item low">● Low (20-29%)</div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Severity Distribution Bar Chart -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>bar_chart</mat-icon>
+          <h3>📊 Anomaly Severity Distribution</h3>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <h4>Severity Breakdown</h4>
+            <div class="severity-bars">
+              <div class="severity-bar critical">
+                <span class="label">Critical</span>
+                <div class="bar" [style.width.%]="(stats?.criticalAnomalies || 0) / (stats?.totalAnomalies || 1) * 100">
+                  <span class="value">{{ stats?.criticalAnomalies || 0 }}</span>
+                </div>
+              </div>
+              <div class="severity-bar high">
+                <span class="label">High</span>
+                <div class="bar" [style.width.%]="(stats?.highAnomalies || 0) / (stats?.totalAnomalies || 1) * 100">
+                  <span class="value">{{ stats?.highAnomalies || 0 }}</span>
+                </div>
+              </div>
+              <div class="severity-bar medium">
+                <span class="label">Medium</span>
+                <div class="bar" [style.width.%]="(stats?.mediumAnomalies || 0) / (stats?.totalAnomalies || 1) * 100">
+                  <span class="value">{{ stats?.mediumAnomalies || 0 }}</span>
+                </div>
+              </div>
+              <div class="severity-bar low">
+                <span class="label">Low</span>
+                <div class="bar" [style.width.%]="(stats?.lowAnomalies || 0) / (stats?.totalAnomalies || 1) * 100">
+                  <span class="value">{{ stats?.lowAnomalies || 0 }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Vendor Risk Analysis -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>business</mat-icon>
+          <h3>🏢 Vendor Risk Analysis</h3>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <h4>Vendor Risk Scores</h4>
+            <p>Anomaly count and risk score by vendor</p>
+            <div class="vendor-list">
+              <div class="vendor-item" *ngFor="let vendor of vendorSummaries">
+                <div class="vendor-name">{{ vendor.vendorName }}</div>
+                <div class="vendor-stats">
+                  <span class="anomaly-count">{{ vendor.anomalyCount }} anomalies</span>
+                  <span class="risk-score">Risk: {{ vendor.riskScore.toFixed(1) }}/10</span>
+                </div>
+                <div class="vendor-impact">Impact: ${{ vendor.totalImpact.toFixed(0) }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Time Trend Analysis -->
+    <mat-card class="chart-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>trending_up</mat-icon>
+          <h3>📈 Time Trend Analysis</h3>
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <h4>Anomaly Trends</h4>
+            <p>Anomaly frequency over time</p>
+            <div class="trend-info">
+              <div class="trend-item">
+                <span class="label">Peak Month:</span>
+                <span class="value">{{ getPeakMonth() }}</span>
+              </div>
+              <div class="trend-item">
+                <span class="label">Trend:</span>
+                <span class="value" [class]="getTrendDirection()">{{ getTrendDirection() }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Top Anomalies List -->
+  <mat-card class="anomalies-list" *ngIf="anomalies.length > 0">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>warning</mat-icon>
+        <h3>🔍 Top Anomalies</h3>
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="anomaly-list">
+        <div class="anomaly-item" *ngFor="let anomaly of getTopAnomalies()">
+          <div class="anomaly-test">{{ anomaly.testName }}</div>
+          <div class="anomaly-details">
+            <span class="increase">+{{ anomaly.increasePercent.toFixed(1) }}%</span>
+            <span class="severity" [class]="anomaly.severity.toLowerCase()">{{ anomaly.severity }}</span>
+            <span class="vendor">{{ anomaly.vendorName }}</span>
+            <span class="date">{{ anomaly.date | date:'MMM dd, yyyy' }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Detailed Anomaly Table -->
+  <mat-card class="detailed-table" *ngIf="anomalies.length > 0">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>table_chart</mat-icon>
+        <h3>📋 Detailed Anomaly Analysis</h3>
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <div class="anomaly-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Name</th>
+                <th>Vendor</th>
+                <th>Base Price</th>
+                <th>Actual Price</th>
+                <th>Increase</th>
+                <th>Severity</th>
+                <th>Risk Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let anomaly of anomalies.slice(0, 10)">
+                <td>{{ anomaly.testName }}</td>
+                <td>{{ anomaly.vendorName }}</td>
+                <td>${{ anomaly.basePrice.toFixed(2) }}</td>
+                <td>${{ anomaly.actualPrice.toFixed(2) }}</td>
+                <td class="increase-amount">+${{ anomaly.increaseAmount.toFixed(2) }}</td>
+                <td>
+                  <span class="severity-badge" [class]="anomaly.severity.toLowerCase()">
+                    {{ anomaly.severity }}
+                  </span>
+                </td>
+                <td>{{ anomaly.riskScore.toFixed(1) }}</td>
+                <td>{{ anomaly.date | date:'MMM dd, yyyy' }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

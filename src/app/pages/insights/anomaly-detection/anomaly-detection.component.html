@@ -1,0 +1,219 @@
+<div class="anomaly-detection">
+  <!-- Header -->
+  <div class="detection-header">
+    <h1>🚨 Financial Anomaly Detection</h1>
+    <p>Comprehensive analysis of price spikes, payment delays, and cost variances</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Analyzing financial anomalies...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading" class="detection-content">
+    <!-- Overview Stats -->
+    <div class="overview-stats">
+      <mat-card class="overview-card">
+        <mat-card-content>
+          <div class="overview-header">
+            <h2>📊 Anomaly Overview</h2>
+            <button mat-raised-button color="primary" (click)="loadAllAnomalyData()">
+              <mat-icon>refresh</mat-icon>
+              Refresh Analysis
+            </button>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-item total">
+              <div class="stat-icon">
+                <mat-icon>analytics</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ summary.totalAnomalies }}</div>
+                <div class="stat-label">Total Anomalies</div>
+              </div>
+            </div>
+
+            <div class="stat-item critical">
+              <div class="stat-icon">
+                <mat-icon>error</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ summary.criticalCount }}</div>
+                <div class="stat-label">Critical</div>
+              </div>
+            </div>
+
+            <div class="stat-item high">
+              <div class="stat-icon">
+                <mat-icon>warning</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ summary.highCount }}</div>
+                <div class="stat-label">High Severity</div>
+              </div>
+            </div>
+
+            <div class="stat-item financial">
+              <div class="stat-icon">
+                <mat-icon>attach_money</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ formatCurrency(summary.totalFinancialImpact) }}</div>
+                <div class="stat-label">Financial Impact</div>
+              </div>
+            </div>
+
+            <div class="stat-item risk">
+              <div class="stat-icon">
+                <mat-icon>security</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ summary.averageRiskScore.toFixed(1) }}</div>
+                <div class="stat-label">Avg Risk Score</div>
+              </div>
+            </div>
+
+            <div class="stat-item vendor">
+              <div class="stat-icon">
+                <mat-icon>business</mat-icon>
+              </div>
+              <div class="stat-content">
+                <div class="stat-value">{{ summary.topVendor }}</div>
+                <div class="stat-label">Top Risk Vendor</div>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Tabbed Analysis -->
+    <mat-tab-group class="analysis-tabs">
+      <!-- Price Spikes Tab -->
+      <mat-tab label="Price Spikes">
+        <div class="tab-content">
+          <div class="tab-header">
+            <h3>💸 Unusual Price Spikes</h3>
+            <p>Detection of unexpected cost increases and pricing irregularities</p>
+          </div>
+          
+          <app-price-anomaly-charts
+            [anomalies]="anomalies"
+            [stats]="stats"
+            [vendorSummaries]="vendorSummaries">
+          </app-price-anomaly-charts>
+        </div>
+      </mat-tab>
+
+      <!-- Payment Delays Tab -->
+      <mat-tab label="Payment Delays">
+        <div class="tab-content">
+          <div class="tab-header">
+            <h3>⏰ Payment Delays</h3>
+            <p>Identification of late payments and collection issues</p>
+          </div>
+          
+          <mat-card class="analysis-card">
+            <mat-card-content>
+              <div class="analysis-placeholder">
+                <mat-icon>schedule</mat-icon>
+                <h4>Payment Delay Analysis</h4>
+                <p>Advanced payment delay detection algorithms will be implemented here.</p>
+                <div class="feature-coming">
+                  <mat-chip-set>
+                    <mat-chip>Due Date Analysis</mat-chip>
+                    <mat-chip>Collection Patterns</mat-chip>
+                    <mat-chip>Late Payment Trends</mat-chip>
+                  </mat-chip-set>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+
+      <!-- Cost Variances Tab -->
+      <mat-tab label="Cost Variances">
+        <div class="tab-content">
+          <div class="tab-header">
+            <h3>📊 Cost Variances</h3>
+            <p>Tracking of budget deviations and unexpected expenses</p>
+          </div>
+          
+          <mat-card class="analysis-card">
+            <mat-card-content>
+              <div class="analysis-placeholder">
+                <mat-icon>trending_up</mat-icon>
+                <h4>Cost Variance Analysis</h4>
+                <p>Comprehensive cost variance detection and analysis tools.</p>
+                <div class="feature-coming">
+                  <mat-chip-set>
+                    <mat-chip>Budget vs Actual</mat-chip>
+                    <mat-chip>Variance Trends</mat-chip>
+                    <mat-chip>Cost Optimization</mat-chip>
+                  </mat-chip-set>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+    <!-- Recent Anomalies -->
+    <mat-card class="recent-anomalies" *ngIf="summary.recentAnomalies.length > 0">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>history</mat-icon>
+          Recent Anomalies
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="anomaly-list">
+          <div class="anomaly-item" *ngFor="let anomaly of summary.recentAnomalies">
+            <div class="anomaly-icon" [style.color]="getSeverityColor(anomaly.severity)">
+              <mat-icon>{{ getSeverityIcon(anomaly.severity) }}</mat-icon>
+            </div>
+            <div class="anomaly-content">
+              <div class="anomaly-header">
+                <span class="test-name">{{ anomaly.testName }}</span>
+                <span class="severity-badge" [style.background-color]="getSeverityColor(anomaly.severity)">
+                  {{ anomaly.severity }}
+                </span>
+              </div>
+              <div class="anomaly-details">
+                <span class="vendor">{{ anomaly.vendorName }}</span>
+                <span class="increase">+{{ formatPercentage(anomaly.increasePercent) }}</span>
+                <span class="date">{{ anomaly.date | date:'MMM dd, yyyy' }}</span>
+              </div>
+            </div>
+            <div class="anomaly-impact">
+              <span class="impact-amount">{{ formatCurrency(anomaly.increaseAmount) }}</span>
+              <span class="risk-score">Risk: {{ anomaly.riskScore.toFixed(1) }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- No Anomalies Message -->
+    <div *ngIf="summary.totalAnomalies === 0" class="no-anomalies">
+      <mat-card>
+        <mat-card-content>
+          <div class="no-anomalies-content">
+            <mat-icon>check_circle</mat-icon>
+            <h3>✅ No Anomalies Detected</h3>
+            <p>Your financial data appears to be within normal parameters.</p>
+            <button mat-raised-button color="primary" (click)="loadAllAnomalyData()">
+              <mat-icon>refresh</mat-icon>
+              Re-analyze Data
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>

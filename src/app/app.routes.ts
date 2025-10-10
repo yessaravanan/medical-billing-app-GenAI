@@ -42,6 +42,14 @@ export const routes: Routes = [
     path: 'insights',
     loadComponent: () => import('./pages/insights/insights').then(m => m.InsightsComponent)
   },
+  // {
+  //   path: 'anomaly-detection',
+  //   loadComponent: () => import('./pages/insights/anomaly-detection/anomaly-detection.component').then(m => m.AnomalyDetectionComponent)
+  // // },
+  // {
+  //   path: 'price-anomalies',
+  //   loadComponent: () => import('./pages/insights/price-anomaly-dashboard/price-anomaly-dashboard.component').then(m => m.PriceAnomalyDashboardComponent)
+  // },
   // analytics route removed per request
   {
     path: '**',

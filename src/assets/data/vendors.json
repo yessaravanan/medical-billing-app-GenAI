@@ -107,7 +107,7 @@
         "testType": "BLOOD",
         "testName": "Comprehensive Metabolic Panel",
         "description": "Comprehensive Metabolic Panel",
-        "price": 175.0,
+        "price": 150.0,
         "duration": "24-48 hours",
         "isAvailable": true
       },
@@ -116,7 +116,7 @@
         "testType": "URINE",
         "testName": "Microalbumin Test",
         "description": "Microalbumin Test",
-        "price": 95.0,
+        "price": 275.0,
         "duration": "24 hours",
         "isAvailable": true
       }
@@ -150,6 +150,15 @@
         "description": "Hepatitis Panel",
         "price": 225.0,
         "duration": "3-5 days",
+        "isAvailable": true
+      },
+      {
+        "id": "lab2",
+        "testType": "BLOOD",
+        "testName": "Lab Services",
+        "description": "Lab Services",
+        "price": 175.0,
+        "duration": "24-48 hours",
         "isAvailable": true
       },
       {

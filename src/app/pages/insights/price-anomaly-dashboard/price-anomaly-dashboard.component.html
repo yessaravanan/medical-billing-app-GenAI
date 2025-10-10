@@ -1,0 +1,184 @@
+<div class="price-anomaly-dashboard">
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1>🚨 Price Anomaly Detection Dashboard</h1>
+    <p>Advanced price spike detection and analysis for medical billing anomalies</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Analyzing price anomalies...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading" class="dashboard-content">
+    <!-- Filters -->
+    <mat-card class="filters-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>filter_list</mat-icon>
+          Filters & Controls
+        </mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="filters-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Severity</mat-label>
+            <mat-select [(ngModel)]="selectedSeverity">
+              <mat-option value="all">All Severities</mat-option>
+              <mat-option value="critical">Critical</mat-option>
+              <mat-option value="high">High</mat-option>
+              <mat-option value="medium">Medium</mat-option>
+              <mat-option value="low">Low</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Vendor</mat-label>
+            <mat-select [(ngModel)]="selectedVendor">
+              <mat-option value="all">All Vendors</mat-option>
+              <mat-option *ngFor="let vendor of uniqueVendors" [value]="vendor">
+                {{ vendor }}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Start Date</mat-label>
+            <input matInput [matDatepicker]="startPicker" [(ngModel)]="dateRange.start">
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>End Date</mat-label>
+            <input matInput [matDatepicker]="endPicker" [(ngModel)]="dateRange.end">
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+
+          <div class="filter-actions">
+            <button mat-raised-button color="primary" (click)="loadData()">
+              <mat-icon>refresh</mat-icon>
+              Refresh
+            </button>
+            <button mat-button (click)="clearFilters()">
+              <mat-icon>clear</mat-icon>
+              Clear Filters
+            </button>
+            <button mat-raised-button color="accent" (click)="exportData()">
+              <mat-icon>download</mat-icon>
+              Export CSV
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid" *ngIf="stats">
+      <mat-card class="stat-card critical">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>warning</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ filteredStats.criticalAnomalies }}</div>
+            <div class="stat-label">Critical Anomalies</div>
+            <small>Immediate attention required</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card high">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>error</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ filteredStats.highAnomalies }}</div>
+            <div class="stat-label">High Severity</div>
+            <small>Significant price spikes</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card medium">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>trending_up</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ filteredStats.mediumAnomalies }}</div>
+            <div class="stat-label">Medium Severity</div>
+            <small>Moderate increases</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card financial">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>attach_money</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">${{ filteredStats.totalFinancialImpact.toFixed(0) }}</div>
+            <div class="stat-label">Financial Impact</div>
+            <small>Total overcharge amount</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card rate">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>analytics</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ filteredStats.averageIncrease.toFixed(1) }}%</div>
+            <div class="stat-label">Average Increase</div>
+            <small>Mean price spike percentage</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card anomaly-rate">
+        <mat-card-content>
+          <div class="stat-icon">
+            <mat-icon>percent</mat-icon>
+          </div>
+          <div class="stat-content">
+            <div class="stat-value">{{ filteredStats.anomalyRate.toFixed(1) }}%</div>
+            <div class="stat-label">Anomaly Rate</div>
+            <small>Percentage of anomalous transactions</small>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Charts Section -->
+    <app-price-anomaly-charts
+      [anomalies]="filteredAnomalies"
+      [stats]="filteredStats"
+      [vendorSummaries]="vendorSummaries">
+    </app-price-anomaly-charts>
+
+    <!-- No Anomalies Message -->
+    <div *ngIf="filteredAnomalies.length === 0" class="no-anomalies">
+      <mat-card>
+        <mat-card-content>
+          <div class="no-anomalies-content">
+            <mat-icon>check_circle</mat-icon>
+            <h3>✅ No Anomalies Found</h3>
+            <p>No price anomalies detected for the selected filters.</p>
+            <button mat-raised-button color="primary" (click)="clearFilters()">
+              <mat-icon>refresh</mat-icon>
+              Clear Filters
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+</div>
