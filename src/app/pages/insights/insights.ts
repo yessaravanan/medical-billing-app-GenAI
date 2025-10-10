@@ -575,22 +575,28 @@ export class InsightsComponent implements OnInit {
     // Create correlation data by matching bills with payments
     const correlationData = [];
     
-    // Take a sample of bills and match with corresponding payments
-    const sampleSize = Math.min(20, this.bills.length, this.payments.length);
+    // Create a map of payments by billId for efficient lookup
+    const paymentMap = new Map();
+    this.payments.forEach(payment => {
+      paymentMap.set(payment.billId, payment);
+    });
     
-    for (let i = 0; i < sampleSize; i++) {
-      const bill = this.bills[i];
-      const payment = this.payments[i];
+    // Process all bills that have corresponding payments
+    let processedCount = 0;
+    const maxSamples = 100; // Increased sample size to capture more anomalies
+    
+    for (const bill of this.bills) {
+      if (processedCount >= maxSamples) break;
       
-             // Check if amounts are valid numbers
-             const billAmount = parseFloat(bill.totalAmount) || 0;
-             const paymentAmount = parseFloat(payment.amount) || 0;
-             
-             console.log(`Processing bill ${i}: totalAmount=${bill.totalAmount}, amount=${bill.amount}, parsed=${billAmount}`);
-             console.log(`Processing payment ${i}: amount=${payment.amount}, parsed=${paymentAmount}`);
+      const payment = paymentMap.get(bill.id);
+      if (!payment) continue;
+      
+      // Check if amounts are valid numbers
+      const billAmount = parseFloat(bill.totalAmount) || 0;
+      const paymentAmount = parseFloat(payment.amount) || 0;
       
       if (billAmount === 0 && paymentAmount === 0) {
-        console.log('Skipping invalid data at index', i, 'bill:', bill, 'payment:', payment);
+        console.log('Skipping invalid data for bill:', bill.billNumber, 'payment:', payment.paymentNumber);
         continue;
       }
       
@@ -609,12 +615,23 @@ export class InsightsComponent implements OnInit {
         billAmount: billAmount,
         paymentAmount: paymentAmount,
         vendor: vendor,
-        status: status
+        status: status,
+        billNumber: bill.billNumber,
+        paymentNumber: payment.paymentNumber
       });
+      
+      processedCount++;
     }
 
     console.log('Generated correlation data:', correlationData.length, 'data points');
     console.log('Sample data points:', correlationData.slice(0, 3));
+    
+    // Count anomalies
+    const underpaid = correlationData.filter(d => d.status === 'underpaid').length;
+    const overpaid = correlationData.filter(d => d.status === 'overpaid').length;
+    const normal = correlationData.filter(d => d.status === 'normal').length;
+    
+    console.log(`Anomaly counts - Underpaid: ${underpaid}, Overpaid: ${overpaid}, Normal: ${normal}`);
     
     // If no valid data was generated, return fallback
     if (correlationData.length === 0) {
@@ -834,141 +851,12 @@ export class InsightsComponent implements OnInit {
 
   drawZoomedBillPaymentScatterPlot(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any[]): void {
     console.log('Drawing zoomed Bill vs Payment Correlation scatter plot with', data.length, 'data points');
-    console.log('Canvas context:', ctx);
-    console.log('Canvas element:', canvas);
-    console.log('Data:', data);
     
-    if (!data || data.length === 0) {
-      console.log('No data available, drawing no data message');
-      this.drawNoDataMessage(ctx, canvas, 'No correlation data available');
-      return;
-    }
-
-    const margin = { top: 50, right: 40, bottom: 120, left: 100 };
-    const chartWidth = canvas.width - margin.left - margin.right;
-    const chartHeight = canvas.height - margin.top - margin.bottom;
-
-    // Set up the chart area
-    ctx.save();
-    ctx.translate(margin.left, margin.top);
-
-    // Calculate scales
-    const billAmounts = data.map(d => d.billAmount);
-    const paymentAmounts = data.map(d => d.paymentAmount);
-    const maxBill = Math.max(...billAmounts);
-    const maxPayment = Math.max(...paymentAmounts);
-    const maxValue = Math.max(maxBill, maxPayment);
-
-    const xScale = (value: number) => (value / maxValue) * chartWidth;
-    const yScale = (value: number) => chartHeight - (value / maxValue) * chartHeight;
-
-    // Draw axes
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2;
+    // Draw the base chart first
+    this.drawZoomedBillPaymentScatterPlotBase(ctx, canvas, data);
     
-    // X-axis (Bill Amount)
-    ctx.beginPath();
-    ctx.moveTo(0, chartHeight);
-    ctx.lineTo(chartWidth, chartHeight);
-    ctx.stroke();
-    
-    // Y-axis (Payment Amount)
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, chartHeight);
-    ctx.stroke();
-
-    // Draw axis labels with smaller font
-    ctx.fillStyle = '#333';
-    ctx.font = '12px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('Bill Amount ($)', chartWidth / 2, chartHeight + 25);
-    
-    ctx.save();
-    ctx.translate(-40, chartHeight / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText('Payment Amount ($)', 0, 0);
-    ctx.restore();
-
-    // Draw axis values/tick marks
-    ctx.font = '10px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#666';
-    
-    // X-axis values
-    for (let i = 0; i <= 5; i++) {
-      const value = (i / 5) * maxValue;
-      const x = (i / 5) * chartWidth;
-      ctx.fillText(`$${Math.round(value)}`, x, chartHeight + 15);
-    }
-    
-    // Y-axis values
-    ctx.textAlign = 'right';
-    for (let i = 0; i <= 5; i++) {
-      const value = (i / 5) * maxValue;
-      const y = chartHeight - (i / 5) * chartHeight;
-      ctx.fillText(`$${Math.round(value)}`, -10, y + 3);
-    }
-
-    // Draw grid lines
-    ctx.strokeStyle = '#ddd';
-    ctx.lineWidth = 1;
-    for (let i = 0; i <= 5; i++) {
-      const x = (i / 5) * chartWidth;
-      const y = (i / 5) * chartHeight;
-      
-      // Vertical grid lines
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, chartHeight);
-      ctx.stroke();
-      
-      // Horizontal grid lines
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(chartWidth, y);
-      ctx.stroke();
-    }
-
-           // Draw data points
-           data.forEach((point, index) => {
-             const x = xScale(point.billAmount);
-             const y = yScale(point.paymentAmount);
-             
-             // Color based on actual bill vs payment comparison
-             let color = '#4CAF50'; // Green for normal (bill = payment)
-             if (point.billAmount > point.paymentAmount) {
-               color = '#FF9800'; // Orange for underpaid (bill > payment)
-             } else if (point.billAmount < point.paymentAmount) {
-               color = '#F44336'; // Red for overpaid (bill < payment)
-             }
-      
-      // Draw circle
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, y, 6, 0, 2 * Math.PI);
-      ctx.fill();
-      
-      // Draw border
-      ctx.strokeStyle = '#333';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-
-    // Draw perfect correlation line (45-degree line)
-    ctx.strokeStyle = '#2196F3';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(0, chartHeight);
-    ctx.lineTo(chartWidth, 0);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Draw legend (positioned to avoid truncation)
-    this.drawZoomedCorrelationLegend(ctx, chartWidth, chartHeight);
-
-    ctx.restore();
+    // Add hover functionality to the zoomed chart
+    this.addZoomedBillPaymentHoverFunctionality(canvas, data);
   }
 
   drawZoomedCorrelationLegend(ctx: CanvasRenderingContext2D, chartWidth: number, chartHeight: number): void {
@@ -2481,6 +2369,15 @@ export class InsightsComponent implements OnInit {
       return;
     }
 
+    // Draw the base chart first
+    this.drawBillPaymentScatterPlotBase(ctx, canvas, data);
+
+    // Add hover functionality after drawing
+    this.addBillPaymentHoverFunctionality(canvas, data);
+  }
+
+  // Base method for drawing the chart without hover functionality
+  drawBillPaymentScatterPlotBase(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any[]): void {
     const margin = { top: 50, right: 40, bottom: 120, left: 100 };
     const chartWidth = canvas.width - margin.left - margin.right;
     const chartHeight = canvas.height - margin.top - margin.bottom;
@@ -2597,9 +2494,7 @@ export class InsightsComponent implements OnInit {
       ctx.lineWidth = 2; // Increased border width
       ctx.stroke();
       
-      // Store point data for click handling
-      (point as any).x = x;
-      (point as any).y = y;
+     // Coordinates are stored for hover detection in addBillPaymentHoverFunctionality
     });
 
     // Draw perfect correlation line (45-degree line)
@@ -2671,5 +2566,562 @@ export class InsightsComponent implements OnInit {
     ctx.font = '16px Arial';
     ctx.textAlign = 'center';
     ctx.fillText(message, canvas.width / 2, canvas.height / 2);
+  }
+
+  // Add hover functionality for Bill vs Payment Correlation chart
+  addBillPaymentHoverFunctionality(canvas: HTMLCanvasElement, data: any[]): void {
+    // Only add hover functionality to the main chart, not the zoomed modal
+    if (canvas.width > 600) {
+      console.log('Skipping hover functionality for zoomed modal canvas');
+      return;
+    }
+
+    let hoveredPoint: any = null;
+    let tooltipVisible = false;
+
+    const margin = { top: 50, right: 40, bottom: 120, left: 100 };
+    const chartWidth = canvas.width - margin.left - margin.right;
+    const chartHeight = canvas.height - margin.top - margin.bottom;
+
+    // Calculate scales
+    const billAmounts = data.map(d => d.billAmount);
+    const paymentAmounts = data.map(d => d.paymentAmount);
+    const maxBill = Math.max(...billAmounts);
+    const maxPayment = Math.max(...paymentAmounts);
+    const maxValue = Math.max(maxBill, maxPayment);
+
+    const xScale = (value: number) => (value / maxValue) * chartWidth;
+    const yScale = (value: number) => chartHeight - (value / maxValue) * chartHeight;
+
+           // Store point positions for hover detection (in absolute canvas coordinates)
+           data.forEach((point, index) => {
+             const relativeX = xScale(point.billAmount);
+             const relativeY = yScale(point.paymentAmount);
+             (point as any).x = margin.left + relativeX;
+             (point as any).y = margin.top + relativeY;
+             (point as any).index = index;
+             
+             // Debug first few points
+             if (index < 3) {
+               console.log(`DEBUG_HOVER_INIT: Point ${index} - billAmount: ${point.billAmount}, paymentAmount: ${point.paymentAmount}`);
+               console.log(`DEBUG_HOVER_INIT: relativeX: ${relativeX}, relativeY: ${relativeY}`);
+               console.log(`DEBUG_HOVER_INIT: margin.left: ${margin.left}, margin.top: ${margin.top}`);
+               console.log(`DEBUG_HOVER_INIT: absolute point.x: ${(point as any).x}, point.y: ${(point as any).y}`);
+             }
+           });
+
+    console.log('Setting up hover functionality for main chart with', data.length, 'points');
+    console.log('Canvas dimensions:', canvas.width, 'x', canvas.height);
+    console.log('Chart dimensions:', chartWidth, 'x', chartHeight);
+    console.log('Sample point coordinates:', data.slice(0, 3).map(p => ({ x: (p as any).x, y: (p as any).y })));
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = event.clientX - rect.left;
+      const mouseY = event.clientY - rect.top;
+
+      console.log('Mouse move detected:', mouseX, mouseY);
+
+             // Find the closest point within hover radius
+             const hoverRadius = 25; // Increased radius for better hover detection
+             let closestPoint: any = null;
+             let minDistance = Infinity;
+
+             data.forEach((point, index) => {
+               const distance = Math.sqrt(
+                 Math.pow(mouseX - (point as any).x, 2) + Math.pow(mouseY - (point as any).y, 2)
+               );
+               
+               // Debug first few points
+               if (index < 3) {
+                 console.log(`Point ${index}: mouse(${mouseX},${mouseY}) point(${(point as any).x},${(point as any).y}) distance=${distance.toFixed(2)}`);
+               }
+               
+               if (distance < hoverRadius && distance < minDistance) {
+                 minDistance = distance;
+                 closestPoint = point;
+                 console.log(`Found closer point: ${point.billNumber} at distance ${distance.toFixed(2)}`);
+               }
+             });
+
+      console.log('Closest point found:', closestPoint ? closestPoint.billNumber : 'none', 'distance:', minDistance);
+
+             if (closestPoint !== hoveredPoint) {
+               hoveredPoint = closestPoint;
+               if (hoveredPoint) {
+                 // Store mouse coordinates with the hovered point for tooltip positioning
+                 (hoveredPoint as any).mouseX = mouseX;
+                 (hoveredPoint as any).mouseY = mouseY;
+               }
+               tooltipVisible = hoveredPoint !== null;
+               console.log('Redrawing chart with hover point:', hoveredPoint ? hoveredPoint.billNumber : 'none');
+               this.redrawBillPaymentChart(canvas, data, hoveredPoint);
+             }
+    };
+
+    const handleMouseLeave = () => {
+      hoveredPoint = null;
+      tooltipVisible = false;
+      this.redrawBillPaymentChart(canvas, data, null);
+    };
+
+    // Remove existing event listeners to prevent duplicates
+    canvas.removeEventListener('mousemove', handleMouseMove);
+    canvas.removeEventListener('mouseleave', handleMouseLeave);
+    
+    // Add new event listeners
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseleave', handleMouseLeave);
+  }
+
+  // Redraw the chart with hover effects
+  redrawBillPaymentChart(canvas: HTMLCanvasElement, data: any[], hoveredPoint: any): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Redraw the chart (without hover functionality to avoid recursion)
+    this.drawBillPaymentScatterPlotBase(ctx, canvas, data);
+
+    // Draw hover effects
+    if (hoveredPoint) {
+      this.drawHoverEffects(ctx, canvas, hoveredPoint, data);
+    }
+  }
+
+         // Draw hover effects and tooltip
+         drawHoverEffects(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, hoveredPoint: any, data: any[]): void {
+           // Use the pre-calculated absolute coordinates stored on the hoveredPoint
+           const x = (hoveredPoint as any).x;
+           const y = (hoveredPoint as any).y;
+           
+           console.log('Drawing hover effects at absolute coordinates:', x, y);
+
+    // Draw highlighted point with larger circle
+    ctx.save();
+    ctx.fillStyle = this.getHoverColor(hoveredPoint.status);
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+           // Draw tooltip using mouse coordinates if available
+           const tooltipX = (hoveredPoint as any).mouseX || x;
+           const tooltipY = (hoveredPoint as any).mouseY || y;
+           this.drawTooltip(ctx, hoveredPoint, tooltipX, tooltipY, canvas.width, canvas.height);
+  }
+
+  // Get hover color based on status
+  getHoverColor(status: string): string {
+    switch (status) {
+      case 'underpaid': return '#FF9800';
+      case 'overpaid': return '#F44336';
+      default: return '#4CAF50';
+    }
+  }
+
+         // Draw tooltip with point details
+         drawTooltip(ctx: CanvasRenderingContext2D, point: any, x: number, y: number, canvasWidth: number, canvasHeight: number): void {
+           console.log('Drawing tooltip for point:', point.billNumber, 'at position:', x, y);
+           
+           const tooltipWidth = 200;
+           const tooltipHeight = 120;
+           const padding = 10;
+           
+           // Calculate tooltip position relative to mouse cursor (not point position)
+           // Use the mouse coordinates from the hover detection
+           const mouseX = (point as any).mouseX || x;
+           const mouseY = (point as any).mouseY || y;
+           
+           let tooltipX = mouseX + 20;
+           let tooltipY = mouseY - tooltipHeight - 10;
+           
+           // Ensure tooltip stays within canvas bounds
+           if (tooltipX + tooltipWidth > canvasWidth) {
+             tooltipX = mouseX - tooltipWidth - 20;
+           }
+           if (tooltipY < 0) {
+             tooltipY = mouseY + 20;
+           }
+           
+           // Additional boundary checks
+           if (tooltipX < 0) tooltipX = 10;
+           if (tooltipY < 0) tooltipY = 10;
+
+           // Draw tooltip background
+           ctx.save();
+           ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+           ctx.fillRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+           
+           // Draw tooltip border
+           ctx.strokeStyle = '#fff';
+           ctx.lineWidth = 2;
+           ctx.strokeRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+           
+           // Draw tooltip content
+           ctx.fillStyle = '#fff';
+           ctx.font = 'bold 12px Arial';
+           ctx.textAlign = 'left';
+           
+           const lines = [
+             `Bill: ${point.billNumber || 'N/A'}`,
+             `Payment: ${point.paymentNumber || 'N/A'}`,
+             `Bill Amount: $${point.billAmount.toFixed(2)}`,
+             `Payment Amount: $${point.paymentAmount.toFixed(2)}`,
+             `Vendor: ${point.vendor}`,
+             `Status: ${point.status.toUpperCase()}`
+           ];
+           
+           lines.forEach((line, index) => {
+             ctx.fillText(line, tooltipX + padding, tooltipY + 20 + (index * 16));
+           });
+           
+           ctx.restore();
+         }
+
+  // Add hover functionality for zoomed Bill vs Payment Correlation chart
+  addZoomedBillPaymentHoverFunctionality(canvas: HTMLCanvasElement, data: any[]): void {
+    console.log('Setting up hover functionality for zoomed chart with', data.length, 'points');
+    console.log('Zoomed canvas dimensions:', canvas.width, 'x', canvas.height);
+
+    let hoveredPoint: any = null;
+    let tooltipVisible = false;
+
+    const margin = { top: 50, right: 40, bottom: 120, left: 100 };
+    const chartWidth = canvas.width - margin.left - margin.right;
+    const chartHeight = canvas.height - margin.top - margin.bottom;
+
+    // Calculate scales
+    const billAmounts = data.map(d => d.billAmount);
+    const paymentAmounts = data.map(d => d.paymentAmount);
+    const maxBill = Math.max(...billAmounts);
+    const maxPayment = Math.max(...paymentAmounts);
+    const maxValue = Math.max(maxBill, maxPayment);
+
+    const xScale = (value: number) => (value / maxValue) * chartWidth;
+    const yScale = (value: number) => chartHeight - (value / maxValue) * chartHeight;
+
+    // Store point positions for hover detection (in absolute canvas coordinates)
+    data.forEach((point, index) => {
+      const relativeX = xScale(point.billAmount);
+      const relativeY = yScale(point.paymentAmount);
+      (point as any).x = margin.left + relativeX;
+      (point as any).y = margin.top + relativeY;
+      (point as any).index = index;
+      
+      // Debug first few points
+      if (index < 3) {
+        console.log(`DEBUG_ZOOM_HOVER_INIT: Point ${index} - billAmount: ${point.billAmount}, paymentAmount: ${point.paymentAmount}`);
+        console.log(`DEBUG_ZOOM_HOVER_INIT: relativeX: ${relativeX}, relativeY: ${relativeY}`);
+        console.log(`DEBUG_ZOOM_HOVER_INIT: margin.left: ${margin.left}, margin.top: ${margin.top}`);
+        console.log(`DEBUG_ZOOM_HOVER_INIT: absolute point.x: ${(point as any).x}, point.y: ${(point as any).y}`);
+      }
+    });
+
+    console.log('Zoomed chart dimensions:', chartWidth, 'x', chartHeight);
+    console.log('Sample zoomed point coordinates:', data.slice(0, 3).map(p => ({ x: (p as any).x, y: (p as any).y })));
+
+    const handleMouseMove = (event: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = event.clientX - rect.left;
+      const mouseY = event.clientY - rect.top;
+
+      console.log('Zoomed chart mouse move detected:', mouseX, mouseY);
+
+      // Find the closest point within hover radius
+      const hoverRadius = 25; // Same radius as main chart
+      let closestPoint: any = null;
+      let minDistance = Infinity;
+
+      data.forEach((point, index) => {
+        const distance = Math.sqrt(
+          Math.pow(mouseX - (point as any).x, 2) + Math.pow(mouseY - (point as any).y, 2)
+        );
+        
+        // Debug first few points
+        if (index < 3) {
+          console.log(`Zoomed Point ${index}: mouse(${mouseX},${mouseY}) point(${(point as any).x},${(point as any).y}) distance=${distance.toFixed(2)}`);
+        }
+        
+        if (distance < hoverRadius && distance < minDistance) {
+          minDistance = distance;
+          closestPoint = point;
+          console.log(`Found closer zoomed point: ${point.billNumber} at distance ${distance.toFixed(2)}`);
+        }
+      });
+
+      console.log('Zoomed closest point found:', closestPoint ? closestPoint.billNumber : 'none', 'distance:', minDistance);
+
+      if (closestPoint !== hoveredPoint) {
+        hoveredPoint = closestPoint;
+        if (hoveredPoint) {
+          // Store mouse coordinates with the hovered point for tooltip positioning
+          (hoveredPoint as any).mouseX = mouseX;
+          (hoveredPoint as any).mouseY = mouseY;
+        }
+        tooltipVisible = hoveredPoint !== null;
+        console.log('Redrawing zoomed chart with hover point:', hoveredPoint ? hoveredPoint.billNumber : 'none');
+        this.redrawZoomedBillPaymentChart(canvas, data, hoveredPoint);
+      }
+    };
+
+    const handleMouseLeave = () => {
+      hoveredPoint = null;
+      tooltipVisible = false;
+      this.redrawZoomedBillPaymentChart(canvas, data, null);
+    };
+
+    // Remove existing event listeners to prevent duplicates
+    canvas.removeEventListener('mousemove', handleMouseMove);
+    canvas.removeEventListener('mouseleave', handleMouseLeave);
+    
+    // Add new event listeners
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseleave', handleMouseLeave);
+  }
+
+  // Redraw the zoomed chart with hover effects
+  redrawZoomedBillPaymentChart(canvas: HTMLCanvasElement, data: any[], hoveredPoint: any): void {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Redraw the zoomed chart
+    this.drawZoomedBillPaymentScatterPlotBase(ctx, canvas, data);
+
+    // Draw hover effects
+    if (hoveredPoint) {
+      this.drawZoomedHoverEffects(ctx, canvas, hoveredPoint, data);
+    }
+  }
+
+  // Base method for drawing the zoomed chart without hover functionality
+  drawZoomedBillPaymentScatterPlotBase(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any[]): void {
+    console.log('Drawing zoomed Bill vs Payment Correlation scatter plot base with', data.length, 'data points');
+    
+    if (!data || data.length === 0) {
+      console.log('No data available, drawing no data message');
+      this.drawNoDataMessage(ctx, canvas, 'No correlation data available');
+      return;
+    }
+
+    const margin = { top: 50, right: 40, bottom: 120, left: 100 };
+    const chartWidth = canvas.width - margin.left - margin.right;
+    const chartHeight = canvas.height - margin.top - margin.bottom;
+
+    // Set up the chart area
+    ctx.save();
+    ctx.translate(margin.left, margin.top);
+
+    // Calculate scales
+    const billAmounts = data.map(d => d.billAmount);
+    const paymentAmounts = data.map(d => d.paymentAmount);
+    const maxBill = Math.max(...billAmounts);
+    const maxPayment = Math.max(...paymentAmounts);
+    const maxValue = Math.max(maxBill, maxPayment);
+
+    const xScale = (value: number) => (value / maxValue) * chartWidth;
+    const yScale = (value: number) => chartHeight - (value / maxValue) * chartHeight;
+
+    // Draw axes
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 2;
+    
+    // X-axis (Bill Amount)
+    ctx.beginPath();
+    ctx.moveTo(0, chartHeight);
+    ctx.lineTo(chartWidth, chartHeight);
+    ctx.stroke();
+    
+    // Y-axis (Payment Amount)
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, chartHeight);
+    ctx.stroke();
+
+    // Draw axis labels with smaller font
+    ctx.fillStyle = '#333';
+    ctx.font = '12px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Bill Amount ($)', chartWidth / 2, chartHeight + 25);
+    
+    ctx.save();
+    ctx.translate(-40, chartHeight / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Payment Amount ($)', 0, 0);
+    ctx.restore();
+
+    // Draw axis values/tick marks
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#666';
+    
+    // X-axis values
+    for (let i = 0; i <= 5; i++) {
+      const value = (i / 5) * maxValue;
+      const x = (i / 5) * chartWidth;
+      ctx.fillText(`$${Math.round(value)}`, x, chartHeight + 15);
+    }
+    
+    // Y-axis values
+    ctx.textAlign = 'right';
+    for (let i = 0; i <= 5; i++) {
+      const value = (i / 5) * maxValue;
+      const y = chartHeight - (i / 5) * chartHeight;
+      ctx.fillText(`$${Math.round(value)}`, -10, y + 3);
+    }
+
+    // Draw grid lines
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 5; i++) {
+      const x = (i / 5) * chartWidth;
+      const y = (i / 5) * chartHeight;
+      
+      // Vertical grid lines
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, chartHeight);
+      ctx.stroke();
+      
+      // Horizontal grid lines
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(chartWidth, y);
+      ctx.stroke();
+    }
+
+    // Draw data points
+    data.forEach((point, index) => {
+      const x = xScale(point.billAmount);
+      const y = yScale(point.paymentAmount);
+      
+      // Color based on actual bill vs payment comparison
+      let color = '#4CAF50'; // Green for normal (bill = payment)
+      if (point.billAmount > point.paymentAmount) {
+        color = '#FF9800'; // Orange for underpaid (bill > payment)
+      } else if (point.billAmount < point.paymentAmount) {
+        color = '#F44336'; // Red for overpaid (bill < payment)
+      }
+
+      // Draw circle
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, 2 * Math.PI);
+      ctx.fill();
+      
+      // Draw border
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+
+    // Draw perfect correlation line (45-degree line)
+    ctx.strokeStyle = '#2196F3';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, chartHeight);
+    ctx.lineTo(chartWidth, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Draw legend (positioned to avoid truncation)
+    this.drawZoomedCorrelationLegend(ctx, chartWidth, chartHeight);
+
+    ctx.restore();
+  }
+
+  // Draw hover effects and tooltip for zoomed chart
+  drawZoomedHoverEffects(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, hoveredPoint: any, data: any[]): void {
+    // Use the pre-calculated absolute coordinates stored on the hoveredPoint
+    const x = (hoveredPoint as any).x;
+    const y = (hoveredPoint as any).y;
+    
+    console.log('Drawing zoomed hover effects at absolute coordinates:', x, y);
+
+    // Draw highlighted point with larger circle
+    ctx.save();
+    ctx.fillStyle = this.getHoverColor(hoveredPoint.status);
+    ctx.beginPath();
+    ctx.arc(x, y, 12, 0, 2 * Math.PI);
+    ctx.fill();
+    
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.restore();
+
+    // Draw tooltip using mouse coordinates if available
+    const tooltipX = (hoveredPoint as any).mouseX || x;
+    const tooltipY = (hoveredPoint as any).mouseY || y;
+    this.drawZoomedTooltip(ctx, hoveredPoint, tooltipX, tooltipY, canvas.width, canvas.height);
+  }
+
+  // Draw tooltip for zoomed chart
+  drawZoomedTooltip(ctx: CanvasRenderingContext2D, point: any, x: number, y: number, canvasWidth: number, canvasHeight: number): void {
+    console.log('Drawing zoomed tooltip for point:', point.billNumber, 'at position:', x, y);
+    
+    const tooltipWidth = 250;
+    const tooltipHeight = 140;
+    const padding = 12;
+    
+    // Calculate tooltip position (avoid going off screen)
+    let tooltipX = x + 25;
+    let tooltipY = y - tooltipHeight - 15;
+    
+    if (tooltipX + tooltipWidth > canvasWidth) {
+      tooltipX = x - tooltipWidth - 25;
+    }
+    if (tooltipY < 0) {
+      tooltipY = y + 25;
+    }
+    
+    // Additional boundary checks
+    if (tooltipX < 0) tooltipX = 15;
+    if (tooltipY < 0) tooltipY = 15;
+
+    // Draw tooltip background
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.9)';
+    ctx.fillRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+    
+    // Draw tooltip border
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight);
+    
+    // Draw tooltip content
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 14px Arial';
+    ctx.textAlign = 'left';
+    
+    const lines = [
+      `Bill: ${point.billNumber || 'N/A'}`,
+      `Payment: ${point.paymentNumber || 'N/A'}`,
+      `Bill Amount: $${point.billAmount.toFixed(2)}`,
+      `Payment Amount: $${point.paymentAmount.toFixed(2)}`,
+      `Vendor: ${point.vendor}`,
+      `Status: ${point.status.toUpperCase()}`,
+      `Difference: $${Math.abs(point.billAmount - point.paymentAmount).toFixed(2)}`
+    ];
+    
+    lines.forEach((line, index) => {
+      ctx.fillText(line, tooltipX + padding, tooltipY + 25 + (index * 18));
+    });
+    
+    ctx.restore();
   }
 }
