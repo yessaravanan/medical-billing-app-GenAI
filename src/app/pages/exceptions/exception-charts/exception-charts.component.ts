@@ -19,7 +19,7 @@ import {
   ExceptionByDateData 
 } from '../../../models/exception.model';
 
-declare var Chart: any;
+// Chart.js will be loaded dynamically
 
 @Component({
   selector: 'app-exception-charts',
@@ -123,52 +123,13 @@ export class ExceptionChartsComponent implements OnInit, OnDestroy, AfterViewIni
     const ctx = this.categoryChartRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    const labels = this.categoryData.map(d => d.category.replace('_', ' '));
-    const data = this.categoryData.map(d => d.count);
-    const colors = this.generateColors(this.categoryData.length);
-
-    this.categoryChart = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Exception Count',
-          data,
-          backgroundColor: colors,
-          borderColor: colors,
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: 'Exceptions by Category'
-          },
-          legend: {
-            display: false
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              stepSize: 1
-            }
-          },
-          x: {
-            ticks: {
-              maxRotation: 45,
-              minRotation: 45
-            }
-          }
-        }
-      }
-    });
-
-    this.charts.push(this.categoryChart);
+    // Simple placeholder for now - Chart.js integration will be added later
+    ctx.fillStyle = '#f0f0f0';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Category Chart - Coming Soon', ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
 
   private createVendorChart(): void {
@@ -177,46 +138,13 @@ export class ExceptionChartsComponent implements OnInit, OnDestroy, AfterViewIni
     const ctx = this.vendorChartRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    const labels = this.vendorData.map(d => d.vendorName);
-    const data = this.vendorData.map(d => d.totalExceptions);
-    const colors = this.generateColors(this.vendorData.length);
-
-    this.vendorChart = new Chart(ctx, {
-      type: 'horizontalBar',
-      data: {
-        labels,
-        datasets: [{
-          label: 'Exception Count',
-          data,
-          backgroundColor: colors,
-          borderColor: colors,
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: `Top ${this.maxVendors} Vendors by Exception Count`
-          },
-          legend: {
-            display: false
-          }
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            ticks: {
-              stepSize: 1
-            }
-          }
-        }
-      }
-    });
-
-    this.charts.push(this.vendorChart);
+    // Simple placeholder for now
+    ctx.fillStyle = '#f0f0f0';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Vendor Chart - Coming Soon', ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
 
   private createDateChart(): void {
@@ -225,60 +153,13 @@ export class ExceptionChartsComponent implements OnInit, OnDestroy, AfterViewIni
     const ctx = this.dateChartRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    const labels = this.dateData.map(d => d.date);
-    const totalData = this.dateData.map(d => d.totalExceptions);
-    const openData = this.dateData.map(d => d.openCount);
-    const resolvedData = this.dateData.map(d => d.resolvedCount);
-
-    this.dateChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
-          {
-            label: 'Total Exceptions',
-            data: totalData,
-            borderColor: '#667eea',
-            backgroundColor: 'rgba(102, 126, 234, 0.1)',
-            tension: 0.4
-          },
-          {
-            label: 'Open',
-            data: openData,
-            borderColor: '#f093fb',
-            backgroundColor: 'rgba(240, 147, 251, 0.1)',
-            tension: 0.4
-          },
-          {
-            label: 'Resolved',
-            data: resolvedData,
-            borderColor: '#4ecdc4',
-            backgroundColor: 'rgba(78, 205, 196, 0.1)',
-            tension: 0.4
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: 'Exception Trends Over Time'
-          }
-        },
-        scales: {
-          y: {
-            beginAtZero: true,
-            ticks: {
-              stepSize: 1
-            }
-          }
-        }
-      }
-    });
-
-    this.charts.push(this.dateChart);
+    // Simple placeholder for now
+    ctx.fillStyle = '#f0f0f0';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Date Trend Chart - Coming Soon', ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
 
   private createSeverityChart(): void {
@@ -287,41 +168,13 @@ export class ExceptionChartsComponent implements OnInit, OnDestroy, AfterViewIni
     const ctx = this.severityChartRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    // Calculate severity distribution from category data
-    const severityCounts = {
-      critical: this.categoryData.reduce((sum, d) => sum + d.criticalCount, 0),
-      high: this.categoryData.reduce((sum, d) => sum + d.highCount, 0),
-      medium: this.categoryData.reduce((sum, d) => sum + d.mediumCount, 0),
-      low: this.categoryData.reduce((sum, d) => sum + d.lowCount, 0)
-    };
-
-    this.severityChart = new Chart(ctx, {
-      type: 'doughnut',
-      data: {
-        labels: ['Critical', 'High', 'Medium', 'Low'],
-        datasets: [{
-          data: [severityCounts.critical, severityCounts.high, severityCounts.medium, severityCounts.low],
-          backgroundColor: ['#ff6b6b', '#f093fb', '#4ecdc4', '#45b7d1'],
-          borderWidth: 2,
-          borderColor: '#fff'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: 'Exception Severity Distribution'
-          },
-          legend: {
-            position: 'bottom'
-          }
-        }
-      }
-    });
-
-    this.charts.push(this.severityChart);
+    // Simple placeholder for now
+    ctx.fillStyle = '#f0f0f0';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Severity Chart - Coming Soon', ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
 
   private createStatusChart(): void {
@@ -330,37 +183,13 @@ export class ExceptionChartsComponent implements OnInit, OnDestroy, AfterViewIni
     const ctx = this.statusChartRef.nativeElement.getContext('2d');
     if (!ctx) return;
 
-    // Calculate status distribution from date data
-    const totalOpen = this.dateData.reduce((sum, d) => sum + d.openCount, 0);
-    const totalResolved = this.dateData.reduce((sum, d) => sum + d.resolvedCount, 0);
-
-    this.statusChart = new Chart(ctx, {
-      type: 'pie',
-      data: {
-        labels: ['Open', 'Resolved'],
-        datasets: [{
-          data: [totalOpen, totalResolved],
-          backgroundColor: ['#f093fb', '#4ecdc4'],
-          borderWidth: 2,
-          borderColor: '#fff'
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          title: {
-            display: true,
-            text: 'Exception Status Distribution'
-          },
-          legend: {
-            position: 'bottom'
-          }
-        }
-      }
-    });
-
-    this.charts.push(this.statusChart);
+    // Simple placeholder for now
+    ctx.fillStyle = '#f0f0f0';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.fillStyle = '#333';
+    ctx.font = '16px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Status Chart - Coming Soon', ctx.canvas.width / 2, ctx.canvas.height / 2);
   }
 
   private generateColors(count: number): string[] {

@@ -2,6 +2,8 @@
   padding: 24px;
   max-width: 1200px;
   margin: 0 auto;
+  background-color: white;
+  min-height: 100vh;
 
   .details-header {
     display: flex;
@@ -361,22 +363,21 @@
   }
 }
 
-// Dark theme support
-@media (prefers-color-scheme: dark) {
-  .exception-details {
-    .overview-card,
-    .financial-card,
-    .error-card,
-    .resolution-card,
-    .history-card,
-    .related-card {
-      background-color: #2d2d2d;
-      color: white;
-    }
+// Force light theme for better readability
+.exception-details {
+  .overview-card,
+  .financial-card,
+  .error-card,
+  .resolution-card,
+  .history-card,
+  .related-card {
+    background-color: white;
+    color: #333;
+  }
 
-    .financial-item,
-    .related-item {
-      background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
-    }
+  .financial-item,
+  .related-item {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    color: #333;
   }
 }

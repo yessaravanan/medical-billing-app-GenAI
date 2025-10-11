@@ -7,7 +7,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatTextareaModule } from '@angular/material/textarea';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
@@ -31,7 +30,6 @@ import { Exception, ExceptionSeverity, ExceptionStatus } from '../../../models/e
     MatIconModule,
     MatFormFieldModule,
     MatInputModule,
-    MatTextareaModule,
     MatChipsModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,

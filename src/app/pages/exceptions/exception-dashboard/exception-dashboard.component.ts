@@ -96,6 +96,29 @@ export class ExceptionDashboardComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadData();
+    
+    // Fallback timeout in case data doesn't load
+    setTimeout(() => {
+      if (this.loading) {
+        console.warn('Exception data loading timeout - showing empty state');
+        this.loading = false;
+        this.exceptions = [];
+        this.summary = {
+          totalExceptions: 0,
+          openExceptions: 0,
+          resolvedExceptions: 0,
+          criticalExceptions: 0,
+          highExceptions: 0,
+          mediumExceptions: 0,
+          lowExceptions: 0,
+          totalFinancialImpact: 0,
+          averageResolutionTime: 0,
+          exceptionsByCategory: [],
+          topVendorsByExceptions: [],
+          recentExceptions: []
+        };
+      }
+    }, 15000); // 15 second timeout
   }
 
   ngOnDestroy(): void {
@@ -103,20 +126,31 @@ export class ExceptionDashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  private loadData(): void {
+  loadData(): void {
     this.loading = true;
+    console.log('Loading exception data...');
 
-    combineLatest([
-      this.exceptionService.getAllExceptions(),
-      this.exceptionService.getExceptionStats()
-    ])
-    .pipe(takeUntil(this.destroy$))
-    .subscribe(([exceptions, summary]) => {
-      this.exceptions = exceptions;
-      this.summary = summary;
-      this.applyFilters();
-      this.loading = false;
-    });
+    // Add a small delay to ensure service is initialized
+    setTimeout(() => {
+      combineLatest([
+        this.exceptionService.getAllExceptions(),
+        this.exceptionService.getExceptionStats()
+      ])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: ([exceptions, summary]) => {
+          console.log('Loaded exceptions:', exceptions.length, 'Summary:', summary);
+          this.exceptions = exceptions;
+          this.summary = summary;
+          this.applyFilters();
+          this.loading = false;
+        },
+        error: (error) => {
+          console.error('Error loading exception data:', error);
+          this.loading = false;
+        }
+      });
+    }, 100);
   }
 
   applyFilters(): void {

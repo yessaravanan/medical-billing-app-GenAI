@@ -334,7 +334,7 @@ export class InsightsComponent implements OnInit {
       const y = margin.top + chartHeight - ((d.value - paddedMin) / paddedRange) * chartHeight;
       
       // Color code based on peak/off-peak
-      ctx.fillStyle = d.isPeak ? '#4caf50' : '#f44336';
+      ctx.fillStyle = d.isPeak ? '#f44336' : '#4caf50';
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, 2 * Math.PI);
       ctx.fill();
@@ -687,7 +687,7 @@ export class InsightsComponent implements OnInit {
     }
 
     if (underpaidPayments > 0) {
-      insights.push(`🔴 Revenue Leakage Alert: ${underpaidPayments} underpaid transactions totaling $${underpaidAmount.toFixed(2)} in lost revenue - immediate follow-up required`);
+      insights.push(`🔴 Payment Accuracy Alert: ${underpaidPayments} underpaid transactions totaling $${underpaidAmount.toFixed(2)} owed to vendors - immediate follow-up required`);
     }
 
     if (overpaidPayments > 0) {
@@ -1337,8 +1337,8 @@ export class InsightsComponent implements OnInit {
   
   drawLegend(ctx: CanvasRenderingContext2D, margin: any, chartWidth: number, chartHeight: number): void {
     const legendItems = [
-      { color: '#4caf50', label: 'Peak' },
-      { color: '#f44336', label: 'Off-Peak' },
+      { color: '#f44336', label: 'Peak' },
+      { color: '#4caf50', label: 'Off-Peak' },
       { color: '#ff9800', label: 'Trend Line' }
     ];
     
@@ -1839,8 +1839,26 @@ export class InsightsComponent implements OnInit {
   }
 
   drawZoomedSeverityLegend(ctx: CanvasRenderingContext2D, chartWidth: number, chartHeight: number): void {
-    const legendY = chartHeight + 80;
-    const legendX = chartWidth - 200;
+    const canvas = ctx.canvas;
+    const canvasWidth = canvas.width;
+    const canvasHeight = canvas.height;
+    
+    // Position legend in top-right corner with more space
+    const legendX = Math.max(20, canvasWidth - 200); // More space from right edge
+    const legendY = 30; // Position at top instead of bottom
+    
+    // Calculate required height for all legend items
+    const titleHeight = 20;
+    const itemHeight = 16;
+    const totalItems = 4;
+    const requiredHeight = titleHeight + (totalItems * itemHeight) + 20; // 20px padding
+    
+    // Legend background for better visibility
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.fillRect(legendX - 10, legendY - 10, 180, requiredHeight);
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(legendX - 10, legendY - 10, 180, requiredHeight);
     
     // Legend title (larger font for zoomed view)
     ctx.fillStyle = '#333';
@@ -1857,7 +1875,7 @@ export class InsightsComponent implements OnInit {
     ];
     
     severityLevels.forEach((level, index) => {
-      const itemY = legendY + 25 + (index * 20);
+      const itemY = legendY + 25 + (index * itemHeight);
       
       // Draw colored circle (larger for zoomed view)
       ctx.fillStyle = level.color;

@@ -17,6 +17,23 @@
   <div *ngIf="loading" class="loading-container">
     <mat-spinner></mat-spinner>
     <p>Loading exceptions...</p>
+    <p class="loading-hint">If this takes too long, check the browser console for errors.</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && exceptions.length === 0" class="error-container">
+    <mat-icon>warning</mat-icon>
+    <h2>No Exception Data</h2>
+    <p>Unable to load exception data. This could be due to:</p>
+    <ul>
+      <li>Network connectivity issues</li>
+      <li>Missing exceptions.json file</li>
+      <li>Data format errors</li>
+    </ul>
+    <button mat-raised-button color="primary" (click)="loadData()">
+      <mat-icon>refresh</mat-icon>
+      Retry Loading
+    </button>
   </div>
 
   <!-- Summary Cards -->
