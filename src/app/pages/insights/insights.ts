@@ -78,8 +78,6 @@ export class InsightsComponent implements OnInit {
   // Analysis results
   patternAnalysis: any = null;
   anomalyDetection: any = null;
-  pricingIntelligence: any = null;
-  advancedAnalytics: any = null;
   businessInsights: string[] = [];
   vendorInsights: string[] = [];
   kpiMetrics: any = {};
@@ -108,13 +106,6 @@ export class InsightsComponent implements OnInit {
   // Price Anomaly Detection
   priceAnomalyExpanded = false;
   
-  // Pricing Intelligence
-  pricingIntelligenceExpanded = false;
-  pricingVisualizationsExpanded = false;
-  
-  // Advanced Analytics
-  advancedAnalyticsExpanded = false;
-  advancedVisualizationsExpanded = false;
   
   // Variance Analysis
   varianceAnalysisExpanded = false; // Set to false to collapse by default
@@ -1199,39 +1190,6 @@ export class InsightsComponent implements OnInit {
   }
   
   
-  // Pricing Intelligence toggles
-  togglePricingIntelligence(): void {
-    this.pricingIntelligenceExpanded = !this.pricingIntelligenceExpanded;
-  }
-  
-  togglePricingVisualizations(): void {
-    this.pricingVisualizationsExpanded = !this.pricingVisualizationsExpanded;
-    
-    // Recreate charts when section is expanded
-    if (this.pricingVisualizationsExpanded) {
-      setTimeout(() => {
-        this.createVendorComparison();
-        this.createTemporalTrends();
-      }, 100);
-    }
-  }
-  
-  // Advanced Analytics toggles
-  toggleAdvancedAnalytics(): void {
-    this.advancedAnalyticsExpanded = !this.advancedAnalyticsExpanded;
-  }
-  
-  toggleAdvancedVisualizations(): void {
-    this.advancedVisualizationsExpanded = !this.advancedVisualizationsExpanded;
-    
-    // Recreate charts when section is expanded
-    if (this.advancedVisualizationsExpanded) {
-      setTimeout(() => {
-        this.createScatterPlot();
-        this.createTemporalTrends();
-      }, 100);
-    }
-  }
   
   createZoomedChart(): void {
     if (!this.zoomedChart || !this.zoomedChartType) return;
@@ -1274,37 +1232,12 @@ export class InsightsComponent implements OnInit {
   
   // Analysis methods
   runAnalysis(): void {
-    this.runPricingIntelligence();
-    this.runAdvancedAnalytics();
     this.detectPriceSpikes();
   }
   
 
   
   
-  runPricingIntelligence(): void {
-    const vendorPricing = this.analyzeVendorPricing();
-    const testPricing = this.analyzeTestPricing();
-    const baseVsActual = this.analyzeBaseVsActualPricing();
-    
-    this.pricingIntelligence = {
-      vendor: vendorPricing,
-      test: testPricing,
-      baseVsActual: baseVsActual
-    };
-  }
-  
-  runAdvancedAnalytics(): void {
-    const forecasting = this.generateForecasting();
-    const riskAssessment = this.generateRiskAssessment();
-    const optimization = this.generateOptimization();
-    
-    this.advancedAnalytics = {
-      forecasting: forecasting,
-      riskAssessment: riskAssessment,
-      optimization: optimization
-    };
-  }
   
   // Analysis helper methods
   analyzeTemporalPatterns(): any {
@@ -1343,29 +1276,6 @@ export class InsightsComponent implements OnInit {
   
   
   
-  analyzeVendorPricing(): any {
-    return { message: 'Vendor pricing analysis completed. Price competitiveness assessed.' };
-  }
-  
-  analyzeTestPricing(): any {
-    return { message: 'Test pricing analysis completed. Market rate analysis completed.' };
-  }
-  
-  analyzeBaseVsActualPricing(): any {
-    return { message: 'Base vs actual pricing analysis completed. Pricing accuracy assessed.' };
-  }
-  
-  generateForecasting(): any {
-    return { message: 'Forecasting models generated. Demand and cost projections completed.' };
-  }
-  
-  generateRiskAssessment(): any {
-    return { message: 'Risk assessment completed. Vendor and payment risk scores generated.' };
-  }
-  
-  generateOptimization(): any {
-    return { message: 'Optimization recommendations generated. Vendor selection and pricing strategies identified.' };
-  }
   
   // Business insights generation
   generateBusinessInsights(data: any[]): string[] {
