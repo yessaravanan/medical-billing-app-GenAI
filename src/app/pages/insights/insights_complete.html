@@ -1,0 +1,874 @@
+<div class="insights-container">
+  <!-- Header -->
+  <div class="insights-header">
+    <div class="header-content">
+      <div class="header-text">
+        <h1>Intelligent Insights</h1>
+        <p>Advanced analytics and AI-powered insights for your medical billing system</p>
+      </div>
+      <div class="header-actions">
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="insights-content">
+    <!-- KPI Metrics Dashboard -->
+    <div class="kpi-dashboard" *ngIf="kpiMetrics && kpiMetrics.totalPayments">
+      <h2>📊 Key Performance Indicators</h2>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon">💰</div>
+          <div class="kpi-content">
+            <h3>Total Payments</h3>
+            <p class="kpi-value">{{ kpiMetrics.totalAmount }}</p>
+            <p class="kpi-subtitle">{{ kpiMetrics.totalPayments }} transactions</p>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon">📈</div>
+          <div class="kpi-content">
+            <h3>Payment Trend</h3>
+            <p class="kpi-value">{{ kpiMetrics.paymentTrend }}</p>
+            <p class="kpi-subtitle">vs previous period</p>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon">🏢</div>
+          <div class="kpi-content">
+            <h3>Vendor Concentration</h3>
+            <p class="kpi-value">{{ kpiMetrics.vendorConcentration }}</p>
+            <p class="kpi-subtitle">{{ kpiMetrics.uniqueVendors }} vendors</p>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon">⚠️</div>
+          <div class="kpi-content">
+            <h3>Risk Score</h3>
+            <p class="kpi-value">{{ kpiMetrics.riskScore }}</p>
+            <p class="kpi-subtitle">payment volatility</p>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-content">
+            <h3>Payment Velocity</h3>
+            <p class="kpi-value">{{ kpiMetrics.paymentVelocity }}</p>
+            <p class="kpi-subtitle">payments/month</p>
+          </div>
+        </div>
+        
+        <div class="kpi-card">
+          <div class="kpi-icon">📅</div>
+          <div class="kpi-content">
+            <h3>Payment Frequency</h3>
+            <p class="kpi-value">{{ kpiMetrics.averageDaysBetweenPayments }}</p>
+            <p class="kpi-subtitle">days between payments</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Analysis Sections -->
+    <mat-tab-group class="analysis-tabs">
+      <!-- Pattern Analysis Tab -->
+      <mat-tab label="Pattern Analysis">
+        <div class="tab-content">
+          <!-- Pattern Analysis Visualizations -->
+          <div class="charts-section">
+            <div class="section-header" (click)="togglePatternVisualizations()">
+              <h3>📊 Pattern Analysis Visualizations</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!patternVisualizationsExpanded">
+                {{ patternVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="patternVisualizationsExpanded" class="section-content">
+            
+            <!-- Interactive Controls -->
+            <div class="interactive-controls">
+              <mat-card class="control-panel">
+                <mat-card-content>
+                  <div class="interaction-hints">
+                    <small>💡 Click Chart to zoom in</small>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            
+            <div class="charts-grid">
+              <!-- Temporal Trends -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Monthly Payment Trends</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #temporalTrends 
+                    width="400" 
+                    height="300"
+                    (click)="onChartClick($event, 'temporal')"
+                    style="cursor: pointer;">
+                  </canvas>
+                  
+                  <!-- AI/ML Business Insights Box -->
+                  <div class="business-insights-box">
+                    <div class="insights-header">
+                      <mat-icon>psychology</mat-icon>
+                      <h4>AI/ML Business Insights</h4>
+                    </div>
+                    <div class="insights-content">
+                      <div *ngFor="let insight of businessInsights" class="insight-item">
+                        <mat-icon class="insight-icon">lightbulb</mat-icon>
+                        <span class="insight-text">{{ insight }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Comprehensive Vendor Payment Analysis -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Comprehensive Vendor Payment Analysis</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  
+                  <canvas #vendorComparison 
+                    width="400" 
+                    height="300"
+                    (click)="onChartClick($event, 'vendor')"
+                    style="cursor: pointer;">
+                  </canvas>
+                  
+                  <!-- Vendor Payment Insights Box -->
+                  <div class="business-insights-box">
+                    <div class="insights-header">
+                      <mat-icon>business</mat-icon>
+                      <h4>Vendor Payment Insights</h4>
+                    </div>
+                    <div class="insights-content">
+                      <div *ngFor="let insight of vendorInsights" class="insight-item">
+                        <mat-icon class="insight-icon">trending_up</mat-icon>
+                        <span class="insight-text">{{ insight }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+            </div>
+            </div>
+          </div>
+
+          <div class="analysis-section">
+            <div class="section-header" (click)="togglePatternAnalysis()">
+              <h3 class="pattern-summary-heading">🔍 Pattern Analysis Summary</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!patternAnalysisExpanded">
+                {{ patternAnalysisExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="patternAnalysisExpanded" class="section-content">
+              <p>Analyze payment patterns, vendor performance, and financial trends to identify recurring behaviors and optimize operations.</p>
+            
+            <div class="analysis-categories">
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>schedule</mat-icon>
+                  <h3>📊 Temporal Patterns</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Seasonal Trends:</strong> Identify peak and off-peak periods for payments and billing</li>
+                    <li><strong>Payment Cycles:</strong> Analyze recurring payment patterns and timing</li>
+                    <li><strong>Timing Analysis:</strong> Discover optimal times for billing and collections</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>business</mat-icon>
+                  <h3>💰 Vendor Payment Analysis</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Payment Volume Analysis:</strong> Identify which vendors receive the most payments</li>
+                    <li><strong>Payment Frequency Patterns:</strong> Track transaction frequency and payment timing</li>
+                    <li><strong>Payment Distribution:</strong> Analyze payment concentration and vendor dependency risks</li>
+                  </ul>
+                </div>
+              </div>
+              
+            </div>
+            
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Anomaly Detection Tab -->
+      <mat-tab label="Anomaly Detection">
+        <div class="tab-content">
+          <!-- Anomaly Detection Visualizations -->
+          <div class="charts-section">
+            <div class="section-header" (click)="toggleAnomalyVisualizations()">
+              <h3>🚨 Anomaly Detection Visualizations</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!anomalyVisualizationsExpanded">
+                {{ anomalyVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="anomalyVisualizationsExpanded" class="section-content">
+            
+            <!-- Interactive Controls -->
+            <div class="interactive-controls">
+              <mat-card class="control-panel">
+                <mat-card-content>
+                  <div class="interaction-hints">
+                    <small>💡 Click Chart to zoom in</small>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            
+            <div class="charts-grid">
+
+              <!-- Scatter Plot for Correlation Anomalies -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Bill vs Payment Correlation (Anomalies)</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #scatterPlot width="500" height="400" (click)="onChartClick($event, 'correlation')" style="cursor: pointer;"></canvas>
+                  
+                  <!-- Correlation Insights Box -->
+                  <div class="business-insights-box">
+                    <div class="insights-header">
+                      <mat-icon>analytics</mat-icon>
+                      <h4>AI/ML Business Insights</h4>
+                    </div>
+                    <div class="insights-content">
+                      <div *ngFor="let insight of correlationInsights" class="insight-item">
+                        <mat-icon class="insight-icon">trending_up</mat-icon>
+                        <span class="insight-text">{{ insight }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Price Spike Time Series Chart -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>🚨 Price Spike Detection (Scatter Plot)</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #priceSpikeChart width="400" height="300" (click)="onChartClick($event, 'priceSpike')" style="cursor: pointer;"></canvas>
+                  
+                  <!-- AI/ML Business Insights Box -->
+                  <div class="business-insights-box">
+                    <div class="insights-header">
+                      <mat-icon>psychology</mat-icon>
+                      <h4>AI/ML Business Insights</h4>
+                    </div>
+                    <div class="insights-content">
+                      <div *ngFor="let insight of priceSpikeInsights" class="insight-item">
+                        <mat-icon class="insight-icon">lightbulb</mat-icon>
+                        <span class="insight-text">{{ insight }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            </div>
+          </div>
+          
+          <div class="analysis-section">
+            <div class="section-header" (click)="toggleAnomalyDetection()">
+              <h3 class="anomaly-summary-heading">🚨 Anomaly Detection Summary</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!anomalyDetectionExpanded">
+                {{ anomalyDetectionExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="anomalyDetectionExpanded" class="section-content">
+              <p>Detect unusual payment behaviors, volume spikes, and timing anomalies to identify potential issues and opportunities.</p>
+            
+            <div class="analysis-categories">
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>attach_money</mat-icon>
+                  <h3>💸 Financial Anomalies</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Unusual Price Spikes:</strong> Detect unexpected cost increases and pricing irregularities</li>
+                    <li><strong>Payment Delays:</strong> Identify late payments and collection issues</li>
+                    <li><strong>Cost Variances:</strong> Track budget deviations and unexpected expenses</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>bar_chart</mat-icon>
+                  <h3>📈 Volume Anomalies</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Unusual Test Volumes:</strong> Detect unexpected spikes or drops in test requests</li>
+                    <li><strong>Vendor Capacity Issues:</strong> Identify bottlenecks and capacity constraints</li>
+                    <li><strong>Geographic Anomalies:</strong> Spot unusual regional patterns and coverage gaps</li>
+                  </ul>
+                </div>
+              </div>
+              
+            </div>
+            
+            
+            <div *ngIf="anomalyDetection" class="analysis-results">
+              <!-- Simple Pattern-Based Anomaly Display -->
+              <div class="anomaly-patterns-grid">
+                
+
+              <!-- No Anomalies Message -->
+              <mat-card class="no-anomalies-card" *ngIf="!anomalyDetection?.financial?.length && !anomalyDetection?.volume?.length">
+                <mat-card-content>
+                  <div class="no-anomalies-content">
+                    <mat-icon>check_circle</mat-icon>
+                    <h3>✅ All Clear</h3>
+                    <p>No anomalies detected in your payment patterns.</p>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+            </div>
+            </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Variance Analysis Tab -->
+      <mat-tab label="Variance Analysis">
+        <div class="tab-content">
+          <!-- Variance Analysis Visualizations -->
+          <div class="charts-section">
+            <div class="section-header" (click)="toggleVarianceVisualizations()">
+              <h3>📊 Variance Analysis Visualizations</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!varianceVisualizationsExpanded">
+                {{ varianceVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="varianceVisualizationsExpanded" class="section-content">
+              <!-- Vendor Variance Analysis Dashboard -->
+              <div class="variance-dashboard">
+                <div class="dashboard-header">
+                  <h2>Vendor Variance Analysis Dashboard</h2>
+                  <p class="dashboard-subtitle">Exception Categories</p>
+                </div>
+
+                <!-- Filter Controls -->
+                <div class="dashboard-controls">
+                  <div class="filter-row">
+                    <div class="filter-field">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Risk Level</mat-label>
+                        <mat-select [(ngModel)]="selectedRiskLevel" (selectionChange)="filterByRiskLevel()">
+                          <mat-option value="all">All Risk Levels</mat-option>
+                          <mat-option value="critical">Critical</mat-option>
+                          <mat-option value="high">High</mat-option>
+                          <mat-option value="medium">Medium</mat-option>
+                          <mat-option value="low">Low</mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <div class="filter-field">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Search Vendor</mat-label>
+                        <input matInput [(ngModel)]="vendorSearchTerm" (input)="filterVendors()" placeholder="Search vendor name">
+                      </mat-form-field>
+                    </div>
+                    <div class="filter-field">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Min Exceptions</mat-label>
+                        <input matInput type="number" [(ngModel)]="minExceptions" (input)="filterByThreshold()" placeholder="0">
+                      </mat-form-field>
+                    </div>
+                    <button mat-raised-button color="primary" (click)="exportToExcel()" class="export-btn">
+                      <mat-icon>download</mat-icon>
+                      Export
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Variance Table -->
+                <div class="variance-table-container">
+                  <table class="variance-table">
+                    <thead>
+                      <tr>
+                        <th class="vendor-column" (click)="sortBy('vendor')">
+                          Vendors (Sorted by Total)
+                          <span class="sort-indicator" [class.active]="sortColumn === 'vendor'">
+                            {{ sortColumn === 'vendor' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="category-column" (click)="sortBy('fileIssue')">
+                          File Issue
+                          <span class="sort-indicator" [class.active]="sortColumn === 'fileIssue'">
+                            {{ sortColumn === 'fileIssue' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="category-column" (click)="sortBy('customer')">
+                          Customer
+                          <span class="sort-indicator" [class.active]="sortColumn === 'customer'">
+                            {{ sortColumn === 'customer' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="category-column" (click)="sortBy('requirement')">
+                          Requirement
+                          <span class="sort-indicator" [class.active]="sortColumn === 'requirement'">
+                            {{ sortColumn === 'requirement' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="category-column" (click)="sortBy('amount')">
+                          Amount
+                          <span class="sort-indicator" [class.active]="sortColumn === 'amount'">
+                            {{ sortColumn === 'amount' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="category-column" (click)="sortBy('billDate')">
+                          Bill Date
+                          <span class="sort-indicator" [class.active]="sortColumn === 'billDate'">
+                            {{ sortColumn === 'billDate' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="total-column" (click)="sortBy('total')">
+                          Total
+                          <span class="sort-indicator" [class.active]="sortColumn === 'total'">
+                            {{ sortColumn === 'total' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="trend-column" (click)="sortBy('trend')">
+                          Trend
+                          <span class="sort-indicator" [class.active]="sortColumn === 'trend'">
+                            {{ sortColumn === 'trend' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="severity-column" (click)="sortBy('severity')">
+                          Severity
+                          <span class="sort-indicator" [class.active]="sortColumn === 'severity'">
+                            {{ sortColumn === 'severity' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                        <th class="risk-column" (click)="sortBy('riskLevel')">
+                          Risk Level
+                          <span class="sort-indicator" [class.active]="sortColumn === 'riskLevel'">
+                            {{ sortColumn === 'riskLevel' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                          </span>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let vendor of filteredVendorData" 
+                          [class.selected]="selectedVendor === vendor.id"
+                          (click)="selectVendor(vendor.id)">
+                        <td class="vendor-column">
+                          <div class="vendor-cell">
+                            <div class="vendor-info">
+                              <div class="vendor-name">{{ vendor.name }}</div>
+                              <div class="vendor-id">ID: {{ vendor.id }}</div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="category-cell" [class]="getHeatMapClass(vendor.fileIssue)" (click)="drillDown(vendor.id, 'File Issue', $event)">
+                          <div class="exception-count">{{ vendor.fileIssue }}</div>
+                          <mat-icon class="alert-icon" *ngIf="vendor.fileIssue > 10">⚠️</mat-icon>
+                        </td>
+                        <td class="category-cell" [class]="getHeatMapClass(vendor.customer)" (click)="drillDown(vendor.id, 'Customer', $event)">
+                          <div class="exception-count">{{ vendor.customer }}</div>
+                          <mat-icon class="alert-icon" *ngIf="vendor.customer > 10">⚠️</mat-icon>
+                        </td>
+                        <td class="category-cell" [class]="getHeatMapClass(vendor.requirement)" (click)="drillDown(vendor.id, 'Requirement', $event)">
+                          <div class="exception-count">{{ vendor.requirement }}</div>
+                          <mat-icon class="alert-icon" *ngIf="vendor.requirement > 10">⚠️</mat-icon>
+                        </td>
+                        <td class="category-cell" [class]="getHeatMapClass(vendor.amount)" (click)="drillDown(vendor.id, 'Amount', $event)">
+                          <div class="exception-count">{{ vendor.amount }}</div>
+                          <mat-icon class="alert-icon" *ngIf="vendor.amount > 10">⚠️</mat-icon>
+                        </td>
+                        <td class="category-cell" [class]="getHeatMapClass(vendor.billDate)" (click)="drillDown(vendor.id, 'Bill Date', $event)">
+                          <div class="exception-count">{{ vendor.billDate }}</div>
+                          <mat-icon class="alert-icon" *ngIf="vendor.billDate > 10">⚠️</mat-icon>
+                        </td>
+                        <td class="total-cell">
+                          <div class="total-count">{{ vendor.total }}</div>
+                        </td>
+                        <td class="trend-cell">
+                          <div class="trend-indicator" [class]="vendor.trend">
+                            {{ getTrendSymbol(vendor.trend) }}
+                          </div>
+                        </td>
+                        <td class="severity-cell">
+                          <div class="severity-score">{{ vendor.severity }}</div>
+                        </td>
+                        <td class="risk-cell">
+                          <div class="risk-badge" [class]="vendor.riskLevel">
+                            {{ vendor.riskLevel | titlecase }}
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Interactive Color Legend -->
+                <div class="interactive-color-legend">
+                  <div class="legend-title">Exceptions</div>
+                  <div class="gradient-legend">
+                    <div class="gradient-bar"></div>
+                    <div class="legend-labels">
+                      <span class="label">2</span>
+                      <span class="label">4</span>
+                      <span class="label">6</span>
+                      <span class="label">8</span>
+                      <span class="label">10</span>
+                      <span class="label">12</span>
+                      <span class="label">14</span>
+                      <span class="label">16</span>
+                      <span class="label">18</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Drill-down Panel -->
+                <div class="drill-down-panel" *ngIf="showDrillDown">
+                  <div class="panel-header">
+                    <h3>{{ drillDownData.vendorName }} - {{ drillDownData.category }}</h3>
+                    <button mat-icon-button (click)="closeDrillDown()">
+                      <mat-icon>close</mat-icon>
+                    </button>
+                  </div>
+                  <div class="panel-content">
+                    <div class="exception-details" *ngFor="let exception of drillDownData.exceptions">
+                      <div class="exception-item">
+                        <div class="exception-date">{{ exception.date }}</div>
+                        <div class="exception-description">{{ exception.description }}</div>
+                        <div class="exception-status" [class]="exception.status">
+                          {{ exception.status | titlecase }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Pricing Intelligence Tab -->
+      <mat-tab label="Pricing Intelligence">
+        <div class="tab-content">
+          <!-- Pricing Intelligence Visualizations -->
+          <div class="charts-section">
+            <div class="section-header" (click)="togglePricingVisualizations()">
+              <h3>💡 Pricing Intelligence Visualizations</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!pricingVisualizationsExpanded">
+                {{ pricingVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="pricingVisualizationsExpanded" class="section-content">
+            
+            <!-- Interactive Controls -->
+            <div class="interactive-controls">
+              <mat-card class="control-panel">
+                <mat-card-content>
+                  <div class="interaction-hints">
+                    <small>💡 Click Chart to zoom in</small>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            
+            <div class="charts-grid">
+              <!-- Vendor Pricing Comparison -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Vendor Pricing Analysis</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #vendorComparison width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Test Pricing Trends -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Test Pricing Trends</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #testPricing width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            </div>
+          </div>
+
+          <div class="analysis-section">
+            <div class="section-header" (click)="togglePricingIntelligence()">
+              <h3 class="pricing-summary-heading">💡 Pricing Intelligence Summary</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!pricingIntelligenceExpanded">
+                {{ pricingIntelligenceExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="pricingIntelligenceExpanded" class="section-content">
+              <p>Analyze vendor pricing, test costs, and optimize pricing strategies to maximize value and minimize expenses.</p>
+            
+            <div class="analysis-categories">
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>store</mat-icon>
+                  <h3>🏪 Vendor-Wise Pricing</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Price Competitiveness:</strong> Compare vendor rates against market standards</li>
+                    <li><strong>Stability Tracking:</strong> Monitor pricing consistency and volatility</li>
+                    <li><strong>Trend Analysis:</strong> Identify pricing patterns and future cost projections</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>science</mat-icon>
+                  <h3>🧪 Test-Wise Pricing</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Market Rate Analysis:</strong> Compare test costs against industry benchmarks</li>
+                    <li><strong>Complexity Pricing:</strong> Analyze pricing based on test complexity and requirements</li>
+                    <li><strong>Elasticity Insights:</strong> Understand price sensitivity and demand patterns</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>balance</mat-icon>
+                  <h3>⚖️ Base vs Actual Pricing</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Pricing Accuracy:</strong> Compare quoted vs actual costs and identify discrepancies</li>
+                    <li><strong>Cost Overruns:</strong> Track budget variances and unexpected expenses</li>
+                    <li><strong>Margin Analysis:</strong> Analyze profit margins and cost optimization opportunities</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="analysis-actions">
+              <button mat-raised-button color="primary" (click)="runPricingIntelligence()">
+                <mat-icon>analytics</mat-icon>
+                Run Pricing Analysis
+              </button>
+            </div>
+            
+            <div *ngIf="pricingIntelligence" class="analysis-results">
+              <mat-card>
+                <mat-card-header>
+                  <mat-card-title>Pricing Intelligence Results</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p><strong>Vendor Pricing:</strong> {{ pricingIntelligence.vendor }}</p>
+                  <p><strong>Test Pricing:</strong> {{ pricingIntelligence.test }}</p>
+                  <p><strong>Base vs Actual:</strong> {{ pricingIntelligence.baseVsActual }}</p>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Advanced Analytics Tab -->
+      <mat-tab label="Advanced Analytics">
+        <div class="tab-content">
+          <!-- Advanced Analytics Visualizations -->
+          <div class="charts-section">
+            <div class="section-header" (click)="toggleAdvancedVisualizations()">
+              <h3>🎯 Advanced Analytics Visualizations</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!advancedVisualizationsExpanded">
+                {{ advancedVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="advancedVisualizationsExpanded" class="section-content">
+            
+            <!-- Interactive Controls -->
+            <div class="interactive-controls">
+              <mat-card class="control-panel">
+                <mat-card-content>
+                  <div class="interaction-hints">
+                    <small>💡 Click Chart to zoom in</small>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            
+            <div class="charts-grid">
+              <!-- All Charts for Comprehensive Analysis -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Comprehensive Payment Analysis</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #paymentHistogram width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Bill Amount Distribution -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Bill Amount Distribution</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #billHistogram width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Vendor Performance Analysis -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Vendor Performance Analysis</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #vendorPerformance width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+
+              <!-- Risk Assessment Matrix -->
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Risk Assessment Matrix</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <canvas #riskMatrix width="400" height="300"></canvas>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            </div>
+          </div>
+
+          <div class="analysis-section">
+            <div class="section-header" (click)="toggleAdvancedAnalytics()">
+              <h3 class="advanced-summary-heading">🎯 Advanced Analytics Summary</h3>
+              <mat-icon class="expand-icon" [class.rotated]="!advancedAnalyticsExpanded">
+                {{ advancedAnalyticsExpanded ? 'expand_less' : 'expand_more' }}
+              </mat-icon>
+            </div>
+            <div *ngIf="advancedAnalyticsExpanded" class="section-content">
+              <p>Forecasting, risk assessment, and operational optimization to drive strategic decision-making and improve business outcomes.</p>
+            
+            <div class="analysis-categories">
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>trending_up</mat-icon>
+                  <h3>📈 Forecasting Models</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Demand Forecasting:</strong> Predict future test volumes and service requirements</li>
+                    <li><strong>Cost Projections:</strong> Forecast budget requirements and expense trends</li>
+                    <li><strong>Revenue Predictions:</strong> Estimate future income and cash flow patterns</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>security</mat-icon>
+                  <h3>🛡️ Risk Assessment</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Vendor Risk Scoring:</strong> Evaluate vendor reliability and performance risks</li>
+                    <li><strong>Payment Risk Prediction:</strong> Identify potential payment delays and defaults</li>
+                    <li><strong>Capacity Risk:</strong> Assess operational capacity and bottleneck risks</li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div class="category-card">
+                <div class="category-header">
+                  <mat-icon>flash_on</mat-icon>
+                  <h3>⚡ Optimization</h3>
+                </div>
+                <div class="category-content">
+                  <ul>
+                    <li><strong>Vendor Selection Recommendations:</strong> AI-powered vendor selection based on performance data</li>
+                    <li><strong>Pricing Strategy Optimization:</strong> Optimize pricing models for maximum value</li>
+                    <li><strong>Operational Efficiency:</strong> Identify process improvements and automation opportunities</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            
+            <div class="analysis-actions">
+              <button mat-raised-button color="primary" (click)="runAdvancedAnalytics()">
+                <mat-icon>psychology</mat-icon>
+                Run Advanced Analytics
+              </button>
+            </div>
+            
+            <div *ngIf="advancedAnalytics" class="analysis-results">
+              <mat-card>
+                <mat-card-header>
+                  <mat-card-title>Advanced Analytics Results</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <p><strong>Forecasting:</strong> {{ advancedAnalytics.forecasting }}</p>
+                  <p><strong>Risk Assessment:</strong> {{ advancedAnalytics.riskAssessment }}</p>
+                  <p><strong>Optimization:</strong> {{ advancedAnalytics.optimization }}</p>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="insights-footer">
+    <p>Powered by AI and machine learning algorithms</p>
+  </div>
+</div>
+
+<!-- Zoom Modal -->
+<div class="zoom-modal" *ngIf="showZoomModal" (click)="closeZoomModal()">
+  <div class="zoom-modal-content" (click)="$event.stopPropagation()">
+    <div class="zoom-modal-header">
+      <h3>
+        <mat-icon>zoom_in</mat-icon>
+        {{ zoomedChartType === 'temporal' ? 'Monthly Payment Trends' : zoomedChartType === 'vendor' ? 'Vendor Payment Analysis' : zoomedChartType === 'correlation' ? 'Bill vs Payment Correlation' : 'Price Spike Detection' }} - Zoomed View
+      </h3>
+      <button mat-icon-button (click)="closeZoomModal()" class="close-button">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="zoom-modal-body">
+      <canvas 
+        #zoomedChart 
+        width="900" 
+        height="700"
+        style="cursor: pointer;">
+      </canvas>
+    </div>
+  </div>
+</div>

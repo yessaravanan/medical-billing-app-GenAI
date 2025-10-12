@@ -1,0 +1,255 @@
+<div class="insights-container">
+  <div class="insights-header">
+    <h1>Intelligent Insights</h1>
+    <p class="insights-subtitle">Advanced Analytics & Pattern Recognition</p>
+  </div>
+
+  <!-- Analysis Sections -->
+  <mat-tab-group class="analysis-tabs">
+    <!-- Pattern Analysis Tab -->
+    <mat-tab label="Pattern Analysis">
+      <div class="tab-content">
+        <!-- Pattern Analysis content here -->
+      </div>
+    </mat-tab>
+
+    <!-- Anomaly Detection Tab -->
+    <mat-tab label="Anomaly Detection">
+      <div class="tab-content">
+        <!-- Anomaly Detection content here -->
+      </div>
+    </mat-tab>
+
+    <!-- Variance Analysis Tab -->
+    <mat-tab label="Variance Analysis">
+      <div class="tab-content">
+        <!-- Variance Analysis Visualizations -->
+        <div class="charts-section">
+          <div class="section-header" (click)="toggleVarianceVisualizations()">
+            <h3>📊 Variance Analysis Visualizations</h3>
+            <mat-icon class="expand-icon" [class.rotated]="!varianceVisualizationsExpanded">
+              {{ varianceVisualizationsExpanded ? 'expand_less' : 'expand_more' }}
+            </mat-icon>
+          </div>
+          <div *ngIf="varianceVisualizationsExpanded" class="section-content">
+            <!-- Vendor Variance Analysis Dashboard -->
+            <div class="variance-dashboard">
+              <div class="dashboard-header">
+                <h2>Vendor Variance Analysis Dashboard</h2>
+                <p class="dashboard-subtitle">Exception Categories</p>
+              </div>
+
+              <!-- Filter Controls -->
+              <div class="dashboard-controls">
+                <div class="filter-row">
+                  <div class="filter-field">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Risk Level</mat-label>
+                      <mat-select [(ngModel)]="selectedRiskLevel" (selectionChange)="filterByRiskLevel()">
+                        <mat-option value="all">All Risk Levels</mat-option>
+                        <mat-option value="critical">Critical</mat-option>
+                        <mat-option value="high">High</mat-option>
+                        <mat-option value="medium">Medium</mat-option>
+                        <mat-option value="low">Low</mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                  <div class="filter-field">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Search Vendor</mat-label>
+                      <input matInput [(ngModel)]="vendorSearchTerm" (input)="filterVendors()" placeholder="Search vendor name">
+                    </mat-form-field>
+                  </div>
+                  <div class="filter-field">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Min Exceptions</mat-label>
+                      <input matInput type="number" [(ngModel)]="minExceptions" (input)="filterByThreshold()" placeholder="0">
+                    </mat-form-field>
+                  </div>
+                  <button mat-raised-button color="primary" (click)="exportToExcel()" class="export-btn">
+                    <mat-icon>download</mat-icon>
+                    Export
+                  </button>
+                </div>
+              </div>
+
+              <!-- Variance Table -->
+              <div class="variance-table-container">
+                <table class="variance-table">
+                  <thead>
+                    <tr>
+                      <th class="vendor-column" (click)="sortBy('vendor')">
+                        Vendors (Sorted by Total)
+                        <span class="sort-indicator" [class.active]="sortColumn === 'vendor'">
+                          {{ sortColumn === 'vendor' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="category-column" (click)="sortBy('fileIssue')">
+                        File Issue
+                        <span class="sort-indicator" [class.active]="sortColumn === 'fileIssue'">
+                          {{ sortColumn === 'fileIssue' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="category-column" (click)="sortBy('customer')">
+                        Customer
+                        <span class="sort-indicator" [class.active]="sortColumn === 'customer'">
+                          {{ sortColumn === 'customer' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="category-column" (click)="sortBy('requirement')">
+                        Requirement
+                        <span class="sort-indicator" [class.active]="sortColumn === 'requirement'">
+                          {{ sortColumn === 'requirement' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="category-column" (click)="sortBy('amount')">
+                        Amount
+                        <span class="sort-indicator" [class.active]="sortColumn === 'amount'">
+                          {{ sortColumn === 'amount' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="category-column" (click)="sortBy('billDate')">
+                        Bill Date
+                        <span class="sort-indicator" [class.active]="sortColumn === 'billDate'">
+                          {{ sortColumn === 'billDate' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="total-column" (click)="sortBy('total')">
+                        Total
+                        <span class="sort-indicator" [class.active]="sortColumn === 'total'">
+                          {{ sortColumn === 'total' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="trend-column" (click)="sortBy('trend')">
+                        Trend
+                        <span class="sort-indicator" [class.active]="sortColumn === 'trend'">
+                          {{ sortColumn === 'trend' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="severity-column" (click)="sortBy('severity')">
+                        Severity
+                        <span class="sort-indicator" [class.active]="sortColumn === 'severity'">
+                          {{ sortColumn === 'severity' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                      <th class="risk-column" (click)="sortBy('riskLevel')">
+                        Risk Level
+                        <span class="sort-indicator" [class.active]="sortColumn === 'riskLevel'">
+                          {{ sortColumn === 'riskLevel' ? (sortDirection === 'asc' ? '▲' : '▼') : '▲' }}
+                        </span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let vendor of filteredVendorData" 
+                        [class.selected]="selectedVendor === vendor.id"
+                        (click)="selectVendor(vendor.id)">
+                      <td class="vendor-column">
+                        <div class="vendor-cell">
+                          <div class="vendor-info">
+                            <div class="vendor-name">{{ vendor.name }}</div>
+                            <div class="vendor-id">ID: {{ vendor.id }}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="category-cell" [class]="getHeatMapClass(vendor.fileIssue)" (click)="drillDown(vendor.id, 'File Issue', $event)">
+                        <div class="exception-count">{{ vendor.fileIssue }}</div>
+                        <mat-icon class="alert-icon" *ngIf="vendor.fileIssue > 10">⚠️</mat-icon>
+                      </td>
+                      <td class="category-cell" [class]="getHeatMapClass(vendor.customer)" (click)="drillDown(vendor.id, 'Customer', $event)">
+                        <div class="exception-count">{{ vendor.customer }}</div>
+                        <mat-icon class="alert-icon" *ngIf="vendor.customer > 10">⚠️</mat-icon>
+                      </td>
+                      <td class="category-cell" [class]="getHeatMapClass(vendor.requirement)" (click)="drillDown(vendor.id, 'Requirement', $event)">
+                        <div class="exception-count">{{ vendor.requirement }}</div>
+                        <mat-icon class="alert-icon" *ngIf="vendor.requirement > 10">⚠️</mat-icon>
+                      </td>
+                      <td class="category-cell" [class]="getHeatMapClass(vendor.amount)" (click)="drillDown(vendor.id, 'Amount', $event)">
+                        <div class="exception-count">{{ vendor.amount }}</div>
+                        <mat-icon class="alert-icon" *ngIf="vendor.amount > 10">⚠️</mat-icon>
+                      </td>
+                      <td class="category-cell" [class]="getHeatMapClass(vendor.billDate)" (click)="drillDown(vendor.id, 'Bill Date', $event)">
+                        <div class="exception-count">{{ vendor.billDate }}</div>
+                        <mat-icon class="alert-icon" *ngIf="vendor.billDate > 10">⚠️</mat-icon>
+                      </td>
+                      <td class="total-cell">
+                        <div class="total-count">{{ vendor.total }}</div>
+                      </td>
+                      <td class="trend-cell">
+                        <div class="trend-indicator" [class]="vendor.trend">
+                          {{ getTrendSymbol(vendor.trend) }}
+                        </div>
+                      </td>
+                      <td class="severity-cell">
+                        <div class="severity-score">{{ vendor.severity }}</div>
+                      </td>
+                      <td class="risk-cell">
+                        <div class="risk-badge" [class]="vendor.riskLevel">
+                          {{ vendor.riskLevel | titlecase }}
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Interactive Color Legend -->
+              <div class="interactive-color-legend">
+                <div class="legend-title">Exceptions</div>
+                <div class="gradient-legend">
+                  <div class="gradient-bar"></div>
+                  <div class="legend-labels">
+                    <span class="label">2</span>
+                    <span class="label">4</span>
+                    <span class="label">6</span>
+                    <span class="label">8</span>
+                    <span class="label">10</span>
+                    <span class="label">12</span>
+                    <span class="label">14</span>
+                    <span class="label">16</span>
+                    <span class="label">18</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Drill-down Panel -->
+              <div class="drill-down-panel" *ngIf="showDrillDown">
+                <div class="panel-header">
+                  <h3>{{ drillDownData.vendorName }} - {{ drillDownData.category }}</h3>
+                  <button mat-icon-button (click)="closeDrillDown()">
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+                <div class="panel-content">
+                  <div class="exception-details" *ngFor="let exception of drillDownData.exceptions">
+                    <div class="exception-item">
+                      <div class="exception-date">{{ exception.date }}</div>
+                      <div class="exception-description">{{ exception.description }}</div>
+                      <div class="exception-status" [class]="exception.status">
+                        {{ exception.status | titlecase }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <!-- Pricing Intelligence Tab -->
+    <mat-tab label="Pricing Intelligence">
+      <div class="tab-content">
+        <!-- Pricing Intelligence content here -->
+      </div>
+    </mat-tab>
+
+    <!-- Advanced Analytics Tab -->
+    <mat-tab label="Advanced Analytics">
+      <div class="tab-content">
+        <!-- Advanced Analytics content here -->
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>
