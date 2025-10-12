@@ -1,17 +1,21 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ViewChild } from '@angular/core';
 import { RouterOutlet, RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { GenaiIconComponent } from './components/genai-icon/genai-icon.component';
+import { GenaiChatComponent } from './components/genai-assistant/genai-chat.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterModule, MatIconModule, MatButtonModule, FormsModule, CommonModule],
+  imports: [RouterOutlet, RouterModule, MatIconModule, MatButtonModule, FormsModule, CommonModule, GenaiIconComponent, GenaiChatComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
+  @ViewChild('genaiChat') genaiChat!: GenaiChatComponent;
+  
   protected readonly title = signal('Medical Billing System');
   
   // User Profile Dropdown
@@ -83,5 +87,17 @@ export class App {
   performSearch(query: string): void {
     console.log('Searching for:', query);
     // In a real app, this would trigger the search functionality
+  }
+  
+  // GenAI Icon Click Handler
+  onGenAIClick(): void {
+    if (this.genaiChat) {
+      this.genaiChat.toggleChat();
+    }
+  }
+  
+  // Check if GenAI chat is open
+  get isGenAIChatOpen(): boolean {
+    return this.genaiChat?.isOpen || false;
   }
 }

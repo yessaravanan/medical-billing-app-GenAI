@@ -16,6 +16,7 @@ export interface SystemData {
   vendors: any[];
   exceptions?: any[]; // Add exceptions data
   yearlyStats?: any; // Add yearly breakdown
+  varianceData?: any; // Add variance-specific data
   summary: {
     totalBills: number;
     totalPayments: number;

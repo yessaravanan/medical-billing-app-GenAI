@@ -128,4 +128,11 @@
   <main class="app-main">
     <router-outlet></router-outlet>
   </main>
+
+  <!-- GenAI Icon -->
+  <app-genai-icon [isChatOpen]="isGenAIChatOpen" (iconClicked)="onGenAIClick()"></app-genai-icon>
+  
+  <!-- GenAI Chat -->
+  <app-genai-chat #genaiChat></app-genai-chat>
+  
   </div>

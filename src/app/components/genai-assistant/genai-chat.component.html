@@ -1,0 +1,320 @@
+<!-- GenAI Chat Panel with Backdrop -->
+<div class="genai-chat-backdrop" [class.open]="isOpen" [class.debug-mode]="debugMode" (click)="onBackdropClick($event)">
+  <div class="genai-chat-container" [class.open]="isOpen" [class.minimized]="isMinimized" [class.debug-mode]="debugMode" (click)="$event.stopPropagation()">
+  
+  <!-- Chat Header -->
+  <div class="chat-header">
+    <div class="header-left">
+      <div class="ai-avatar">
+        <span class="ai-icon">🤖</span>
+      </div>
+      <div class="header-info">
+        <h3>GenAI Assistant</h3>
+        <p>Medical Billing Helper</p>
+      </div>
+    </div>
+      <div class="header-actions">
+        <button mat-icon-button (click)="toggleTestMode()" matTooltip="Test Mode" [class.active]="testMode">
+          <mat-icon>science</mat-icon>
+        </button>
+        <button mat-icon-button (click)="toggleDebugPanel()" matTooltip="Debug Mode" [class.active]="debugMode">
+          <mat-icon>bug_report</mat-icon>
+        </button>
+        <button mat-icon-button (click)="refreshAssistant()" matTooltip="Refresh Assistant" [disabled]="isLoading || isRefreshing">
+          <mat-icon [class.spinning]="isRefreshing">refresh</mat-icon>
+        </button>
+        <button mat-icon-button (click)="closeChat()" matTooltip="Close">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+  </div>
+
+  <!-- Chat Content (hidden when minimized) -->
+  <div class="chat-content" *ngIf="!isMinimized">
+    
+    <!-- Messages Container -->
+    <div class="messages-container" #messageContainer>
+      <div class="message-list">
+        <div *ngFor="let message of messages; trackBy: trackByMessageId" 
+             class="message-item" 
+             [class.user-message]="message.isUser" 
+             [class.ai-message]="!message.isUser">
+          
+          <!-- Message Bubble -->
+          <div class="message-bubble">
+            <div class="message-content">
+              <div class="message-text" [innerHTML]="formatMessage(message.content)"></div>
+              
+              <!-- Message Metadata -->
+              <div class="message-meta" *ngIf="!message.isUser">
+                <span class="timestamp">{{ message.timestamp | date:'shortTime' }}</span>
+                <span class="confidence" *ngIf="message.confidence">
+                  Confidence: {{ (message.confidence * 100) | number:'1.0-0' }}%
+                </span>
+                <span class="data-sources" *ngIf="message.dataSources">
+                  {{ message.dataSources.join(', ') }}
+                </span>
+              </div>
+
+              <!-- Feedback Buttons -->
+              <div class="feedback-buttons" *ngIf="!message.isUser">
+                <button mat-icon-button 
+                        (click)="giveFeedback(message.id, 'thumbs_up')"
+                        [class.active]="message.feedback === 'thumbs_up'"
+                        matTooltip="Good response">
+                  <mat-icon>thumb_up</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        (click)="giveFeedback(message.id, 'thumbs_down')"
+                        [class.active]="message.feedback === 'thumbs_down'"
+                        matTooltip="Poor response">
+                  <mat-icon>thumb_down</mat-icon>
+                </button>
+                <button mat-icon-button 
+                        *ngIf="message.feedback === 'thumbs_down'"
+                        (click)="toggleReportIssue(message.id)"
+                        [class.report-issue]="message.showReportIssue"
+                        matTooltip="Report Issue">
+                  <mat-icon>report</mat-icon>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading Indicator -->
+          <div class="loading-indicator" *ngIf="message.isLoading">
+            <mat-spinner diameter="20"></mat-spinner>
+            <span>AI is thinking...</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions" *ngIf="showSuggestions">
+      <div class="quick-actions-header">
+        <span>Quick Actions</span>
+        <span *ngIf="testMode" class="test-mode-indicator">🧪 Test Mode - Mock Data</span>
+      </div>
+      <div class="quick-actions-list">
+        <button mat-stroked-button 
+                *ngFor="let action of quickActions" 
+                (click)="selectQuickAction(action)"
+                class="quick-action-btn">
+          {{ action }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Debug Panel (only when debug mode is enabled) -->
+    <div class="debug-panel" *ngIf="debugMode && showDebugPanel">
+      <div class="debug-header">
+        <h4>🐛 Debug Panel</h4>
+        <button mat-icon-button (click)="toggleDebugPanel()" matTooltip="Close Debug">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      
+      <div class="debug-content">
+        <!-- Performance Metrics -->
+        <div class="debug-section">
+          <h5>📊 Performance Metrics</h5>
+          <div class="metric-grid">
+            <div class="metric-item">
+              <span class="metric-label">Page Load Time:</span>
+              <span class="metric-value">{{ performanceMetrics.pageLoadTime }}ms</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">API Response Time:</span>
+              <span class="metric-value">{{ performanceMetrics.apiResponseTime }}ms</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Memory Usage:</span>
+              <span class="metric-value">{{ performanceMetrics.memoryUsage }}MB</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Active Connections:</span>
+              <span class="metric-value">{{ performanceMetrics.activeConnections }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Logs -->
+        <div class="debug-section">
+          <h5>📝 System Logs</h5>
+          <div class="logs-container">
+            <div class="log-entry" *ngFor="let log of systemLogs">
+              <span class="log-timestamp">{{ log.timestamp | date:'HH:mm:ss' }}</span>
+              <span class="log-level" [class]="'level-' + log.level">{{ log.level }}</span>
+              <span class="log-message">{{ log.message }}</span>
+            </div>
+          </div>
+          <button mat-button (click)="clearLogs()" class="clear-logs-btn">
+            <mat-icon>clear_all</mat-icon>
+            Clear Logs
+          </button>
+        </div>
+
+        <!-- Issue Reporting -->
+        <div class="debug-section">
+          <h5>🚨 Issue Reporting</h5>
+          <div class="issue-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Issue Description</mat-label>
+              <textarea matInput [(ngModel)]="issueDescription" placeholder="Describe the issue you're experiencing..."></textarea>
+            </mat-form-field>
+            <div class="issue-actions">
+              <button mat-button (click)="reportIssue()" [disabled]="!issueDescription.trim()">
+                <mat-icon>send</mat-icon>
+                Report Issue
+              </button>
+              <button mat-button (click)="captureScreenshot()">
+                <mat-icon>camera_alt</mat-icon>
+                Screenshot
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback Collection -->
+        <div class="debug-section">
+          <h5>💬 Feedback</h5>
+          <div class="feedback-form">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Your Feedback</mat-label>
+              <textarea matInput [(ngModel)]="feedbackText" placeholder="Share your thoughts about the GenAI assistant..."></textarea>
+            </mat-form-field>
+            <div class="rating-section">
+              <span class="rating-label">Rating:</span>
+              <div class="rating-stars">
+                <mat-icon *ngFor="let star of [1,2,3,4,5]" 
+                          (click)="setRating(star)"
+                          [class.active]="star <= userRating"
+                          class="star">star</mat-icon>
+              </div>
+            </div>
+            <button mat-button (click)="submitFeedback()" [disabled]="!feedbackText.trim()">
+              <mat-icon>thumb_up</mat-icon>
+              Submit Feedback
+            </button>
+          </div>
+        </div>
+
+        <!-- Export Debug Data -->
+        <div class="debug-section">
+          <h5>📤 Export Debug Data</h5>
+          <div class="export-actions">
+            <button mat-button (click)="exportDebugData()">
+              <mat-icon>download</mat-icon>
+              Export All Data
+            </button>
+            <button mat-button (click)="exportLogs()">
+              <mat-icon>description</mat-icon>
+              Export Logs
+            </button>
+            <button mat-button (click)="exportPerformance()">
+              <mat-icon>speed</mat-icon>
+              Export Performance
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="input-area">
+      <div class="input-container">
+        <mat-form-field appearance="outline" class="message-input">
+          <mat-label>Ask me anything about your billing data...</mat-label>
+          <textarea matInput 
+                    #messageInput
+                    [(ngModel)]="currentMessage"
+                    (keydown)="onKeyPress($event)"
+                    placeholder="Type your question here..."
+                    rows="1"
+                    maxlength="1000">
+          </textarea>
+          <mat-hint align="end">{{ currentMessage.length }}/1000</mat-hint>
+        </mat-form-field>
+        
+        <div class="input-actions">
+          <button mat-icon-button 
+                  (click)="sendMessage()" 
+                  [disabled]="!currentMessage.trim() || isLoading"
+                  matTooltip="Send message">
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Footer (when minimized) -->
+    <div class="chat-footer" *ngIf="isMinimized">
+      <span class="minimized-text">GenAI Assistant - Click to expand</span>
+    </div>
+  </div>
+
+  <!-- Chat Menu (for additional actions) -->
+  <div class="chat-menu" *ngIf="isOpen && !isMinimized">
+  <button mat-icon-button [matMenuTriggerFor]="chatMenu" matTooltip="Chat options">
+    <mat-icon>more_vert</mat-icon>
+  </button>
+  
+  <mat-menu #chatMenu="matMenu">
+    <button mat-menu-item (click)="refreshAssistant()" [disabled]="isLoading || isRefreshing">
+      <mat-icon [class.spinning]="isRefreshing">refresh</mat-icon>
+      <span>Refresh Assistant</span>
+    </button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="clearHistory()">
+      <mat-icon>clear_all</mat-icon>
+      <span>Clear History</span>
+    </button>
+    <button mat-menu-item (click)="exportChat()">
+      <mat-icon>download</mat-icon>
+      <span>Export Chat</span>
+    </button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="showSuggestions = !showSuggestions">
+      <mat-icon>{{ showSuggestions ? 'visibility_off' : 'visibility' }}</mat-icon>
+      <span>{{ showSuggestions ? 'Hide' : 'Show' }} Suggestions</span>
+    </button>
+  </mat-menu>
+</div>
+
+  </div> <!-- End genai-chat-container -->
+</div> <!-- End genai-chat-backdrop -->
+
+<!-- Issue Description Dialog -->
+<div class="issue-dialog-overlay" *ngIf="showIssueDialog" (click)="cancelIssueReport()">
+  <div class="issue-dialog" (click)="$event.stopPropagation()">
+    <div class="issue-dialog-header">
+      <h3>Report Issue</h3>
+      <button mat-icon-button (click)="cancelIssueReport()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <div class="issue-dialog-content">
+      <p>Please describe the issue you encountered with this response:</p>
+      <textarea 
+        [(ngModel)]="issueDescription"
+        placeholder="Describe the issue, what went wrong, or what you expected instead..."
+        class="issue-description-textarea"
+        rows="4">
+      </textarea>
+    </div>
+    <div class="issue-dialog-actions">
+      <button mat-button (click)="cancelIssueReport()" class="cancel-btn">
+        Cancel
+      </button>
+      <button mat-raised-button 
+              color="primary" 
+              (click)="submitIssueReport()"
+              [disabled]="!issueDescription.trim()"
+              class="submit-btn">
+        Submit Report
+      </button>
+    </div>
+  </div>
+</div>
