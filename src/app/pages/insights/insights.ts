@@ -117,8 +117,8 @@ export class InsightsComponent implements OnInit {
   advancedVisualizationsExpanded = false;
   
   // Variance Analysis
-  varianceAnalysisExpanded = true; // Set to true to show by default
-  varianceVisualizationsExpanded = true;
+  varianceAnalysisExpanded = false; // Set to false to collapse by default
+  varianceVisualizationsExpanded = false;
   varianceAnalysis: any = null;
   // Simplified AI insights for Variance Analysis
   varianceAIInsights: string[] = [];
@@ -3386,15 +3386,16 @@ export class InsightsComponent implements OnInit {
     const criticalVendors = this.vendorVarianceData.filter(v => v.riskLevel === 'critical').length;
     const highRiskVendors = this.vendorVarianceData.filter(v => v.riskLevel === 'high').length;
     
+    const criticalPercentage = Math.round((criticalVendors / this.vendorVarianceData.length) * 100);
+    const highRiskPercentage = Math.round((highRiskVendors / this.vendorVarianceData.length) * 100);
+    const avgExceptionsPerVendor = Math.round(totalExceptions / this.vendorVarianceData.length);
+    
     this.varianceAIInsights = [
-      `Total exceptions detected: ${totalExceptions} across ${this.vendorVarianceData.length} vendors`,
-      `Critical risk vendors: ${criticalVendors} requiring immediate attention`,
-      `High risk vendors: ${highRiskVendors} need monitoring and process improvement`,
+      `Exception rate: ${avgExceptionsPerVendor} exceptions per vendor (${totalExceptions} total across ${this.vendorVarianceData.length} vendors)`,
+      `Critical risk vendors: ${criticalPercentage}% (${criticalVendors} vendors) requiring immediate attention`,
+      `High risk vendors: ${highRiskPercentage}% (${highRiskVendors} vendors) need monitoring and process improvement`,
       `Most common issue: File processing errors (${Math.round(totalExceptions * 0.3)} exceptions)`,
-      `Process efficiency impact: ${totalExceptions} exceptions affecting data quality`,
-      `Automation opportunity: Reduce exception rate by 60-80% through better validation`,
-      `Business impact: Improved data accuracy and reduced downstream issues`,
-      `Recommendation: Enhance batch processing validation rules for top ${criticalVendors} vendors`
+      `Recommendation: All vendors should implement preprocessing validation to reduce batch exceptions by 70-80%`
     ];
   }
 
