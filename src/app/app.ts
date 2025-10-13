@@ -1,11 +1,12 @@
-import { Component, signal, ViewChild } from '@angular/core';
-import { RouterOutlet, RouterModule } from '@angular/router';
+import { Component, signal, ViewChild, OnInit } from '@angular/core';
+import { RouterOutlet, RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { GenaiIconComponent } from './components/genai-icon/genai-icon.component';
 import { GenaiChatComponent } from './components/genai-assistant/genai-chat.component';
+import { AuthService } from './services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -13,7 +14,7 @@ import { GenaiChatComponent } from './components/genai-assistant/genai-chat.comp
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {
+export class App implements OnInit {
   @ViewChild('genaiChat') genaiChat!: GenaiChatComponent;
   
   protected readonly title = signal('Medical Billing System');
@@ -21,10 +22,35 @@ export class App {
   // User Profile Dropdown
   showUserDropdown = false;
   
+  // Authentication
+  isAuthenticated = false;
+  currentUser: any = null;
+  
   // Search Functionality
   searchQuery = '';
   showSearchSuggestions = false;
   recentSearches: string[] = ['Pending Bills', 'Overdue Payments', 'John Smith'];
+
+  constructor(
+    private authService: AuthService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    console.log('🔍 [APP] App component initializing');
+    // Subscribe to authentication state
+    this.authService.isAuthenticated$.subscribe(isAuth => {
+      console.log('🔍 [APP] Authentication state changed:', isAuth);
+      this.isAuthenticated = isAuth;
+      if (isAuth) {
+        this.currentUser = this.authService.getCurrentUser();
+        console.log('🔍 [APP] Current user:', this.currentUser);
+      } else {
+        this.currentUser = null;
+        console.log('🔍 [APP] No user authenticated');
+      }
+    });
+  }
   
   
   // User Profile Methods
@@ -48,8 +74,18 @@ export class App {
   }
   
   logout(): void {
-    console.log('Logout clicked');
+    console.log('🔍 [LOGOUT] User initiated logout');
+    
+    // Show loading state or feedback
     this.showUserDropdown = false;
+    
+    // Clear authentication
+    this.authService.logout();
+    
+    // Navigate to login page
+    this.router.navigate(['/login']);
+    
+    console.log('🔍 [LOGOUT] User logged out successfully');
   }
 
   

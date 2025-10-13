@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2025-10-12T20:30:00.000Z",
+  "totalIssues": 25,
+  "issuesByType": {
+    "Blank Response": 8,
+    "System Error": 5,
+    "Performance Issue": 4,
+    "Data Accuracy": 3,
+    "Display Format": 2,
+    "Response Quality": 2,
+    "Other": 1
+  },
+  "issuesBySource": {
+    "fallback": 12,
+    "gemini": 10,
+    "test": 2,
+    "unknown": 1
+  },
+  "issuesByRating": {
+    "1": 3,
+    "2": 4,
+    "3": 6,
+    "4": 8,
+    "5": 4,
+    "none": 0
+  },
+  "systemStats": {
+    "averageResponseTime": 1250,
+    "mostCommonIssues": ["Blank Response", "System Error"],
+    "performanceIssues": 4
+  },
+  "recentIssues": [
+    {
+      "id": "issue_001",
+      "timestamp": "2025-10-12T20:25:00.000Z",
+      "issueDescription": "Blank response in UI",
+      "context": {
+        "responseSource": "fallback",
+        "responseTime": 800,
+        "dataSources": ["System Data"],
+        "confidence": 0.9
+      }
+    },
+    {
+      "id": "issue_002",
+      "timestamp": "2025-10-12T20:20:00.000Z",
+      "issueDescription": "Generic response for sub-quick actions",
+      "context": {
+        "responseSource": "gemini",
+        "responseTime": 1500,
+        "dataSources": ["Google Gemini 2.5 Flash", "System Data"],
+        "confidence": 0.85
+      }
+    }
+  ],
+  "trends": {
+    "issuesLast7Days": 15,
+    "issuesLast30Days": 25,
+    "averageIssuesPerDay": 0.83,
+    "trendDirection": "stable"
+  },
+  "recommendations": [
+    "High system error rate detected. Review error handling and system stability.",
+    "Multiple performance issues detected. Consider optimizing response times.",
+    "Frequent blank responses. Review response formatting and error handling.",
+    "High number of low user ratings. Review response quality and user experience."
+  ]
+}

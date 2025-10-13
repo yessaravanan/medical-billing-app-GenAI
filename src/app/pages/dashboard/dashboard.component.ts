@@ -78,8 +78,12 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   reloadTestData(): void {
     console.log('Dashboard: Reloading test data...');
     
-    // Clear all localStorage data
+    // Clear all localStorage data except authentication
+    const authToken = localStorage.getItem('medfees_auth_token');
+    const userData = localStorage.getItem('medfees_user');
     localStorage.clear();
+    if (authToken) localStorage.setItem('medfees_auth_token', authToken);
+    if (userData) localStorage.setItem('medfees_user', userData);
     
     // Clear all services
     this.customerService.clearAndReloadTestData();

@@ -29,10 +29,16 @@ export class GenaiDataService {
   /**
    * Get comprehensive system data for GenAI processing
    */
-  getSystemData(): Observable<SystemData> {
-    // Check cache first
-    if (this.dataCache && this.isCacheValid()) {
+  getSystemData(forceRefresh: boolean = false): Observable<SystemData> {
+    // Check cache first (unless force refresh is requested)
+    if (!forceRefresh && this.dataCache && this.isCacheValid()) {
+      console.log('🔍 [DEBUG] GenaiDataService: Using cached data');
       return of(this.dataCache);
+    }
+    
+    if (forceRefresh) {
+      console.log('🔍 [DEBUG] GenaiDataService: Force refresh requested, clearing cache');
+      this.clearCache();
     }
 
     // Gather data from all services
@@ -74,13 +80,6 @@ export class GenaiDataService {
     return this.getSystemData();
   }
 
-  /**
-   * Clear the data cache
-   */
-  clearCache(): void {
-    this.dataCache = null;
-    this.cacheTimestamp = 0;
-  }
 
   /**
    * Format raw data into SystemData structure
@@ -197,6 +196,15 @@ export class GenaiDataService {
    */
   private isCacheValid(): boolean {
     return Date.now() - this.cacheTimestamp < this.CACHE_DURATION;
+  }
+
+  /**
+   * Clear the data cache
+   */
+  clearCache(): void {
+    this.dataCache = null;
+    this.cacheTimestamp = 0;
+    console.log('🔍 [DEBUG] GenaiDataService: Cache cleared');
   }
 
   /**
@@ -383,7 +391,7 @@ export class GenaiDataService {
           payments: [], // Not needed for variance analysis
           customers: [], // Not needed for variance analysis
           vendors: [], // Not needed for variance analysis
-          exceptions: varianceExceptions,
+          exceptions: variances, // Use variances data instead of varianceExceptions
           yearlyStats: {},
           summary: {
             totalBills: 0,
@@ -393,7 +401,7 @@ export class GenaiDataService {
             outstandingBalance: 0,
             totalRevenue: 0,
             totalCollected: 0,
-            totalExceptions: varianceExceptions.length
+            totalExceptions: variances.length // Use variances count
           },
           // Add variance-specific data
           varianceData: {
@@ -420,8 +428,19 @@ export class GenaiDataService {
    * Load variance exceptions from dedicated file
    */
   private loadVarianceExceptions(): Observable<any[]> {
-    return this.exceptionService.getAllExceptions().pipe(
-      catchError(() => of([]))
+    console.log('🔍 [DEBUG] GenaiDataService: Loading variance exceptions from variance-exceptions.json...');
+    return this.http.get<any[]>('/assets/data/variance-exceptions.json').pipe(
+      map(data => {
+        console.log('🔍 [DEBUG] GenaiDataService: Loaded variance exceptions:', data.length);
+        return data || [];
+      }),
+      catchError(error => {
+        console.error('Error loading variance exceptions, falling back to regular exceptions:', error);
+        // Fallback to regular exceptions if variance-exceptions.json doesn't exist
+        return this.exceptionService.getAllExceptions().pipe(
+          catchError(() => of([]))
+        );
+      })
     );
   }
 

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "res_001",
+    "exceptionId": "exc_001",
+    "action": "APPROVE",
+    "reason": "Low value exception, auto-approved",
+    "timestamp": "2024-01-15T10:30:00Z",
+    "vendorId": "vendor_001",
+    "category": "OVERPAYMENT",
+    "amount": 25.50,
+    "confidence": 0.95,
+    "isAutoApplied": true
+  },
+  {
+    "id": "res_002",
+    "exceptionId": "exc_002",
+    "action": "REJECT",
+    "reason": "Invalid claim, rejected by user",
+    "timestamp": "2024-01-15T11:15:00Z",
+    "vendorId": "vendor_002",
+    "category": "UNDERPAYMENT",
+    "amount": 150.00,
+    "confidence": 0.85,
+    "isAutoApplied": false
+  },
+  {
+    "id": "res_003",
+    "exceptionId": "exc_003",
+    "action": "APPROVE",
+    "reason": "Pattern match: vendor_001 overpayments < $50",
+    "timestamp": "2024-01-15T14:20:00Z",
+    "vendorId": "vendor_001",
+    "category": "OVERPAYMENT",
+    "amount": 35.75,
+    "confidence": 0.90,
+    "isAutoApplied": true
+  },
+  {
+    "id": "res_004",
+    "exceptionId": "exc_004",
+    "action": "ESCALATE",
+    "reason": "High value exception, requires supervisor review",
+    "timestamp": "2024-01-15T16:45:00Z",
+    "vendorId": "vendor_003",
+    "category": "UNDERPAYMENT",
+    "amount": 500.00,
+    "confidence": 0.75,
+    "isAutoApplied": false
+  },
+  {
+    "id": "res_005",
+    "exceptionId": "exc_005",
+    "action": "ADJUST",
+    "reason": "Amount adjusted from $200 to $180",
+    "timestamp": "2024-01-16T09:10:00Z",
+    "vendorId": "vendor_001",
+    "category": "OVERPAYMENT",
+    "amount": 180.00,
+    "confidence": 0.88,
+    "isAutoApplied": false
+  }
+]

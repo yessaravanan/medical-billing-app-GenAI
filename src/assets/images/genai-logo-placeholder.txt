@@ -1,0 +1,11 @@
+# GenAI Logo Placeholder
+
+Please replace this file with the actual GenAI logo image.
+
+Recommended specifications:
+- Format: PNG or WebP
+- Size: 200x200px or higher (will be resized to 100px in CSS)
+- Name: genai-logo.png
+- Location: src/assets/images/genai-logo.png
+
+The image should be the circular GenAI logo with the cityscape, circuit brain, and "NEW YORK LIFE" branding as described.

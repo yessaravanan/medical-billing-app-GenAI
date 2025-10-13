@@ -57,7 +57,7 @@
   padding: 12px 10px; // Increased padding
   text-align: left;
   border: none;
-  font-size: 12px; // Increased font size
+  font-size: 14px; // Increased font size
   letter-spacing: 0.025em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -70,7 +70,7 @@
   border-bottom: 1px solid #e2e8f0;
   background: #ffffff;
   color: #334155;
-  font-size: 12px; // Increased font size
+  font-size: 14px; // Increased font size
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -91,13 +91,13 @@
 @media (max-width: 1200px) {
   .ai-table {
     min-width: 350px;
-    font-size: 11px;
+    font-size: 14px;
   }
   
   .ai-table-header,
   .ai-table-cell {
     padding: 6px 4px;
-    font-size: 10px;
+    font-size: 12px;
   }
   
   .ai-table-cell {
@@ -115,13 +115,13 @@
   
   .ai-table {
     min-width: 300px;
-    font-size: 10px;
+    font-size: 12px;
   }
   
   .ai-table-header,
   .ai-table-cell {
     padding: 4px 2px;
-    font-size: 9px;
+    font-size: 12px;
   }
   
   .ai-table-cell {
@@ -133,13 +133,13 @@
 .ai-table-compact {
   .ai-table {
     min-width: 250px;
-    font-size: 9px;
+    font-size: 12px;
   }
   
   .ai-table-header,
   .ai-table-cell {
     padding: 3px 1px;
-    font-size: 8px;
+    font-size: 12px;
   }
   
   .ai-table-cell {
@@ -157,7 +157,7 @@
   color: white;
   padding: 4px 8px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   opacity: 0;
   transition: opacity 0.3s ease;
@@ -224,7 +224,7 @@ html, body {
   margin: 0;
   padding: 0;
   font-family: 'Roboto', sans-serif;
-  background-color: #f5f5f5;
+  background-color: transparent;
 }
 
 body {

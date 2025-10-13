@@ -13,8 +13,8 @@ export class CustomerService {
   private readonly STORAGE_KEY = 'medical_billing_customers';
 
   constructor(private dataLoader: DataLoaderService) {
-    // Clear ALL localStorage data to ensure fresh start
-    localStorage.clear();
+    // Clear only customer-related localStorage data
+    this.clearCustomerData();
     this.loadCustomersFromStorage();
     this.loadCustomersFromJSON();
   }
@@ -33,6 +33,11 @@ export class CustomerService {
         this.initializeTestData();
       }
     });
+  }
+
+  // Clear customer-specific localStorage data
+  private clearCustomerData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
   }
 
   // Utility method to clear all data and reload test data

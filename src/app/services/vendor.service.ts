@@ -13,8 +13,8 @@ export class VendorService {
   private readonly STORAGE_KEY = 'medical_billing_vendors';
 
   constructor(private dataLoader: DataLoaderService) {
-    // Clear ALL localStorage data to ensure fresh start
-    localStorage.clear();
+    // Clear only vendor-related localStorage data
+    this.clearVendorData();
     this.loadVendorsFromStorage();
     this.loadVendorsFromJSON();
   }
@@ -33,6 +33,11 @@ export class VendorService {
         this.initializeTestData();
       }
     });
+  }
+
+  // Clear vendor-specific localStorage data
+  private clearVendorData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
   }
 
   // Utility method to clear all data and reload test data

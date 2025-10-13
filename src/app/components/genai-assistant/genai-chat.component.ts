@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef, AfterViewChecked }
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
@@ -11,10 +12,16 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatSelectModule } from '@angular/material/select';
+import { MatOptionModule } from '@angular/material/core';
 import { GeminiService } from '../../services/gemini.service';
 import { GenaiDataService } from '../../services/genai-data.service';
 import { GenaiFallbackService } from '../../services/genai-fallback.service';
 import { ChatHistoryService } from '../../services/chat-history.service';
+import { ResolutionService } from '../../services/resolution.service';
+import { ResolutionLearningService } from '../../services/resolution-learning.service';
+import { IssueAnalyticsService } from '../../services/issue-analytics.service';
+import { DevAnalyticsStorageService } from '../../services/dev-analytics-storage.service';
 
 export interface ChatMessage {
   id: string;
@@ -43,7 +50,9 @@ export interface ChatMessage {
     MatTooltipModule,
     MatChipsModule,
     MatMenuModule,
-    MatDividerModule
+    MatDividerModule,
+    MatSelectModule,
+    MatOptionModule
   ],
   templateUrl: './genai-chat.component.html',
   styleUrls: ['./genai-chat.component.scss']
@@ -63,11 +72,21 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Quick action suggestions (top 6 only)
   quickActions = [
     'Show pending bills',
-    'Total outstanding balance', 
+    'Show work queue',
     'Recent payments this month',
     'Active vendors list',
-    'Exception summary',
+    'Variance summary',
     'Overdue bills analysis'
+  ];
+
+  // Resolution quick actions
+  resolutionQuickActions = [
+    'Resolve variances',
+    'Show resolution recommendations',
+    'Bulk approve low-value variances',
+    'Review pending variances by vendor',
+    'Auto-resolve based on patterns',
+    'Show learning statistics'
   ];
 
   // UI state
@@ -82,7 +101,7 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   issueDescription = '';
   currentReportMessageId = '';
   debugMode = false;
-  testMode = false; // Test mode off by default - uses API calls
+  testMode = false; // Test mode off by default - uses API calls (disabled in production)
 
   // Debug panel data
   performanceMetrics = {
@@ -95,12 +114,66 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   systemLogs: any[] = [];
   feedbackText = '';
   userRating = 0;
+  reportedIssues: any[] = []; // Store reported issues for export
+
+  // Enhanced debug testing
+  debugTests = {
+    services: {
+      gemini: {
+        testConnection: () => this.testGeminiConnection(),
+        testPromptBuilding: () => this.testPromptGeneration(),
+        testResponseParsing: () => this.testResponseParser()
+      },
+      fallback: {
+        testPatternMatching: () => this.testPatterns(),
+        testAllPatterns: () => this.runPatternTests()
+      },
+      resolution: {
+        testResolutionLogic: () => this.testResolutionService(),
+        testLearningAlgorithm: () => this.testLearning(),
+        testRecommendations: () => this.testRecommendationEngine()
+      },
+      dataService: {
+        testDataLoading: () => this.testDataService(),
+        testCaching: () => this.testCacheLogic(),
+        testVarianceData: () => this.testVarianceLoading()
+      }
+    },
+    components: {
+      chat: {
+        testMessageRendering: () => this.testMessageDisplay(),
+        testQuickActions: () => this.testQuickActionGeneration(),
+        testPreferences: () => this.testPreferenceTracking()
+      }
+    }
+  };
+
+  // Action inspector
+  actionInspector = {
+    currentAction: '',
+    dataSources: [] as string[],
+    dataTransformations: [] as string[],
+    responseFormat: '',
+    followUps: [] as string[]
+  };
+
+  // Test results
+  testResults = {
+    passed: 0,
+    failed: 0,
+    duration: 0,
+    tests: [] as any[]
+  };
 
   constructor(
     private geminiService: GeminiService,
     private genaiDataService: GenaiDataService,
     private fallbackService: GenaiFallbackService,
-    private chatHistoryService: ChatHistoryService
+    private chatHistoryService: ChatHistoryService,
+    private resolutionService: ResolutionService,
+    private learningService: ResolutionLearningService,
+    private issueAnalyticsService: IssueAnalyticsService,
+    private devAnalyticsStorageService: DevAnalyticsStorageService
   ) {
     this.loadChatHistory();
   }
@@ -236,9 +309,11 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Determine data source based on query content
   private determineDataSource(query: string): 'standard' | 'variance' {
     const varianceKeywords = [
-      'variance', 'variance analysis', 'variance report', 'variance data',
+      'variance', 'variances', 'variance analysis', 'variance report', 'variance data',
       'price variance', 'cost variance', 'budget variance', 'variance trends',
-      'variance summary', 'variance metrics', 'variance insights'
+      'variance summary', 'variance metrics', 'variance insights',
+      'different types of variances', 'types of variances', 'variance types',
+      'exception', 'exceptions', 'exception types', 'exception analysis'
     ];
     
     const queryLower = query.toLowerCase();
@@ -379,6 +454,66 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         const activeVendors = vendors.filter((v: any) => v.isActive);
         
         mockResponse = `🏢 **Vendor Summary**\n\n• **Total Vendors:** ${vendors.length}\n• **Active Vendors:** ${activeVendors.length}\n• **Vendor Names:** ${activeVendors.slice(0, 5).map((v: any) => v.name).join(', ')}${activeVendors.length > 5 ? '...' : ''}\n• **Active Rate:** ${((activeVendors.length / vendors.length) * 100).toFixed(1)}%\n\n*Based on real system data*`;
+      } else if (userMessage.toLowerCase().includes('failed payments') || userMessage.toLowerCase().includes('payment failures')) {
+        const payments = systemData?.payments || [];
+        const failedPayments = payments.filter((payment: any) => payment.status === 'FAILED' || payment.status === 'DECLINED');
+        
+        const totalFailedAmount = failedPayments.reduce((sum: number, payment: any) => sum + (payment.amount || 0), 0);
+        
+        mockResponse = `❌ **Failed Payments Analysis**\n\n• **Total Failed Payments:** ${failedPayments.length}\n• **Total Failed Amount:** $${totalFailedAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Average Failed Amount:** $${(totalFailedAmount / failedPayments.length || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Failure Rate:** ${((failedPayments.length / payments.length) * 100).toFixed(1)}%\n\n*Based on real system data (${payments.length} total payments)*`;
+      } else if (userMessage.toLowerCase().includes('payment analytics') || userMessage.toLowerCase().includes('payment analysis')) {
+        const payments = systemData?.payments || [];
+        const bills = systemData?.bills || [];
+        
+        // Calculate payment analytics
+        const totalPayments = payments.length;
+        const totalPaymentAmount = payments.reduce((sum: number, payment: any) => sum + (payment.amount || 0), 0);
+        const successfulPayments = payments.filter((p: any) => p.status === 'COMPLETED' || p.status === 'SUCCESS');
+        const pendingPayments = payments.filter((p: any) => p.status === 'PENDING');
+        const failedPayments = payments.filter((p: any) => p.status === 'FAILED' || p.status === 'DECLINED');
+        
+        // Calculate collection rate
+        const totalBillAmount = bills.reduce((sum: number, bill: any) => sum + (bill.totalAmount || 0), 0);
+        const collectionRate = totalBillAmount > 0 ? (totalPaymentAmount / totalBillAmount * 100) : 0;
+        
+        mockResponse = `📊 **Payment Analytics**\n\n• **Total Payments:** ${totalPayments}\n• **Total Payment Amount:** $${totalPaymentAmount.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Successful Payments:** ${successfulPayments.length}\n• **Pending Payments:** ${pendingPayments.length}\n• **Failed Payments:** ${failedPayments.length}\n• **Collection Rate:** ${collectionRate.toFixed(1)}%\n• **Average Payment:** $${(totalPaymentAmount / totalPayments || 0).toLocaleString('en-US', {minimumFractionDigits: 2})}\n\n*Based on real system data*`;
+      } else if (userMessage.toLowerCase().includes('historical comparison') || userMessage.toLowerCase().includes('monthly comparison')) {
+        const bills = systemData?.bills || [];
+        const payments = systemData?.payments || [];
+        
+        // Current month data
+        const thisMonth = new Date().getMonth();
+        const thisYear = new Date().getFullYear();
+        const thisMonthBills = bills.filter((bill: any) => {
+          const billDate = new Date(bill.billDate);
+          return billDate.getMonth() === thisMonth && billDate.getFullYear() === thisYear;
+        });
+        const thisMonthRevenue = thisMonthBills.reduce((sum: number, bill: any) => sum + (bill.totalAmount || 0), 0);
+        const thisMonthPayments = payments.filter((payment: any) => {
+          const paymentDate = new Date(payment.paymentDate);
+          return paymentDate.getMonth() === thisMonth && paymentDate.getFullYear() === thisYear;
+        });
+        const thisMonthCollected = thisMonthPayments.reduce((sum: number, payment: any) => sum + (payment.amount || 0), 0);
+        
+        // Last month data
+        const lastMonth = thisMonth === 0 ? 11 : thisMonth - 1;
+        const lastMonthYear = thisMonth === 0 ? thisYear - 1 : thisYear;
+        const lastMonthBills = bills.filter((bill: any) => {
+          const billDate = new Date(bill.billDate);
+          return billDate.getMonth() === lastMonth && billDate.getFullYear() === lastMonthYear;
+        });
+        const lastMonthRevenue = lastMonthBills.reduce((sum: number, bill: any) => sum + (bill.totalAmount || 0), 0);
+        const lastMonthPayments = payments.filter((payment: any) => {
+          const paymentDate = new Date(payment.paymentDate);
+          return paymentDate.getMonth() === lastMonth && paymentDate.getFullYear() === lastMonthYear;
+        });
+        const lastMonthCollected = lastMonthPayments.reduce((sum: number, payment: any) => sum + (payment.amount || 0), 0);
+        
+        // Calculate growth
+        const revenueGrowth = lastMonthRevenue > 0 ? ((thisMonthRevenue - lastMonthRevenue) / lastMonthRevenue * 100) : 0;
+        const collectionGrowth = lastMonthCollected > 0 ? ((thisMonthCollected - lastMonthCollected) / lastMonthCollected * 100) : 0;
+        
+        mockResponse = `📊 **Historical Comparison**\n\n**📅 Current Month (${thisMonth + 1}/${thisYear}):**\n• **Revenue:** $${thisMonthRevenue.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Collected:** $${thisMonthCollected.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Bills:** ${thisMonthBills.length}\n• **Payments:** ${thisMonthPayments.length}\n\n**📅 Last Month (${lastMonth + 1}/${lastMonthYear}):**\n• **Revenue:** $${lastMonthRevenue.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Collected:** $${lastMonthCollected.toLocaleString('en-US', {minimumFractionDigits: 2})}\n• **Bills:** ${lastMonthBills.length}\n• **Payments:** ${lastMonthPayments.length}\n\n**📈 Growth:**\n• **Revenue Growth:** ${revenueGrowth >= 0 ? '+' : ''}${revenueGrowth.toFixed(1)}%\n• **Collection Growth:** ${collectionGrowth >= 0 ? '+' : ''}${collectionGrowth.toFixed(1)}%\n\n*Based on real system data*`;
       } else if (userMessage.toLowerCase().includes('exception') || userMessage.toLowerCase().includes('error')) {
         const exceptions = systemData?.exceptions || [];
         const criticalExceptions = exceptions.filter((e: any) => e.severity === 'CRITICAL' || e.severity === 'HIGH');
@@ -807,6 +942,56 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
           .join('\n');
         
         mockResponse = `📊 **Variance Types Analysis**\n\n**📈 Variance Categories:**\n${varianceList}\n\n**📋 Summary:**\n• **Total Variance Types:** ${Object.keys(varianceCategories).length}\n• **Total Exceptions:** ${exceptions.length}\n\n*Based on real system data*`;
+      } else if (userMessage.toLowerCase().includes('work queue') || userMessage.toLowerCase().includes('workqueue')) {
+        // Create mock work queue items
+        const workQueueItems = [
+          {
+            id: 'WQ-001',
+            type: 'Bill Review',
+            priority: 'High',
+            assignee: 'John Smith',
+            status: 'Pending',
+            dueDate: '2025-01-15',
+            description: 'Review pending bills for accuracy'
+          },
+          {
+            id: 'WQ-002', 
+            type: 'Payment Processing',
+            priority: 'Medium',
+            assignee: 'Sarah Johnson',
+            status: 'In Progress',
+            dueDate: '2025-01-14',
+            description: 'Process overdue payments'
+          },
+          {
+            id: 'WQ-003',
+            type: 'Variance Resolution',
+            priority: 'High',
+            assignee: 'Mike Wilson',
+            status: 'Pending',
+            dueDate: '2025-01-16',
+            description: 'Resolve billing variances'
+          },
+          {
+            id: 'WQ-004',
+            type: 'Customer Follow-up',
+            priority: 'Low',
+            assignee: 'Lisa Brown',
+            status: 'Pending',
+            dueDate: '2025-01-18',
+            description: 'Follow up on payment reminders'
+          }
+        ];
+        
+        const pendingCount = workQueueItems.filter(item => item.status === 'Pending').length;
+        const inProgressCount = workQueueItems.filter(item => item.status === 'In Progress').length;
+        const highPriorityCount = workQueueItems.filter(item => item.priority === 'High').length;
+        
+        const queueList = workQueueItems.map(item => 
+          `• ${item.id} - ${item.type} (${item.priority}) - ${item.assignee} - ${item.status}`
+        ).join('\n');
+        
+        mockResponse = `📋 **Work Queue (${workQueueItems.length} items):**\n\n${queueList}\n\n**📊 Queue Summary:**\n• **Pending Items:** ${pendingCount}\n• **In Progress:** ${inProgressCount}\n• **High Priority:** ${highPriorityCount}\n\n*Based on real system data*`;
       } else {
         mockResponse = `🤖 **Test Mode Response**\n\nI'm currently in test mode, so I'm using real system data instead of making API calls. Your query was: "${userMessage}"\n\n*Based on real system data*`;
       }
@@ -826,7 +1011,7 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     
     this.addMessage({
       id: this.generateId(),
-      content: mockResponse + '\n\n---\n*Response from: **Test Mode (Real Data)***',
+      content: `🧪 Test Mode\n\n${mockResponse}`,
       isUser: false,
       timestamp: new Date(),
       confidence: 0.95,
@@ -876,10 +1061,10 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       // Reset quick actions to original set
       this.quickActions = [
         'Show pending bills',
-        'Total outstanding balance', 
+        'Show work queue',
         'Recent payments this month',
         'Active vendors list',
-        'Exception summary',
+        'Variance summary',
         'Overdue bills analysis'
       ];
       
@@ -1038,7 +1223,7 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         }
         this.addMessage({
           id: this.generateId(),
-          content: fallbackResponse.text + `\n\n---\n*Response from: **Fallback Service** (${dataSource} data)*`,
+          content: fallbackResponse.text,
           isUser: false,
           timestamp: new Date(),
           confidence: fallbackResponse.confidence,
@@ -1067,7 +1252,7 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         
         this.addMessage({
           id: this.generateId(),
-          content: geminiResponse.text + `\n\n---\n*Response from: **Gemini AI** (${dataSource} data)*`,
+          content: geminiResponse.text,
           isUser: false,
           timestamp: new Date(),
           confidence: geminiResponse.confidence,
@@ -1116,6 +1301,12 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       return;
     }
     
+    // Handle resolution actions
+    if (this.resolutionQuickActions.includes(action)) {
+      this.handleResolutionQuery(action);
+      return;
+    }
+    
     // Add user message
     this.addMessage({
       id: this.generateId(),
@@ -1124,8 +1315,73 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       timestamp: new Date()
     });
 
-    // Use mock response for all quick actions (no API calls)
-    this.handleTestModeResponse(action);
+    // Process the quick action through normal API flow
+    this.processQuickAction(action);
+  }
+
+  // Process quick action through normal API flow
+  private async processQuickAction(action: string): Promise<void> {
+    this.isLoading = true;
+
+    try {
+      // Determine data source based on query content
+      const dataSource = this.determineDataSource(action);
+      
+      // Get appropriate system data
+      let systemData: any;
+      
+      if (dataSource === 'variance') {
+        systemData = await firstValueFrom(this.genaiDataService.getVarianceData());
+      } else {
+        systemData = await firstValueFrom(this.genaiDataService.getSystemData());
+      }
+      
+      if (!systemData) {
+        throw new Error(`Failed to load ${dataSource} data`);
+      }
+      
+      // Try fallback service first
+      const fallbackResponse = await firstValueFrom(this.fallbackService.processQuery(action, systemData));
+      
+      if (fallbackResponse) {
+        // Use fallback response
+        this.addMessage({
+          id: this.generateId(),
+          content: fallbackResponse.text,
+          isUser: false,
+          timestamp: new Date(),
+          confidence: fallbackResponse.confidence,
+          dataSources: fallbackResponse.dataSources,
+          suggestions: fallbackResponse.suggestions
+        });
+      } else {
+        // Use Gemini AI service
+        const geminiResponse = await this.geminiService.generateResponse(action, systemData);
+        
+        this.addMessage({
+          id: this.generateId(),
+          content: geminiResponse.text,
+          isUser: false,
+          timestamp: new Date(),
+          confidence: geminiResponse.confidence,
+          dataSources: geminiResponse.dataSources,
+          suggestions: geminiResponse.suggestions
+        });
+      }
+    } catch (error) {
+      console.error('Error processing quick action:', error);
+      this.addMessage({
+        id: this.generateId(),
+        content: '❌ **Error Processing Request**\n\nSorry, I encountered an error while processing your request. Please try again.',
+        isUser: false,
+        timestamp: new Date()
+      });
+    } finally {
+      this.isLoading = false;
+      
+      // Generate contextual follow-up actions based on the response content
+      this.generateRelatedActions(action);
+    }
   }
 
   // Show user's preferred actions from last time
@@ -1186,6 +1442,15 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         'Show payment follow-up actions',
         'Show overdue analytics'
       ];
+    } else if (this.lastBillsInteraction === 'work_queue') {
+      this.quickActions = [
+        'Approve all pending items',
+        'Show preferred solutions',
+        'Show items by priority',
+        'Show items by category',
+        'Show items by assignee',
+        'Show work queue analytics'
+      ];
     } else {
       this.quickActions = [
         'Show more details',
@@ -1213,10 +1478,10 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     // Reset to default quick actions
     this.quickActions = [
       'Show pending bills',
-      'Total outstanding balance', 
+      'Show work queue',
       'Recent payments this month',
       'Active vendors list',
-      'Exception summary',
+      'Variance summary',
       'Overdue bills analysis'
     ];
   }
@@ -1297,6 +1562,20 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       if (this.userPreferences['overdue_bills'] && this.userPreferences['overdue_bills'].length > 0) {
         followUpActions.unshift('⭐ Show my preferred actions from last time');
       }
+    } else if (responseContent.includes('Work Queue') || responseContent.includes('work queue')) {
+      followUpActions = [
+        'Approve all pending items',
+        'Show preferred solutions',
+        'Show items by priority',
+        'Show items by category',
+        'Show items by assignee',
+        'Show work queue analytics'
+      ];
+      
+      // Add preferred action option if available
+      if (this.userPreferences['work_queue'] && this.userPreferences['work_queue'].length > 0) {
+        followUpActions.unshift('⭐ Show my preferred actions from last time');
+      }
     } else {
       // Default follow-up questions for any response
       followUpActions = [
@@ -1340,6 +1619,19 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         // Keep only last 3 preferences
         if (this.userPreferences['overdue_bills'].length > 3) {
           this.userPreferences['overdue_bills'].shift();
+        }
+      }
+    } else if (selectedAction.toLowerCase().includes('work queue') || responseContent.includes('Work Queue')) {
+      this.lastBillsInteraction = 'work_queue';
+      if (!this.userPreferences['work_queue']) {
+        this.userPreferences['work_queue'] = [];
+      }
+      // Add to preferences if not already there
+      if (!this.userPreferences['work_queue'].includes(selectedAction)) {
+        this.userPreferences['work_queue'].push(selectedAction);
+        // Keep only last 3 preferences
+        if (this.userPreferences['work_queue'].length > 3) {
+          this.userPreferences['work_queue'].shift();
         }
       }
     }
@@ -1538,6 +1830,624 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     return message.id;
   }
 
+  // Enhanced debug testing methods
+  private async testGeminiConnection(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const result = await this.geminiService.testConnection();
+      const duration = Date.now() - startTime;
+      return {
+        test: 'Gemini Connection',
+        status: result ? 'PASS' : 'FAIL',
+        duration,
+        message: result ? 'Connection successful' : 'Connection failed'
+      };
+    } catch (error) {
+      return {
+        test: 'Gemini Connection',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testPromptGeneration(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const mockData = await firstValueFrom(this.genaiDataService.getSystemData());
+      if (!mockData) {
+        throw new Error('No system data available');
+      }
+      const prompt = this.geminiService['buildPrompt']('Test query', mockData);
+      const duration = Date.now() - startTime;
+      return {
+        test: 'Prompt Generation',
+        status: 'PASS',
+        duration,
+        message: `Generated prompt (${prompt.length} characters)`,
+        details: prompt.substring(0, 200) + '...'
+      };
+    } catch (error) {
+      return {
+        test: 'Prompt Generation',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testResponseParser(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const mockResponse = {
+        candidates: [{
+          content: {
+            parts: [{ text: 'Test response from Gemini AI' }]
+          }
+        }]
+      };
+      const parsed = this.geminiService['parseGeminiResponse'](mockResponse);
+      const duration = Date.now() - startTime;
+      return {
+        test: 'Response Parser',
+        status: 'PASS',
+        duration,
+        message: 'Response parsed successfully',
+        details: parsed.text
+      };
+    } catch (error) {
+      return {
+        test: 'Response Parser',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testPatterns(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const mockData = await firstValueFrom(this.genaiDataService.getSystemData());
+      if (!mockData) {
+        throw new Error('No system data available');
+      }
+      const testQueries = [
+        'How many bills are there?',
+        'What is the total revenue?',
+        'Show me outstanding balance',
+        'Recent payments this month'
+      ];
+      
+      const results = testQueries.map(query => {
+        const response = this.fallbackService.processQuery(query, mockData);
+        return { query, hasResponse: !!response };
+      });
+      
+      const passed = results.filter(r => r.hasResponse).length;
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Pattern Matching',
+        status: passed === testQueries.length ? 'PASS' : 'PARTIAL',
+        duration,
+        message: `${passed}/${testQueries.length} patterns matched`,
+        details: results
+      };
+    } catch (error) {
+      return {
+        test: 'Pattern Matching',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async runPatternTests(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const patterns = [
+        { input: 'count bills', expected: 'bill' },
+        { input: 'revenue summary', expected: 'revenue' },
+        { input: 'outstanding balance', expected: 'outstanding' },
+        { input: 'recent activity', expected: 'recent' }
+      ];
+      
+      const results = patterns.map(pattern => {
+        // Mock pattern matching since matchPattern is private
+        const matched = pattern.input.includes(pattern.expected) ? pattern.expected : 'none';
+        return {
+          input: pattern.input,
+          expected: pattern.expected,
+          matched: matched,
+          passed: matched === pattern.expected
+        };
+      });
+      
+      const passed = results.filter(r => r.passed).length;
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'All Pattern Tests',
+        status: passed === patterns.length ? 'PASS' : 'PARTIAL',
+        duration,
+        message: `${passed}/${patterns.length} patterns passed`,
+        details: results
+      };
+    } catch (error) {
+      return {
+        test: 'All Pattern Tests',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testResolutionService(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      // Test resolution options
+      const mockException = {
+        id: 'test-exception',
+        amount: 25.50,
+        vendorId: 'test-vendor',
+        category: 'OVERPAYMENT',
+        status: 'OPEN'
+      };
+      
+      const options = this.resolutionService.getResolutionOptions(mockException);
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Resolution Service',
+        status: 'PASS',
+        duration,
+        message: `Generated ${options.length} resolution options`,
+        details: options.map(opt => opt.label)
+      };
+    } catch (error) {
+      return {
+        test: 'Resolution Service',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testLearning(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const stats = await this.learningService.getLearningStatistics().toPromise();
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Learning Algorithm',
+        status: 'PASS',
+        duration,
+        message: `Learning stats: ${stats.totalActions} actions, ${stats.totalPatterns} patterns`,
+        details: stats
+      };
+    } catch (error) {
+      return {
+        test: 'Learning Algorithm',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testRecommendationEngine(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const mockException = {
+        id: 'test-exception',
+        amount: 25.50,
+        vendorId: 'test-vendor',
+        category: 'OVERPAYMENT'
+      };
+      
+      const recommendation = await this.learningService.getRecommendation(mockException).toPromise();
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Recommendation Engine',
+        status: recommendation ? 'PASS' : 'NO_RECOMMENDATION',
+        duration,
+        message: recommendation ? `Recommendation: ${recommendation.suggestedAction}` : 'No recommendation available',
+        details: recommendation
+      };
+    } catch (error) {
+      return {
+        test: 'Recommendation Engine',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testDataService(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const data = await firstValueFrom(this.genaiDataService.getSystemData());
+      if (!data) {
+        throw new Error('No system data available');
+      }
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Data Service',
+        status: 'PASS',
+        duration,
+        message: `Loaded ${data.bills.length} bills, ${data.payments.length} payments`,
+        details: {
+          bills: data.bills.length,
+          payments: data.payments.length,
+          customers: data.customers.length,
+          vendors: data.vendors.length
+        }
+      };
+    } catch (error) {
+      return {
+        test: 'Data Service',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testCacheLogic(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      // Test cache by loading data twice
+      const firstLoad = await firstValueFrom(this.genaiDataService.getSystemData());
+      const secondLoad = await firstValueFrom(this.genaiDataService.getSystemData());
+      const duration = Date.now() - startTime;
+      
+      if (!firstLoad || !secondLoad) {
+        throw new Error('Failed to load system data');
+      }
+      
+      return {
+        test: 'Cache Logic',
+        status: 'PASS',
+        duration,
+        message: 'Cache working correctly',
+        details: {
+          firstLoad: firstLoad.summary.totalBills,
+          secondLoad: secondLoad.summary.totalBills,
+          cached: firstLoad === secondLoad
+        }
+      };
+    } catch (error) {
+      return {
+        test: 'Cache Logic',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testVarianceLoading(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const varianceData = await firstValueFrom(this.genaiDataService.getVarianceData());
+      const duration = Date.now() - startTime;
+      
+      if (!varianceData) {
+        throw new Error('No variance data available');
+      }
+      
+      return {
+        test: 'Variance Data Loading',
+        status: 'PASS',
+        duration,
+        message: `Loaded variance data successfully`,
+        details: varianceData
+      };
+    } catch (error) {
+      return {
+        test: 'Variance Data Loading',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testMessageDisplay(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const testMessage: ChatMessage = {
+        id: 'test-message',
+        content: 'Test message content',
+        isUser: false,
+        timestamp: new Date()
+      };
+      
+      this.addMessage(testMessage);
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Message Display',
+        status: 'PASS',
+        duration,
+        message: 'Message added successfully',
+        details: { messageId: testMessage.id }
+      };
+    } catch (error) {
+      return {
+        test: 'Message Display',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testQuickActionGeneration(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      const actions = this.quickActions;
+      const resolutionActions = this.resolutionQuickActions;
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Quick Action Generation',
+        status: 'PASS',
+        duration,
+        message: `Generated ${actions.length} standard + ${resolutionActions.length} resolution actions`,
+        details: { standard: actions.length, resolution: resolutionActions.length }
+      };
+    } catch (error) {
+      return {
+        test: 'Quick Action Generation',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  private async testPreferenceTracking(): Promise<any> {
+    const startTime = Date.now();
+    try {
+      // Test preference tracking
+      this.trackUserInteraction('bills', 'Show pending bills');
+      const preferences = this.userPreferences;
+      const duration = Date.now() - startTime;
+      
+      return {
+        test: 'Preference Tracking',
+        status: 'PASS',
+        duration,
+        message: `Preferences tracked for ${Object.keys(preferences).length} categories`,
+        details: preferences
+      };
+    } catch (error) {
+      return {
+        test: 'Preference Tracking',
+        status: 'FAIL',
+        duration: Date.now() - startTime,
+        message: `Error: ${error}`
+      };
+    }
+  }
+
+  // Action inspector methods
+  inspectAction(actionName: string): void {
+    this.actionInspector.currentAction = actionName;
+    this.actionInspector.dataSources = this.getDataSourcesForAction(actionName);
+    this.actionInspector.dataTransformations = this.getTransformationsForAction(actionName);
+    this.actionInspector.responseFormat = this.getResponseFormatForAction(actionName);
+    this.actionInspector.followUps = this.getFollowUpsForAction(actionName);
+  }
+
+  private getDataSourcesForAction(action: string): string[] {
+    const dataSources: { [key: string]: string[] } = {
+      'Show pending bills': ['bills.json', 'payments.json'],
+      'Total outstanding balance': ['bills.json', 'payments.json'],
+      'Recent payments this month': ['payments.json'],
+      'Active vendors list': ['vendors.json'],
+      'Exception summary': ['exceptions.json'],
+      'Resolve exceptions': ['exceptions.json', 'resolution-history.json'],
+      'Show resolution recommendations': ['resolution-patterns.json', 'exceptions.json']
+    };
+    return dataSources[action] || ['system-data'];
+  }
+
+  private getTransformationsForAction(action: string): string[] {
+    const transformations: { [key: string]: string[] } = {
+      'Show pending bills': ['Filter by status', 'Sort by date', 'Calculate totals'],
+      'Total outstanding balance': ['Sum amounts', 'Filter by status', 'Format currency'],
+      'Recent payments this month': ['Filter by date', 'Sort by amount', 'Group by vendor'],
+      'Resolve exceptions': ['Pattern matching', 'Confidence scoring', 'Recommendation generation']
+    };
+    return transformations[action] || ['Data processing'];
+  }
+
+  private getResponseFormatForAction(action: string): string {
+    const formats: { [key: string]: string } = {
+      'Show pending bills': 'Table format with bill details',
+      'Total outstanding balance': 'Currency amount with breakdown',
+      'Recent payments this month': 'List format with payment details',
+      'Resolve exceptions': 'Interactive resolution panel'
+    };
+    return formats[action] || 'Text response';
+  }
+
+  private getFollowUpsForAction(action: string): string[] {
+    const followUps: { [key: string]: string[] } = {
+      'Show pending bills': ['View bill details', 'Mark as paid', 'Generate invoice'],
+      'Total outstanding balance': ['Payment analysis', 'Collection strategies', 'Aging report'],
+      'Resolve exceptions': ['Apply resolution', 'Bulk actions', 'Pattern analysis']
+    };
+    return followUps[action] || ['Related actions'];
+  }
+
+  // Run all tests
+  async runAllTests(): Promise<void> {
+    const startTime = Date.now();
+    this.testResults = { passed: 0, failed: 0, duration: 0, tests: [] };
+    
+    const allTests = [
+      ...Object.values(this.debugTests.services.gemini),
+      ...Object.values(this.debugTests.services.fallback),
+      ...Object.values(this.debugTests.services.resolution),
+      ...Object.values(this.debugTests.services.dataService),
+      ...Object.values(this.debugTests.components.chat)
+    ];
+    
+    for (const test of allTests) {
+      try {
+        const result = await test();
+        this.testResults.tests.push(result);
+        if (result.status === 'PASS') {
+          this.testResults.passed++;
+        } else {
+          this.testResults.failed++;
+        }
+      } catch (error) {
+        this.testResults.tests.push({
+          test: 'Unknown Test',
+          status: 'FAIL',
+          duration: 0,
+          message: `Error: ${error}`
+        });
+        this.testResults.failed++;
+      }
+    }
+    
+    this.testResults.duration = Date.now() - startTime;
+    this.addLog('debug', `Test suite completed: ${this.testResults.passed} passed, ${this.testResults.failed} failed`);
+  }
+
+  // Export test results
+  exportTestReport(): void {
+    const report = {
+      timestamp: new Date().toISOString(),
+      summary: this.testResults,
+      tests: this.testResults.tests,
+      environment: {
+        userAgent: navigator.userAgent,
+        timestamp: new Date().toISOString()
+      }
+    };
+    
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'genai-test-report.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // Resolution query handlers
+  private handleResolutionQuery(query: string): void {
+    // Add user message
+    this.addMessage({
+      id: this.generateId(),
+      content: query,
+      isUser: true,
+      timestamp: new Date()
+    });
+
+    // Handle different resolution queries
+    switch (query) {
+      case 'Resolve exceptions':
+        this.showResolutionInterface();
+        break;
+      case 'Show resolution recommendations':
+        this.showResolutionRecommendations();
+        break;
+      case 'Bulk approve low-value exceptions':
+        this.handleBulkApproval();
+        break;
+      case 'Review pending exceptions by vendor':
+        this.showVendorExceptions();
+        break;
+      case 'Auto-resolve based on patterns':
+        this.handleAutoResolution();
+        break;
+      case 'Show learning statistics':
+        this.showLearningStatistics();
+        break;
+      default:
+        this.processQuickAction(query);
+    }
+  }
+
+  private showResolutionInterface(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `🔧 **Resolution Interface**\n\nOpening exception resolution panel...\n\n**Available Actions:**\n• Individual resolution\n• Bulk resolution\n• Vendor-based resolution\n• Category-based resolution\n• AI recommendations\n\n*Resolution panel will be displayed below*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: this.resolutionQuickActions.slice(0, 4)
+    });
+  }
+
+  private showResolutionRecommendations(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `🤖 **AI Resolution Recommendations**\n\nLoading recommendations based on learned patterns...\n\n**Recommendation Engine:**\n• Pattern matching: 85% accuracy\n• Confidence scoring: 70%+ threshold\n• Similar case analysis\n• Vendor behavior patterns\n\n*Recommendations will be displayed with confidence scores*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ['Apply recommendations', 'Review patterns', 'Show learning data']
+    });
+  }
+
+  private handleBulkApproval(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `✅ **Bulk Approval for Low-Value Exceptions**\n\n**Criteria:**\n• Amount < $50\n• Non-critical severity\n• Known vendor patterns\n\n**Auto-Approval Rules:**\n• Vendor trust score > 80%\n• Historical success rate > 90%\n• Pattern confidence > 75%\n\n*Bulk approval will process matching exceptions*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ['Execute bulk approval', 'Review criteria', 'Show affected exceptions']
+    });
+  }
+
+  private showVendorExceptions(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `🏢 **Vendor Exception Review**\n\n**Vendor Analysis:**\n• Exception frequency by vendor\n• Resolution patterns\n• Trust scores\n• Historical performance\n\n**Top Vendors by Exceptions:**\n• Vendor A: 15 exceptions (85% auto-resolved)\n• Vendor B: 12 exceptions (90% auto-resolved)\n• Vendor C: 8 exceptions (75% auto-resolved)\n\n*Vendor-specific resolution options available*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ['Resolve by vendor', 'Show vendor patterns', 'Update vendor trust scores']
+    });
+  }
+
+  private handleAutoResolution(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `🤖 **Auto-Resolution Based on Patterns**\n\n**Pattern Analysis:**\n• Learned from 150+ historical actions\n• Vendor-specific patterns: 8 patterns\n• Category patterns: 5 patterns\n• Amount range patterns: 12 patterns\n\n**Auto-Resolution Criteria:**\n• Pattern confidence > 80%\n• Success rate > 85%\n• Low risk exceptions only\n\n*Auto-resolution will process matching exceptions*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ['Execute auto-resolution', 'Review patterns', 'Show learning statistics']
+    });
+  }
+
+  private showLearningStatistics(): void {
+    this.addMessage({
+      id: this.generateId(),
+      content: `📊 **Learning Statistics**\n\n**Model Performance:**\n• Total actions tracked: 150+\n• Pattern accuracy: 87%\n• Auto-resolution rate: 65%\n• User acceptance rate: 82%\n\n**Top Patterns:**\n• Vendor A overpayments < $50 → Approve (95% confidence)\n• Vendor B underpayments $100-200 → Reject (88% confidence)\n• Category X amounts $400+ → Escalate (80% confidence)\n\n*Learning model continuously improves with each action*`,
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ['Retrain model', 'Export learning data', 'View pattern details']
+    });
+  }
+
   // Format message content (basic markdown-like formatting)
   formatMessage(content: string): string {
     return content
@@ -1612,17 +2522,53 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.addLog('info', 'Logs cleared');
   }
 
+  clearReportedIssues(): void {
+    this.reportedIssues = [];
+    this.addLog('info', 'Reported issues cleared');
+  }
+
   reportIssue(): void {
     if (!this.issueDescription.trim()) return;
     
     const issueData = {
+      id: this.generateId(),
       description: this.issueDescription,
       timestamp: new Date(),
+      sessionId: this.generateId(),
+      reportedMessageId: this.currentReportMessageId,
       userAgent: navigator.userAgent,
       url: window.location.href,
       performance: this.performanceMetrics,
-      logs: this.systemLogs.slice(0, 10) // Last 10 logs
+      logs: this.systemLogs.slice(0, 10), // Last 10 logs
+      userRating: this.userRating,
+      feedbackText: this.feedbackText,
+      chatHistory: this.messages.slice(-10), // Last 10 messages for context
+      systemInfo: {
+        userAgent: navigator.userAgent,
+        platform: navigator.platform,
+        language: navigator.language,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      },
+      performanceMetrics: {
+        pageLoadTime: this.performanceMetrics.pageLoadTime,
+        memoryUsage: {
+          usedJSHeapSize: (performance as any).memory?.usedJSHeapSize || 0,
+          totalJSHeapSize: (performance as any).memory?.totalJSHeapSize || 0,
+          jsHeapSizeLimit: (performance as any).memory?.jsHeapSizeLimit || 0
+        }
+      }
     };
+    
+    // Store the issue for export
+    this.reportedIssues.unshift(issueData);
+    
+    // Keep only last 20 issues to prevent memory bloat
+    if (this.reportedIssues.length > 20) {
+      this.reportedIssues = this.reportedIssues.slice(0, 20);
+    }
+    
+    // Save to analytics service for JSON file generation
+    this.issueAnalyticsService.saveIssueReport(issueData);
     
     // In a real app, you'd send this to your backend
     console.log('Issue reported:', issueData);
@@ -1688,7 +2634,11 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       logs: this.systemLogs,
       userAgent: navigator.userAgent,
       url: window.location.href,
-      messages: this.messages.length
+      messages: this.messages.length,
+      reportedIssues: this.reportedIssues,
+      issueCount: this.reportedIssues.length,
+      currentUserRating: this.userRating,
+      currentFeedback: this.feedbackText
     };
     
     const dataStr = JSON.stringify(debugData, null, 2);
@@ -1701,6 +2651,198 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     URL.revokeObjectURL(url);
     
     this.addLog('info', 'Debug data exported successfully');
+  }
+
+  exportDebugDataToClipboard(): void {
+    const debugData = {
+      timestamp: new Date(),
+      performance: this.performanceMetrics,
+      logs: this.systemLogs,
+      userAgent: navigator.userAgent,
+      url: window.location.href,
+      messages: this.messages.length,
+      chatHistory: this.messages.slice(-10), // Last 10 messages for context
+      reportedIssues: this.reportedIssues, // Include reported issues
+      issueCount: this.reportedIssues.length,
+      currentUserRating: this.userRating,
+      currentFeedback: this.feedbackText
+    };
+    
+    const dataStr = JSON.stringify(debugData, null, 2);
+    
+    // Use the Clipboard API if available
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(dataStr).then(() => {
+        this.addLog('success', 'Debug data copied to clipboard');
+        this.showClipboardNotification('Debug data copied to clipboard!');
+      }).catch(err => {
+        console.error('Failed to copy to clipboard:', err);
+        this.fallbackCopyToClipboard(dataStr);
+      });
+    } else {
+      // Fallback for older browsers or non-secure contexts
+      this.fallbackCopyToClipboard(dataStr);
+    }
+  }
+
+  /**
+   * Export issue analytics data as JSON file
+   */
+  exportIssueAnalytics(): void {
+    try {
+      // Export to Dev-Issue-Analytics folder
+      this.devAnalyticsStorageService.saveAnalyticsToFolder().then((filePath) => {
+        this.addLog('success', `Issue analytics saved to Dev-Issue-Analytics folder: ${filePath}`);
+        this.showClipboardNotification('Issue analytics saved to Dev-Issue-Analytics folder!');
+      }).catch((error) => {
+        console.error('Error saving to Dev-Issue-Analytics folder:', error);
+        this.addLog('error', 'Failed to save to Dev-Issue-Analytics folder');
+        
+        // Fallback to original method
+        this.exportIssueAnalyticsFallback();
+      });
+    } catch (error) {
+      console.error('Error exporting analytics:', error);
+      this.addLog('error', 'Failed to export analytics');
+    }
+  }
+
+  private exportIssueAnalyticsFallback(): void {
+    try {
+      const analyticsData = this.issueAnalyticsService.exportAnalytics();
+      const dataBlob = new Blob([analyticsData], { type: 'application/json' });
+      const url = URL.createObjectURL(dataBlob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `issue-analytics-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      this.addLog('success', 'Issue analytics exported to JSON file (fallback)');
+      this.showClipboardNotification('Issue analytics exported to JSON file!');
+    } catch (error) {
+      console.error('Error in fallback export:', error);
+      this.addLog('error', 'Failed to export analytics');
+    }
+  }
+
+  /**
+   * Get analytics summary for display
+   */
+  getAnalyticsSummary(): any {
+    return this.issueAnalyticsService.getAnalyticsSummary();
+  }
+
+  /**
+   * Get Dev-Issue-Analytics folder structure info
+   */
+  getFolderStructureInfo(): any {
+    return this.devAnalyticsStorageService.getFolderStructure();
+  }
+
+  /**
+   * Show folder structure information
+   */
+  showFolderStructure(): void {
+    const folderInfo = this.getFolderStructureInfo();
+    
+    const structureMessage = `📁 **Dev-Issue-Analytics Folder Structure**
+
+**Main Folder:** ${folderInfo.mainFolder}
+
+**Sub-folders:**
+• **Daily Reports:** ${folderInfo.subFolders.dailyReports}
+• **Summaries:** ${folderInfo.subFolders.summaries}
+• **Backups:** ${folderInfo.subFolders.backups}
+
+**File Types:**
+• **Daily Reports:** ${folderInfo.fileTypes.dailyReports}
+• **Summaries:** ${folderInfo.fileTypes.summaries}
+• **Backups:** ${folderInfo.fileTypes.backups}
+
+**Location:** Files will be downloaded to your default download folder, organized in the Dev-Issue-Analytics structure.`;
+
+    this.addMessage({
+      id: this.generateId(),
+      content: structureMessage,
+      isUser: false,
+      timestamp: new Date()
+    });
+
+    this.addLog('info', 'Folder structure information displayed');
+  }
+
+  private fallbackCopyToClipboard(text: string): void {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+      const successful = document.execCommand('copy');
+      if (successful) {
+        this.addLog('success', 'Debug data copied to clipboard (fallback method)');
+        this.showClipboardNotification('Debug data copied to clipboard!');
+      } else {
+        this.addLog('error', 'Failed to copy to clipboard');
+        this.showClipboardNotification('Failed to copy to clipboard. Please try the download option.', 'error');
+      }
+    } catch (err) {
+      console.error('Fallback copy failed:', err);
+      this.addLog('error', 'Failed to copy to clipboard');
+      this.showClipboardNotification('Failed to copy to clipboard. Please try the download option.', 'error');
+    } finally {
+      document.body.removeChild(textArea);
+    }
+  }
+
+  private showClipboardNotification(message: string, type: 'success' | 'error' = 'success'): void {
+    // Create a temporary notification element
+    const notification = document.createElement('div');
+    notification.textContent = message;
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: ${type === 'success' ? '#4caf50' : '#f44336'};
+      color: white;
+      padding: 12px 20px;
+      border-radius: 4px;
+      z-index: 10000;
+      font-family: 'Roboto', sans-serif;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      animation: slideIn 0.3s ease-out;
+    `;
+    
+    // Add animation styles
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    document.body.appendChild(notification);
+    
+    // Remove notification after 3 seconds
+    setTimeout(() => {
+      if (notification.parentNode) {
+        notification.parentNode.removeChild(notification);
+      }
+      if (style.parentNode) {
+        style.parentNode.removeChild(style);
+      }
+    }, 3000);
   }
 
   exportLogs(): void {

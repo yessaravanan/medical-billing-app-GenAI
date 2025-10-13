@@ -1,6 +1,6 @@
 <div class="app-container">
   <!-- Header -->
-  <header class="app-header">
+  <header class="app-header" *ngIf="isAuthenticated">
     <div class="header-content">
       <div class="logo">
         <mat-icon>local_hospital</mat-icon>
@@ -96,8 +96,8 @@
           <div class="user-dropdown" [class.show]="showUserDropdown">
             <div class="dropdown-header">
               <div class="user-info">
-                <div class="user-name">John Smith</div>
-                <div class="user-role">Administrator</div>
+                <div class="user-name">{{ currentUser?.username || 'User' }}</div>
+                <div class="user-role">{{ currentUser?.role || 'Demo User' }}</div>
               </div>
             </div>
             <div class="dropdown-divider"></div>
@@ -130,9 +130,9 @@
   </main>
 
   <!-- GenAI Icon -->
-  <app-genai-icon [isChatOpen]="isGenAIChatOpen" (iconClicked)="onGenAIClick()"></app-genai-icon>
+  <app-genai-icon *ngIf="isAuthenticated" [isChatOpen]="isGenAIChatOpen" (iconClicked)="onGenAIClick()"></app-genai-icon>
   
   <!-- GenAI Chat -->
-  <app-genai-chat #genaiChat></app-genai-chat>
+  <app-genai-chat *ngIf="isAuthenticated" #genaiChat></app-genai-chat>
   
   </div>

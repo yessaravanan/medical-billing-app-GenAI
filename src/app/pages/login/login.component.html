@@ -1,0 +1,75 @@
+<div class="login-container">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo">
+        <mat-icon>medical_services</mat-icon>
+        <h1>Medical Billing System</h1>
+      </div>
+      <p class="subtitle">Sign in to your account</p>
+    </div>
+
+    <form class="login-form" (ngSubmit)="onLogin()">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Username</mat-label>
+        <input 
+          matInput 
+          [(ngModel)]="username" 
+          name="username"
+          placeholder="Enter your username"
+          (keypress)="onKeyPress($event)"
+          required>
+        <mat-icon matSuffix>person</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Password</mat-label>
+        <input 
+          matInput 
+          [type]="showPassword ? 'text' : 'password'"
+          [(ngModel)]="password" 
+          name="password"
+          placeholder="Enter your password"
+          (keypress)="onKeyPress($event)"
+          required>
+        <button 
+          mat-icon-button 
+          matSuffix 
+          type="button"
+          (click)="togglePasswordVisibility()"
+          [attr.aria-label]="'Hide password'"
+          [attr.aria-pressed]="showPassword">
+          <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <div class="error-message" *ngIf="errorMessage">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+
+      <button 
+        mat-raised-button 
+        color="primary" 
+        type="submit"
+        class="login-button"
+        [disabled]="isLoading || !username || !password">
+        <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        <span *ngIf="!isLoading">Sign In</span>
+        <span *ngIf="isLoading">Signing In...</span>
+      </button>
+    </form>
+
+    <div class="login-footer">
+      <button mat-stroked-button (click)="clearSession()" class="clear-session-btn">
+        <mat-icon>refresh</mat-icon>
+        Clear Session
+      </button>
+    </div>
+  </div>
+
+  <!-- Powered by GenAI logo -->
+  <div class="powered-by-container">
+    <p class="powered-by-text">Powered by</p>
+    <img src="/assets/images/genai-logo.png" alt="GenAI Logo" class="genai-logo">
+  </div>
+</div>

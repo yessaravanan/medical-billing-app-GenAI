@@ -1,0 +1,246 @@
+<!-- Resolution Panel -->
+<div class="resolution-panel">
+  
+  <!-- Header -->
+  <div class="panel-header">
+    <h3>🔧 Variance Resolution</h3>
+    <div class="header-stats">
+      <span class="stat-item">
+        <mat-icon>error_outline</mat-icon>
+        {{ totalExceptions }} Variances
+      </span>
+      <span class="stat-item">
+        <mat-icon>check_circle</mat-icon>
+        {{ selectedCount }} Selected
+      </span>
+      <span class="stat-item">
+        <mat-icon>lightbulb</mat-icon>
+        {{ recommendationsCount }} Recommendations
+      </span>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-expansion-panel class="filters-panel">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <mat-icon>filter_list</mat-icon>
+        Filters
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+    
+    <div class="filters-content">
+      <div class="filter-row">
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Vendor</mat-label>
+          <mat-select [(ngModel)]="filters.vendorId">
+            <mat-option value="">All Vendors</mat-option>
+            <mat-option *ngFor="let vendor of vendorOptions" [value]="vendor">
+              {{ vendor }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Category</mat-label>
+          <mat-select [(ngModel)]="filters.category">
+            <mat-option value="">All Categories</mat-option>
+            <mat-option *ngFor="let category of categoryOptions" [value]="category">
+              {{ category }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+        
+        <mat-form-field appearance="outline" class="filter-field">
+          <mat-label>Severity</mat-label>
+          <mat-select [(ngModel)]="filters.severity">
+            <mat-option value="">All Severities</mat-option>
+            <mat-option *ngFor="let severity of severityOptions" [value]="severity">
+              {{ severity }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      
+      <div class="filter-actions">
+        <button mat-button (click)="applyFilters()" color="primary">
+          <mat-icon>search</mat-icon>
+          Apply Filters
+        </button>
+        <button mat-button (click)="clearFilters()">
+          <mat-icon>clear</mat-icon>
+          Clear
+        </button>
+      </div>
+    </div>
+  </mat-expansion-panel>
+
+  <!-- Bulk Actions -->
+  <div class="bulk-actions" *ngIf="selectedCount > 0">
+    <div class="selected-info">
+      <mat-icon>check_circle</mat-icon>
+      {{ selectedCount }} variances selected
+    </div>
+    
+    <div class="action-controls">
+      <mat-form-field appearance="outline" class="action-field">
+        <mat-label>Resolution Action</mat-label>
+        <mat-select [(ngModel)]="selectedAction">
+          <mat-option value="APPROVE">Approve</mat-option>
+          <mat-option value="REJECT">Reject</mat-option>
+          <mat-option value="ADJUST">Adjust</mat-option>
+          <mat-option value="ESCALATE">Escalate</mat-option>
+          <mat-option value="PENDING_REVIEW">Pending Review</mat-option>
+        </mat-select>
+      </mat-form-field>
+      
+      <mat-form-field appearance="outline" class="reason-field">
+        <mat-label>Reason (Optional)</mat-label>
+        <input matInput [(ngModel)]="resolutionReason" placeholder="Enter resolution reason...">
+      </mat-form-field>
+      
+      <button mat-raised-button 
+              color="primary" 
+              (click)="applyResolution()"
+              [disabled]="!canApplyResolution()"
+              [class.loading]="isResolving">
+        <mat-icon *ngIf="!isResolving">check</mat-icon>
+        <mat-spinner *ngIf="isResolving" diameter="20"></mat-spinner>
+        Apply Resolution
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <button mat-stroked-button (click)="selectAll()" [disabled]="variances.length === 0">
+      <mat-icon>select_all</mat-icon>
+      Select All
+    </button>
+    <button mat-stroked-button (click)="deselectAll()" [disabled]="selectedCount === 0">
+      <mat-icon>clear</mat-icon>
+      Deselect All
+    </button>
+    <button mat-stroked-button (click)="loadRecommendations()">
+      <mat-icon>lightbulb</mat-icon>
+      Refresh Recommendations
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state" *ngIf="isLoading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <p>Loading variances...</p>
+  </div>
+
+  <!-- Variances List -->
+  <div class="variances-list" *ngIf="!isLoading">
+    
+    <!-- No variances message -->
+    <div class="no-variances" *ngIf="variances.length === 0">
+      <mat-icon>check_circle</mat-icon>
+      <h4>No Variances Found</h4>
+      <p>All variances have been resolved or no variances match the current filters.</p>
+    </div>
+
+    <!-- Variance cards -->
+    <mat-card *ngFor="let variance of variances; trackBy: trackByVarianceId" 
+              class="variance-card"
+              [class.selected]="isVarianceSelected(variance.id)">
+      
+      <!-- Variance header -->
+      <mat-card-header>
+        <div class="variance-header">
+          <div class="variance-info">
+            <h4>{{ variance.varianceNumber || variance.id }}</h4>
+            <div class="variance-meta">
+              <span class="vendor">{{ variance.vendorName || variance.vendorId }}</span>
+              <span class="category">{{ variance.category }}</span>
+              <span class="amount">{{ formatCurrency(variance.amount || 0) }}</span>
+            </div>
+          </div>
+          
+          <div class="variance-actions">
+            <mat-checkbox 
+              [checked]="isVarianceSelected(variance.id)"
+              (change)="selectVariance(variance.id)">
+            </mat-checkbox>
+          </div>
+        </div>
+      </mat-card-header>
+
+      <!-- Variance content -->
+      <mat-card-content>
+        <div class="variance-details">
+          <div class="detail-row">
+            <span class="label">Status:</span>
+            <span class="value status" [style.color]="getStatusColor(variance.status)">
+              {{ variance.status }}
+            </span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Severity:</span>
+            <span class="value severity" [style.color]="getSeverityColor(variance.severity)">
+              {{ variance.severity }}
+            </span>
+          </div>
+          
+          <div class="detail-row">
+            <span class="label">Created:</span>
+            <span class="value">{{ formatDate(variance.createdAt || variance.date) }}</span>
+          </div>
+          
+          <div class="detail-row" *ngIf="variance.description">
+            <span class="label">Description:</span>
+            <span class="value">{{ variance.description }}</span>
+          </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="recommendation" *ngIf="getRecommendationForVariance(variance.id) as recommendation">
+          <div class="recommendation-header">
+            <mat-icon>lightbulb</mat-icon>
+            <span>AI Recommendation</span>
+            <span class="confidence">Confidence: {{ (recommendation.confidence * 100) | number:'1.0-0' }}%</span>
+          </div>
+          <div class="recommendation-content">
+            <p><strong>Suggested Action:</strong> {{ recommendation.suggestedAction }}</p>
+            <p><strong>Reasoning:</strong> {{ recommendation.reasoning }}</p>
+            <p><strong>Similar Cases:</strong> {{ recommendation.similarCases }}</p>
+            <button mat-button 
+                    color="primary" 
+                    size="small"
+                    (click)="acceptRecommendation(recommendation)">
+              <mat-icon>check</mat-icon>
+              Accept Recommendation
+            </button>
+          </div>
+        </div>
+
+        <!-- Resolution options -->
+        <div class="resolution-options" *ngIf="isVarianceSelected(variance.id)">
+          <h5>Resolution Options:</h5>
+          <div class="options-grid">
+            <button *ngFor="let option of getResolutionOptions(variance)" 
+                    mat-stroked-button
+                    [color]="option.color"
+                    [class.recommended]="option.isRecommended"
+                    (click)="selectedAction = option.action">
+              <mat-icon>{{ option.icon }}</mat-icon>
+              {{ option.label }}
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Pagination or Load More -->
+  <div class="pagination" *ngIf="variances.length > 0">
+    <button mat-button (click)="loadVariances()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+</div>

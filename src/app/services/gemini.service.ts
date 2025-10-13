@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
+import { ResponseFormatterService } from './response-formatter.service';
 
 export interface GeminiResponse {
   text: string;
@@ -36,7 +37,7 @@ export class GeminiService {
   private readonly API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
   private readonly API_KEY = environment.geminiApiKey || 'your-api-key-here';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private formatter: ResponseFormatterService) {}
 
   async generateResponse(userInput: string, systemData: SystemData): Promise<GeminiResponse> {
     const maxRetries = 3;
@@ -127,6 +128,12 @@ ${systemData.yearlyStats ? Object.keys(systemData.yearlyStats).map(year => {
 - Outstanding: $${yearData.outstandingBalance.toFixed(2)}`;
 }).join('\n\n') : 'No yearly data available'}
 
+**Work Queue (Pending & Overdue Bills):**
+${systemData.bills.filter(bill => bill.status === 'PENDING' || bill.status === 'OVERDUE').slice(0, 10).map(bill => 
+  `- Bill #${bill.billNumber}: $${bill.totalAmount.toFixed(2)} (${bill.status}) - Customer: ${bill.customerName} - Due: ${new Date(bill.dueDate).toLocaleDateString()}`
+).join('\n')}
+- Total Work Queue Items: ${systemData.bills.filter(bill => bill.status === 'PENDING' || bill.status === 'OVERDUE').length}
+
 **Recent Bills (last 10):**
 ${systemData.bills.slice(0, 10).map(bill => 
   `- Bill #${bill.billNumber}: $${bill.totalAmount.toFixed(2)} (${bill.status}) - Customer: ${bill.customerName} - Date: ${new Date(bill.createdAt).toLocaleDateString()}`
@@ -147,21 +154,25 @@ ${systemData.vendors.slice(0, 3).map(vendor =>
   `- ${vendor.name} (${vendor.email}) - Status: ${vendor.status}`
 ).join('\n')}
 
-**Exception Summary:**
+**Variance Summary:**
 ${systemData.exceptions ? `
-- Total Exceptions: ${systemData.exceptions.length}
-- Open Exceptions: ${systemData.exceptions.filter((exc: any) => exc.status === 'OPEN').length}
-- Critical Exceptions: ${systemData.exceptions.filter((exc: any) => exc.severity === 'CRITICAL').length}
-- Recent Exceptions (last 5):
-${systemData.exceptions.slice(0, 5).map((exc: any) => 
-  `- ${exc.exceptionNumber}: ${exc.category} (${exc.severity}) - ${exc.vendorName} - ${exc.errorMessage}`
+- Total Variances: ${systemData.exceptions.length}
+- Open Variances: ${systemData.exceptions.filter((variance: any) => variance.status === 'OPEN').length}
+- Critical Variances: ${systemData.exceptions.filter((variance: any) => variance.severity === 'CRITICAL').length}
+
+**Variance Breakdown by Category:**
+${this.getVarianceCategorySummary(systemData.exceptions)}
+
+**Recent Variances (last 5):**
+${systemData.exceptions.slice(0, 5).map((variance: any) => 
+  `- ${variance.exceptionNumber}: ${variance.category} (${variance.severity}) - ${variance.vendorName} - ${variance.errorMessage}`
 ).join('\n')}
-` : 'No exception data available'}`;
+` : 'No variance data available'}`;
 
     return `You are an AI assistant for a Medical Billing System. You help users with:
 
 • 📊 **Analytics & Insights** - Revenue trends, payment patterns, customer behavior
-• 💰 **Financial Management** - Outstanding balances, pending variances, payouts
+• 💰 **Financial Management** - Outstanding balances, variance management, payouts
 • 🏥 **Operations** - Vendor performance, bill status, reports
 • 🔍 **Data Queries** - Custom searches, trend analysis, metrics
 
@@ -174,7 +185,58 @@ ${systemData.exceptions.slice(0, 5).map((exc: any) =>
 - Use markdown formatting for better readability
 - Include relevant statistics and percentages when possible
 
+**Work Queue Definition (CRITICAL):**
+- Work queue contains ONLY pending and overdue bills
+- Work queue does NOT include exceptions or variances
+- When user asks about "work queue", respond ONLY with pending/overdue bills
+- Only mention exceptions if user explicitly asks about exceptions separately
+- Example work queue items: Bills with status PENDING or OVERDUE
+
+**Variance Resolution Recommendations (IMPORTANT):**
+When discussing variances, always include recommended resolution actions based on category:
+
+1. **BILL_DATE_ISSUE:**
+   - Review bill date accuracy with vendor
+   - Verify billing timeline compliance
+   - Escalate if date exceeds policy limits
+   - Update bill date if error confirmed
+
+2. **CUSTOMER_DATA_ISSUE:**
+   - Verify customer information against master records
+   - Request updated customer data from source
+   - Sync with customer database
+   - Flag for manual review if mismatch persists
+
+3. **REQUIREMENT_DATA_ISSUE:**
+   - Validate requirements against policy
+   - Check authorization status
+   - Update requirement data from authoritative source
+   - Contact provider for missing requirements
+
+4. **AMOUNT_DATA_ISSUE:**
+   - Review payment history for duplicates
+   - Verify against negotiated rates contract
+   - Initiate refund process if overpayment confirmed
+   - Update payment records with correct amount
+
+5. **FILE_ISSUE:**
+   - Reprocess file with corrected format
+   - Validate file structure against specification
+   - Contact vendor for corrected file submission
+   - Review file validation rules
+
 **Table Formatting (IMPORTANT):**
+- Generate tables using HTML format, NOT markdown
+- Use this HTML structure for tables:
+  <div class="html-table-wrapper">
+    <h3>Table Title</h3>
+    <table>
+      <thead><tr><th>Header1</th><th>Header2</th></tr></thead>
+      <tbody><tr><td>Value1</td><td>Value2</td></tr></tbody>
+    </table>
+  </div>
+- DO NOT add extra line breaks before <div class="html-table-wrapper">
+- Place HTML table immediately after introductory text
 - Keep tables COMPACT and mobile-friendly
 - Limit to maximum 4-5 columns per table
 - Use short, descriptive headers (max 15 characters)
@@ -199,7 +261,7 @@ Please provide a comprehensive, data-driven response to the user's question. Use
     const fullPrompt = `You are an AI assistant for a Medical Billing System. You help users with:
 
 • 📊 **Analytics & Insights** - Revenue trends, payment patterns, customer behavior
-• 💰 **Financial Management** - Outstanding balances, pending variances, payouts
+• 💰 **Financial Management** - Outstanding balances, variance management, payouts
 • 🏥 **Operations** - Vendor performance, bill status, reports
 • 🔍 **Data Queries** - Custom searches, trend analysis, metrics
 
@@ -280,8 +342,11 @@ Please provide a comprehensive, data-driven response to the user's question. Use
       if (candidate.content && candidate.content.parts && candidate.content.parts.length > 0) {
         const content = candidate.content.parts[0].text;
         if (content && content.trim()) {
+          // Apply formatting to truncated response
+          const formattedResponse = this.formatter.autoFormatStatistics(content);
+          
           return {
-            text: content + '\n\n*[Response truncated due to token limit]*',
+            text: `🟢 Gemini AI\n\n${formattedResponse.text}\n\n*[Response truncated due to token limit]*`,
             suggestions: ['Payment trends', 'Customer insights', 'Generate report', 'Financial analysis'],
             confidence: 0.8,
             dataSources: ['Google Gemini 2.5 Flash', 'System Data']
@@ -302,8 +367,16 @@ Please provide a comprehensive, data-driven response to the user's question. Use
       throw new Error('Empty content from Gemini API');
     }
     
+    // Apply formatting to the response
+    const formattedResponse = this.formatter.autoFormatStatistics(content);
+    
+    // Ensure the response is not empty or malformed
+    const finalText = formattedResponse.text && formattedResponse.text.trim() !== '' 
+      ? formattedResponse.text 
+      : content;
+    
     return {
-      text: content,
+      text: `🟢 Gemini AI\n\n${finalText}`,
       suggestions: ['Payment trends', 'Customer insights', 'Generate report', 'Financial analysis'],
       confidence: 0.9,
       dataSources: ['Google Gemini 2.5 Flash', 'System Data']
@@ -333,5 +406,22 @@ Please provide a comprehensive, data-driven response to the user's question. Use
       console.error('Gemini connection test failed:', error);
       return false;
     }
+  }
+
+  /**
+   * Get variance category summary for Gemini prompt
+   */
+  private getVarianceCategorySummary(variances: any[]): string {
+    const categoryMap = new Map<string, number>();
+    
+    variances.forEach((variance: any) => {
+      const category = variance.category;
+      categoryMap.set(category, (categoryMap.get(category) || 0) + 1);
+    });
+    
+    return Array.from(categoryMap.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([category, count]) => `- ${category}: ${count} variances`)
+      .join('\n');
   }
 }

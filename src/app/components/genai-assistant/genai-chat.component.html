@@ -154,6 +154,10 @@
             <mat-icon>clear_all</mat-icon>
             Clear Logs
           </button>
+          <button mat-button (click)="clearReportedIssues()" class="clear-issues-btn">
+            <mat-icon>bug_report</mat-icon>
+            Clear Issues
+          </button>
         </div>
 
         <!-- Issue Reporting -->
@@ -201,6 +205,164 @@
           </div>
         </div>
 
+        <!-- Enhanced Testing Section -->
+        <div class="debug-section">
+          <h5>🧪 Component Testing</h5>
+          <div class="testing-controls">
+            <button mat-raised-button color="primary" (click)="runAllTests()">
+              <mat-icon>play_arrow</mat-icon>
+              Run All Tests
+            </button>
+            <button mat-stroked-button (click)="exportTestReport()">
+              <mat-icon>download</mat-icon>
+              Export Test Report
+            </button>
+          </div>
+          
+          <!-- Service Tests -->
+          <div class="test-categories">
+            <div class="test-category">
+              <h6>🔗 Gemini Service</h6>
+              <div class="test-buttons">
+                <button mat-button (click)="debugTests.services.gemini.testConnection()" size="small">
+                  Test Connection
+                </button>
+                <button mat-button (click)="debugTests.services.gemini.testPromptBuilding()" size="small">
+                  Test Prompts
+                </button>
+                <button mat-button (click)="debugTests.services.gemini.testResponseParsing()" size="small">
+                  Test Parser
+                </button>
+              </div>
+            </div>
+            
+            <div class="test-category">
+              <h6>🔄 Fallback Service</h6>
+              <div class="test-buttons">
+                <button mat-button (click)="debugTests.services.fallback.testPatternMatching()" size="small">
+                  Test Patterns
+                </button>
+                <button mat-button (click)="debugTests.services.fallback.testAllPatterns()" size="small">
+                  All Patterns
+                </button>
+              </div>
+            </div>
+            
+            <div class="test-category">
+              <h6>🔧 Resolution Service</h6>
+              <div class="test-buttons">
+                <button mat-button (click)="debugTests.services.resolution.testResolutionLogic()" size="small">
+                  Test Logic
+                </button>
+                <button mat-button (click)="debugTests.services.resolution.testLearningAlgorithm()" size="small">
+                  Test Learning
+                </button>
+                <button mat-button (click)="debugTests.services.resolution.testRecommendations()" size="small">
+                  Test Recommendations
+                </button>
+              </div>
+            </div>
+            
+            <div class="test-category">
+              <h6>📊 Data Service</h6>
+              <div class="test-buttons">
+                <button mat-button (click)="debugTests.services.dataService.testDataLoading()" size="small">
+                  Test Loading
+                </button>
+                <button mat-button (click)="debugTests.services.dataService.testCaching()" size="small">
+                  Test Cache
+                </button>
+                <button mat-button (click)="debugTests.services.dataService.testVarianceData()" size="small">
+                  Test Variance
+                </button>
+              </div>
+            </div>
+            
+            <div class="test-category">
+              <h6>💬 Chat Component</h6>
+              <div class="test-buttons">
+                <button mat-button (click)="debugTests.components.chat.testMessageRendering()" size="small">
+                  Test Messages
+                </button>
+                <button mat-button (click)="debugTests.components.chat.testQuickActions()" size="small">
+                  Test Actions
+                </button>
+                <button mat-button (click)="debugTests.components.chat.testPreferences()" size="small">
+                  Test Preferences
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Inspector -->
+        <div class="debug-section">
+          <h5>🔍 Action Inspector</h5>
+          <div class="action-inspector">
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Select Action to Inspect</mat-label>
+              <mat-select [(ngModel)]="actionInspector.currentAction" (selectionChange)="inspectAction($event.value || '')">
+                <mat-option *ngFor="let action of quickActions" [value]="action">
+                  {{ action }}
+                </mat-option>
+                <mat-option *ngFor="let action of resolutionQuickActions" [value]="action">
+                  {{ action }}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <div class="inspector-details" *ngIf="actionInspector.currentAction">
+              <div class="detail-item">
+                <strong>Data Sources:</strong>
+                <span *ngFor="let source of actionInspector.dataSources" class="chip">
+                  {{ source }}
+                </span>
+              </div>
+              <div class="detail-item">
+                <strong>Transformations:</strong>
+                <span *ngFor="let transform of actionInspector.dataTransformations" class="chip">
+                  {{ transform }}
+                </span>
+              </div>
+              <div class="detail-item">
+                <strong>Response Format:</strong>
+                <span>{{ actionInspector.responseFormat }}</span>
+              </div>
+              <div class="detail-item">
+                <strong>Follow-up Actions:</strong>
+                <span *ngFor="let followup of actionInspector.followUps" class="chip">
+                  {{ followup }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Test Results -->
+        <div class="debug-section" *ngIf="testResults.tests.length > 0">
+          <h5>📊 Test Results</h5>
+          <div class="test-results">
+            <div class="results-summary">
+              <span class="passed">✅ {{ testResults.passed }} Passed</span>
+              <span class="failed">❌ {{ testResults.failed }} Failed</span>
+              <span class="duration">⏱️ {{ testResults.duration }}ms</span>
+            </div>
+            <div class="test-list">
+              <div *ngFor="let test of testResults.tests" class="test-result" [ngClass]="'test-' + test.status.toLowerCase()">
+                <div class="test-header">
+                  <span class="test-name">{{ test.test }}</span>
+                  <span class="test-status">{{ test.status }}</span>
+                  <span class="test-duration">{{ test.duration }}ms</span>
+                </div>
+                <div class="test-message">{{ test.message }}</div>
+                <div class="test-details" *ngIf="test.details">
+                  <pre>{{ test.details | json }}</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Export Debug Data -->
         <div class="debug-section">
           <h5>📤 Export Debug Data</h5>
@@ -208,6 +370,10 @@
             <button mat-button (click)="exportDebugData()">
               <mat-icon>download</mat-icon>
               Export All Data
+            </button>
+            <button mat-button (click)="exportDebugDataToClipboard()">
+              <mat-icon>content_copy</mat-icon>
+              Copy to Clipboard
             </button>
             <button mat-button (click)="exportLogs()">
               <mat-icon>description</mat-icon>
@@ -217,6 +383,37 @@
               <mat-icon>speed</mat-icon>
               Export Performance
             </button>
+            <button mat-button (click)="exportTestReport()">
+              <mat-icon>assessment</mat-icon>
+              Export Test Report
+            </button>
+            <button mat-button (click)="exportIssueAnalytics()">
+              <mat-icon>analytics</mat-icon>
+              Export Issue Analytics
+            </button>
+            <button mat-button (click)="showFolderStructure()">
+              <mat-icon>folder_open</mat-icon>
+              Show Folder Structure
+            </button>
+          </div>
+          
+          <!-- Analytics Summary -->
+          <div class="analytics-summary" *ngIf="getAnalyticsSummary().totalIssues > 0">
+            <h6>📊 Issue Analytics Summary</h6>
+            <div class="analytics-stats">
+              <div class="stat-item">
+                <span class="stat-label">Total Issues:</span>
+                <span class="stat-value">{{ getAnalyticsSummary().totalIssues }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Last Updated:</span>
+                <span class="stat-value">{{ getAnalyticsSummary().lastUpdated | date:'short' }}</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Avg Response Time:</span>
+                <span class="stat-value">{{ getAnalyticsSummary().systemStats.averageResponseTime | number:'1.0-0' }}ms</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
