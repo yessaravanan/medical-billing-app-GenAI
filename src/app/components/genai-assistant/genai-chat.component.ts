@@ -34,6 +34,7 @@ export interface ChatMessage {
   dataSources?: string[];
   feedback?: 'thumbs_up' | 'thumbs_down' | null;
   showReportIssue?: boolean;
+  responseTime?: number; // Response time in milliseconds
 }
 
 @Component({
@@ -179,6 +180,9 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   ngOnInit(): void {
+    // Clean up any duplicate messages
+    this.removeDuplicateMessages();
+    
     // Add welcome message
     if (this.messages.length === 0) {
       this.addMessage({
@@ -1097,7 +1101,10 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Send message
   async sendMessage(): Promise<void> {
-    if (!this.currentMessage.trim() || this.isLoading) return;
+    if (!this.currentMessage.trim() || this.isLoading) {
+      console.warn('🚨 [SEND MESSAGE] Already processing or empty message, ignoring call');
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: this.generateId(),
@@ -1257,7 +1264,8 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
           timestamp: new Date(),
           confidence: geminiResponse.confidence,
           dataSources: geminiResponse.dataSources,
-          suggestions: geminiResponse.suggestions
+          suggestions: geminiResponse.suggestions,
+          responseTime: Math.round(geminiTime) // Add response time in ms
         });
       }
     } catch (error) {
@@ -1282,6 +1290,14 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Select quick action
   selectQuickAction(action: string): void {
+    console.log('🔍 [SELECT QUICK ACTION] Called with action:', action);
+    
+    // Prevent double-clicking
+    if (this.isLoading) {
+      console.warn('🚨 [SELECT QUICK ACTION] Already processing, ignoring duplicate call');
+      return;
+    }
+    
     this.currentMessage = action;
     
     // Handle preferred actions request
@@ -1308,12 +1324,15 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
     
     // Add user message
-    this.addMessage({
+    const userMessage = {
       id: this.generateId(),
       content: action,
       isUser: true,
       timestamp: new Date()
-    });
+    };
+    
+    console.log('🔍 [SELECT QUICK ACTION] Adding user message:', userMessage.id, userMessage.content);
+    this.addMessage(userMessage);
 
     // Process the quick action through normal API flow
     this.processQuickAction(action);
@@ -1321,6 +1340,14 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Process quick action through normal API flow
   private async processQuickAction(action: string): Promise<void> {
+    console.log('🔍 [PROCESS QUICK ACTION] Called with action:', action);
+    
+    // Prevent double-processing
+    if (this.isLoading) {
+      console.warn('🚨 [PROCESS QUICK ACTION] Already processing, ignoring duplicate call');
+      return;
+    }
+    
     this.isLoading = true;
 
     try {
@@ -1345,7 +1372,7 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       
       if (fallbackResponse) {
         // Use fallback response
-        this.addMessage({
+        const aiMessage = {
           id: this.generateId(),
           content: fallbackResponse.text,
           isUser: false,
@@ -1353,12 +1380,15 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
           confidence: fallbackResponse.confidence,
           dataSources: fallbackResponse.dataSources,
           suggestions: fallbackResponse.suggestions
-        });
+        };
+        
+        console.log('🔍 [PROCESS QUICK ACTION] Adding AI response:', aiMessage.id, aiMessage.content.substring(0, 50) + '...');
+        this.addMessage(aiMessage);
       } else {
         // Use Gemini AI service
         const geminiResponse = await this.geminiService.generateResponse(action, systemData);
         
-        this.addMessage({
+        const aiMessage = {
           id: this.generateId(),
           content: geminiResponse.text,
           isUser: false,
@@ -1366,7 +1396,10 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
           confidence: geminiResponse.confidence,
           dataSources: geminiResponse.dataSources,
           suggestions: geminiResponse.suggestions
-        });
+        };
+        
+        console.log('🔍 [PROCESS QUICK ACTION] Adding Gemini response:', aiMessage.id, aiMessage.content.substring(0, 50) + '...');
+        this.addMessage(aiMessage);
       }
     } catch (error) {
       console.error('Error processing quick action:', error);
@@ -1398,17 +1431,19 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       return;
     }
 
-    const preferencesList = preferences.map((pref, index) => `${index + 1}. ${pref}`).join('\n');
+    // Generate personalized recommendations based on user behavior
+    const recommendations = this.generatePersonalizedRecommendations(preferences);
+    const recommendationsList = recommendations.map((rec, index) => `${index + 1}. ${rec}`).join('\n');
     
     this.addMessage({
       id: this.generateId(),
-      content: `⭐ **Your Preferred Actions from Last Time**\n\nBased on your previous interactions with ${this.lastBillsInteraction.replace('_', ' ')} queries, here are your preferred actions:\n\n${preferencesList}\n\n*Click on any of these actions to use them again, or try new ones to update your preferences!*`,
+      content: `⭐ **Your Personalized Recommendations**\n\nBased on your previous interactions with ${this.lastBillsInteraction.replace('_', ' ')} queries, here are your recommended actions:\n\n${recommendationsList}\n\n*These recommendations are tailored to your workflow patterns. Click to use them or try new actions to update your preferences!*`,
       isUser: false,
       timestamp: new Date()
     });
 
-    // Update quick actions to show the preferred actions
-    this.quickActions = preferences.concat([
+    // Update quick actions to show the personalized recommendations
+    this.quickActions = recommendations.concat([
       'Show new actions',
       'Clear my preferences'
     ]);
@@ -1430,8 +1465,8 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         'Show bills by customer', 
         'Show oldest pending bills',
         'Show highest amount bills',
-        'Show bills due this week',
-        'Show payment trends for pending bills'
+        'Approve selected bills',
+        'Show bills due this week'
       ];
     } else if (this.lastBillsInteraction === 'overdue_bills') {
       this.quickActions = [
@@ -1444,11 +1479,11 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
       ];
     } else if (this.lastBillsInteraction === 'work_queue') {
       this.quickActions = [
-        'Approve all pending items',
-        'Show preferred solutions',
-        'Show items by priority',
-        'Show items by category',
-        'Show items by assignee',
+        'Show work queue by priority',
+        'Show work queue by amount',
+        'Show work queue summary',
+        'Approve high priority items',
+        'Show overdue items',
         'Show work queue analytics'
       ];
     } else {
@@ -1461,6 +1496,80 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
         'Show analytics dashboard'
       ];
     }
+  }
+
+  // Generate personalized recommendations based on user behavior patterns
+  private generatePersonalizedRecommendations(preferences: string[]): string[] {
+    const recommendations: string[] = [];
+    
+    // Analyze user preferences to generate intelligent recommendations
+    if (this.lastBillsInteraction === 'pending_bills') {
+      // If user frequently checks bills by vendor, suggest vendor-related actions
+      if (preferences.some(p => p.includes('vendor'))) {
+        recommendations.push('Show bills by vendor', 'Show vendor performance', 'Show vendor payment trends');
+      }
+      
+      // If user checks amounts frequently, suggest amount-related actions
+      if (preferences.some(p => p.includes('amount') || p.includes('highest'))) {
+        recommendations.push('Show highest amount bills', 'Show amount trends', 'Show payment analytics');
+      }
+      
+      // If user checks due dates, suggest time-related actions
+      if (preferences.some(p => p.includes('due') || p.includes('oldest'))) {
+        recommendations.push('Show oldest pending bills', 'Show bills due this week', 'Show overdue analysis');
+      }
+      
+      // If user checks customers, suggest customer-related actions
+      if (preferences.some(p => p.includes('customer'))) {
+        recommendations.push('Show bills by customer', 'Show customer payment history');
+      }
+      
+      // Fill remaining slots with intelligent suggestions
+      const additionalActions = [
+        'Approve selected bills',
+        'Show payment trends for pending bills',
+        'Show bills by status',
+        'Show pending bills summary'
+      ];
+      
+      recommendations.push(...additionalActions.slice(0, 6 - recommendations.length));
+    } else if (this.lastBillsInteraction === 'work_queue') {
+      // Work queue specific recommendations
+      if (preferences.some(p => p.includes('priority'))) {
+        recommendations.push('Show work queue by priority', 'Show high priority items', 'Show priority trends');
+      }
+      
+      if (preferences.some(p => p.includes('amount'))) {
+        recommendations.push('Show work queue by amount', 'Show highest value items', 'Show amount analysis');
+      }
+      
+      if (preferences.some(p => p.includes('summary'))) {
+        recommendations.push('Show work queue summary', 'Show queue statistics', 'Show performance metrics');
+      }
+      
+      // Fill remaining slots
+      const additionalActions = [
+        'Approve high priority items',
+        'Show overdue items',
+        'Show work queue analytics',
+        'Show queue by category'
+      ];
+      
+      recommendations.push(...additionalActions.slice(0, 6 - recommendations.length));
+    } else {
+      // General recommendations for other interaction types
+      recommendations.push(...preferences.slice(0, 4));
+      
+      const additionalActions = [
+        'Show detailed analysis',
+        'Show trends comparison'
+      ];
+      
+      recommendations.push(...additionalActions.slice(0, 6 - recommendations.length));
+    }
+    
+    // Remove duplicates and limit to 6 recommendations
+    return [...new Set(recommendations)].slice(0, 6);
   }
 
   // Clear user preferences
@@ -1639,6 +1748,25 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
 
   // Add message to chat
   private addMessage(message: ChatMessage): void {
+    // Check for duplicate messages by ID
+    const existingMessage = this.messages.find(m => m.id === message.id);
+    if (existingMessage) {
+      console.warn('🚨 [DUPLICATE MESSAGE] Attempted to add duplicate message:', message.id, message.content);
+      return;
+    }
+    
+    // Check for duplicate messages by content and timestamp (within 1 second)
+    const recentMessage = this.messages.find(m => 
+      m.content === message.content && 
+      m.isUser === message.isUser && 
+      Math.abs(m.timestamp.getTime() - message.timestamp.getTime()) < 1000
+    );
+    if (recentMessage) {
+      console.warn('🚨 [DUPLICATE MESSAGE] Attempted to add duplicate content:', message.content, 'within 1 second');
+      return;
+    }
+    
+    console.log('🔍 [ADD MESSAGE] Adding message:', message.id, message.content, message.isUser ? 'USER' : 'AI');
     this.messages.push(message);
     this.chatHistoryService.addMessage(message);
   }
@@ -1790,6 +1918,37 @@ export class GenaiChatComponent implements OnInit, OnDestroy, AfterViewChecked {
   // Load chat history from service
   private loadChatHistory(): void {
     this.messages = this.chatHistoryService.getCurrentMessages();
+  }
+
+  // Remove duplicate messages from the chat
+  private removeDuplicateMessages(): void {
+    const uniqueMessages: ChatMessage[] = [];
+    const seenIds = new Set<string>();
+    const seenContent = new Set<string>();
+    
+    for (const message of this.messages) {
+      // Check for duplicate IDs
+      if (seenIds.has(message.id)) {
+        console.warn('🚨 [CLEANUP] Removing duplicate message by ID:', message.id, message.content);
+        continue;
+      }
+      
+      // Check for duplicate content within 1 second
+      const contentKey = `${message.content}_${message.isUser}_${Math.floor(message.timestamp.getTime() / 1000)}`;
+      if (seenContent.has(contentKey)) {
+        console.warn('🚨 [CLEANUP] Removing duplicate message by content:', message.content);
+        continue;
+      }
+      
+      seenIds.add(message.id);
+      seenContent.add(contentKey);
+      uniqueMessages.push(message);
+    }
+    
+    if (uniqueMessages.length !== this.messages.length) {
+      console.log('🔍 [CLEANUP] Removed', this.messages.length - uniqueMessages.length, 'duplicate messages');
+      this.messages = uniqueMessages;
+    }
   }
 
   // Save chat history to service

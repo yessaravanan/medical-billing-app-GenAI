@@ -14,6 +14,9 @@
       </div>
     </div>
       <div class="header-actions">
+        <button mat-icon-button (click)="refreshAssistant()" matTooltip="Refresh Assistant" [disabled]="isLoading || isRefreshing">
+          <mat-icon [class.spinning]="isRefreshing">refresh</mat-icon>
+        </button>
         <button mat-icon-button (click)="toggleTestMode()" matTooltip="Test Mode" [class.active]="testMode">
           <mat-icon>science</mat-icon>
         </button>
@@ -53,6 +56,9 @@
                 </span>
                 <span class="data-sources" *ngIf="message.dataSources">
                   {{ message.dataSources.join(', ') }}
+                </span>
+                <span class="response-time" *ngIf="message.responseTime">
+                  Response: {{ message.responseTime }}ms
                 </span>
               </div>
 
@@ -126,7 +132,7 @@
               <span class="metric-value">{{ performanceMetrics.pageLoadTime }}ms</span>
             </div>
             <div class="metric-item">
-              <span class="metric-label">API Response Time:</span>
+              <span class="metric-label">Network Latency:</span>
               <span class="metric-value">{{ performanceMetrics.apiResponseTime }}ms</span>
             </div>
             <div class="metric-item">

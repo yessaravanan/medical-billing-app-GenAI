@@ -140,9 +140,12 @@ ${systemData.bills.slice(0, 10).map(bill =>
 ).join('\n')}
 
 **Recent Payments (last 10):**
-${systemData.payments.slice(0, 10).map(payment => 
-  `- Payment #${payment.paymentNumber}: $${payment.amount.toFixed(2)} (${payment.method}) - Status: ${payment.status} - Date: ${payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date(payment.createdAt).toLocaleDateString()}`
-).join('\n')}
+${systemData.payments.slice(0, 10).map(payment => {
+  // Find vendor name from bills data
+  const bill = systemData.bills.find(b => b.id === payment.billId);
+  const vendorName = bill ? bill.vendorName : 'Unknown Vendor';
+  return `- Payment #${payment.paymentNumber}: $${payment.amount.toFixed(2)} (${payment.method}) - Vendor: ${vendorName} - Status: ${payment.status} - Date: ${payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date(payment.createdAt).toLocaleDateString()}`;
+}).join('\n')}
 
 **Recent Customers (last 3):**
 ${systemData.customers.slice(0, 3).map(customer => 
@@ -225,18 +228,14 @@ When discussing variances, always include recommended resolution actions based o
    - Contact vendor for corrected file submission
    - Review file validation rules
 
-**Table Formatting (IMPORTANT):**
+**Table Formatting (CRITICAL - NO LINE BREAKS):**
 - Generate tables using HTML format, NOT markdown
-- Use this HTML structure for tables:
-  <div class="html-table-wrapper">
-    <h3>Table Title</h3>
-    <table>
-      <thead><tr><th>Header1</th><th>Header2</th></tr></thead>
-      <tbody><tr><td>Value1</td><td>Value2</td></tr></tbody>
-    </table>
-  </div>
-- DO NOT add extra line breaks before <div class="html-table-wrapper">
-- Place HTML table immediately after introductory text
+- Use this EXACT HTML structure for tables (NO line breaks):
+  <div class="html-table-wrapper"><h3>Table Title</h3><table><thead><tr><th>Header1</th><th>Header2</th></tr></thead><tbody><tr><td>Value1</td><td>Value2</td></tr></tbody></table></div>
+- NEVER add <br> tags before <div class="html-table-wrapper">
+- NEVER add <br> tags after <h3> tags
+- NEVER add <br> tags before <table> tags
+- Place HTML table immediately after introductory text with NO spacing
 - Keep tables COMPACT and mobile-friendly
 - Limit to maximum 4-5 columns per table
 - Use short, descriptive headers (max 15 characters)
@@ -274,6 +273,14 @@ Please provide a comprehensive, data-driven response to the user's question. Use
 - Use markdown formatting for better readability
 - Include relevant statistics and percentages when possible
 
+**Vendor-by-Year Analysis (CRITICAL):**
+- For "vendor by year" queries, you CAN and MUST provide vendor-specific payment analysis
+- Use the payment data with vendorId to link payments to vendors via bills
+- Create tables showing payments by vendor for each year
+- Format: Vendor Name | Year | Total Payments | Payment Count | Average Payment
+- Group payments by vendor and year using the payment data provided
+- Use HTML tables for vendor-by-year breakdowns
+
 **Table Formatting (IMPORTANT):**
 - Keep tables COMPACT and mobile-friendly
 - Limit to maximum 4-5 columns per table
@@ -300,9 +307,12 @@ ${systemData.bills.slice(0, 12).map(bill =>
 ).join('\n')}
 
 **Sample Payments (representative from all years):**
-${systemData.payments.slice(0, 12).map(payment => 
-  `- Payment #${payment.paymentNumber}: $${payment.amount.toFixed(2)} (${payment.method}) - Status: ${payment.status} - Date: ${payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date(payment.createdAt).toLocaleDateString()}`
-).join('\n')}
+${systemData.payments.slice(0, 12).map(payment => {
+  // Find vendor name from bills data
+  const bill = systemData.bills.find(b => b.id === payment.billId);
+  const vendorName = bill ? bill.vendorName : 'Unknown Vendor';
+  return `- Payment #${payment.paymentNumber}: $${payment.amount.toFixed(2)} (${payment.method}) - Vendor: ${vendorName} - Status: ${payment.status} - Date: ${payment.paymentDate ? new Date(payment.paymentDate).toLocaleDateString() : new Date(payment.createdAt).toLocaleDateString()}`;
+}).join('\n')}
 
 **Recent Customers (last 3):**
 ${systemData.customers.slice(0, 3).map(customer => 
@@ -370,13 +380,16 @@ Please provide a comprehensive, data-driven response to the user's question. Use
     // Apply formatting to the response
     const formattedResponse = this.formatter.autoFormatStatistics(content);
     
-    // Ensure the response is not empty or malformed
-    const finalText = formattedResponse.text && formattedResponse.text.trim() !== '' 
+    // Clean up excessive line breaks in HTML tables
+    let cleanedText = formattedResponse.text && formattedResponse.text.trim() !== '' 
       ? formattedResponse.text 
       : content;
     
+    // Remove excessive <br> tags before HTML tables
+    cleanedText = this.cleanHtmlTableSpacing(cleanedText);
+    
     return {
-      text: `🟢 Gemini AI\n\n${finalText}`,
+      text: `🟢 Gemini AI\n\n${cleanedText}`,
       suggestions: ['Payment trends', 'Customer insights', 'Generate report', 'Financial analysis'],
       confidence: 0.9,
       dataSources: ['Google Gemini 2.5 Flash', 'System Data']
@@ -406,6 +419,44 @@ Please provide a comprehensive, data-driven response to the user's question. Use
       console.error('Gemini connection test failed:', error);
       return false;
     }
+  }
+
+  /**
+   * Clean up excessive line breaks in HTML tables
+   */
+  private cleanHtmlTableSpacing(text: string): string {
+    if (!text || !text.includes('<div class="html-table-wrapper">')) {
+      return text;
+    }
+    
+    console.log('🧹 [BR CLEANUP] Original text length:', text.length);
+    console.log('🧹 [BR CLEANUP] BR tag count:', (text.match(/<br\s*\/?>/gi) || []).length);
+    
+    // Remove excessive <br> tags before HTML table wrappers
+    let cleaned = text.replace(/(<br\s*\/?>){3,}/gi, '<br><br>');
+    
+    // Remove multiple consecutive <br> tags before <div class="html-table-wrapper">
+    cleaned = cleaned.replace(/(<br\s*\/?>)+<div class="html-table-wrapper">/gi, '<div class="html-table-wrapper">');
+    
+    // Remove <br> tags immediately before <div class="html-table-wrapper">
+    cleaned = cleaned.replace(/<br\s*\/?>\s*<div class="html-table-wrapper">/gi, '<div class="html-table-wrapper">');
+    
+    // Remove excessive <br> tags after </div> closing tags
+    cleaned = cleaned.replace(/<\/div>(<br\s*\/?>){3,}/gi, '</div><br>');
+    
+    // Additional cleanup: Remove any <br> tags that appear right after opening div
+    cleaned = cleaned.replace(/<div class="html-table-wrapper">(<br\s*\/?>)+/gi, '<div class="html-table-wrapper">');
+    
+    // Remove <br> tags that appear right after h3 tags
+    cleaned = cleaned.replace(/<h3>([^<]*)<\/h3>(<br\s*\/?>)+/gi, '<h3>$1</h3>');
+    
+    // Remove <br> tags that appear right before table tags
+    cleaned = cleaned.replace(/(<br\s*\/?>)+<table>/gi, '<table>');
+    
+    console.log('🧹 [BR CLEANUP] Cleaned text length:', cleaned.length);
+    console.log('🧹 [BR CLEANUP] BR tag count after cleanup:', (cleaned.match(/<br\s*\/?>/gi) || []).length);
+    
+    return cleaned;
   }
 
   /**
